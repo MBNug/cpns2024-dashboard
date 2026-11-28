@@ -188,15 +188,15 @@
     if (idx >= 0) {
       state.bookmarks.splice(idx, 1);
       saveBookmarks();
-      showToast('Dihapus dari daftar Bandingkan.', 'warn');
+      showToast('Dihapus dari daftar Tersimpan.', 'warn');
     } else {
       if (state.bookmarks.length >= MAX_BOOKMARKS) {
-        showToast('Maksimal 4 formasi dapat dibandingkan sekaligus.', 'warn');
+        showToast('Maksimal 4 formasi dapat disimpan sekaligus.', 'warn');
         return;
       }
       state.bookmarks.push(formasiId);
       saveBookmarks();
-      showToast('Disimpan untuk dibandingkan (' + state.bookmarks.length + '/4).', 'success');
+      showToast('Disimpan ke daftar Tersimpan (' + state.bookmarks.length + '/4).', 'success');
     }
     renderCurrentView();
     updateDetailBookmarkBtn();
@@ -209,7 +209,7 @@
     const btn = $('btn-detail-bookmark');
     if (!btn || !state.activeDetail) return;
     const saved = state.bookmarks.includes(state.activeDetail.formasi_id);
-    btn.textContent = saved ? 'Hapus dari Bandingkan' : 'Simpan ke Bandingkan';
+    btn.textContent = saved ? 'Hapus dari Tersimpan' : 'Simpan Formasi';
   }
 
   async function apiGet(path, params, options) {
@@ -767,7 +767,7 @@
           '" data-toggle-bookmark="' +
           escapeHtml(item.formasi_id) +
           '" title="' +
-          (saved ? 'Hapus dari Bandingkan' : 'Simpan ke Bandingkan') +
+          (saved ? 'Hapus dari Tersimpan' : 'Simpan ke Tersimpan') +
           '" aria-label="Simpan formasi" aria-pressed="' +
           String(saved) +
           '">★</button>' +
