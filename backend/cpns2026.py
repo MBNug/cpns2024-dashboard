@@ -399,6 +399,7 @@ def _build_persyaratan_daftar(row_dict: dict[str, Any]) -> dict[str, Any]:
         "nomor_pengumuman": inst_data.get("nomor_pengumuman"),
         "portal_resmi": inst_data.get("portal_resmi"),
         "portal_sscasn": "https://sscasn.bkn.go.id",
+        "dokumen_pdf": inst_data.get("dokumen_pdf") or [],
         "jadwal_pendaftaran": inst_data.get("jadwal_pendaftaran"),
         "jadwal_ringkas": inst_data.get("jadwal_ringkas") or [],
         "usia_min": usia_min,
@@ -905,38 +906,64 @@ def list_formasi_2026(
 
 
 @router.get("/formasi-batch")
-def get_formasi_batch_2026(response: Response, ids: str = Query(default="")) -> list[dict[str, Any]]:
+def get_formasi_batch_2026(
+    response: Response,
+    ids: str = Query(default=""),
+    include_persyaratan: bool = Query(default=False),
+) -> list[dict[str, Any]]:
     ensure_2026_database_ready()
     _sync_2026_cache_version()
     response.headers["Cache-Control"] = _CDN_CACHE_HEADER
     id_list = [x.strip() for x in ids.split(",") if x.strip()][:8]
     if not id_list:
         return []
-    cache_key = tuple(id_list)
+    cache_key = (tuple(id_list), bool(include_persyaratan))
     cached = _lru_get(_batch_cache_2026, cache_key)
     if cached is not None:
         return cached
     placeholders = ",".join("?" for _ in id_list)
     conn = _get_conn()
     try:
-        rows = conn.execute(
-            f"""
-            SELECT
-                {_FORMASI_LIST_COLS},
-                i.instansi_nm,
-                i.kategori_instansi,
-                i.tukin_min,
-                i.tukin_max,
-                i.tukin_sumber,
-                {_BANDING_2024_SQL.strip()}
-            FROM formasi f
-            JOIN instansi i ON i.instansi_id = f.instansi_id
-            LEFT JOIN banding_2024 b ON b.formasi_id = f.formasi_id
-            WHERE f.formasi_id IN ({placeholders})
-            """,
-            id_list,
-        ).fetchall()
-        by_id = {r["formasi_id"]: _row_to_dict(r) for r in rows}
+        if include_persyaratan:
+            rows = conn.execute(
+                f"""
+                SELECT
+                    f.*,
+                    i.instansi_nm,
+                    i.kategori_instansi,
+                    i.tukin_min,
+                    i.tukin_max,
+                    i.tukin_sumber,
+                    p.ringkasan_json AS pers_ringkasan_json,
+                    {_BANDING_2024_SQL.strip()}
+                FROM formasi f
+                JOIN instansi i ON i.instansi_id = f.instansi_id
+                LEFT JOIN persyaratan_instansi p ON p.instansi_id = f.instansi_id
+                LEFT JOIN banding_2024 b ON b.formasi_id = f.formasi_id
+                WHERE f.formasi_id IN ({placeholders})
+                """,
+                id_list,
+            ).fetchall()
+            by_id = {r["formasi_id"]: _row_to_dict(r, include_detail=True) for r in rows}
+        else:
+            rows = conn.execute(
+                f"""
+                SELECT
+                    {_FORMASI_LIST_COLS},
+                    i.instansi_nm,
+                    i.kategori_instansi,
+                    i.tukin_min,
+                    i.tukin_max,
+                    i.tukin_sumber,
+                    {_BANDING_2024_SQL.strip()}
+                FROM formasi f
+                JOIN instansi i ON i.instansi_id = f.instansi_id
+                LEFT JOIN banding_2024 b ON b.formasi_id = f.formasi_id
+                WHERE f.formasi_id IN ({placeholders})
+                """,
+                id_list,
+            ).fetchall()
+            by_id = {r["formasi_id"]: _row_to_dict(r) for r in rows}
         payload = [by_id[fid] for fid in id_list if fid in by_id]
         _lru_set(_batch_cache_2026, cache_key, payload, _MAX_BATCH_CACHE_2026)
         return payload

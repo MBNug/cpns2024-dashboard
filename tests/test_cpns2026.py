@@ -405,7 +405,8 @@ class Cpns2026DashboardTests(unittest.TestCase):
         self.assertIn("CPNS 2026 Explorer", r_root.text)
         self.assertIn("14 Instansi Resmi", r_root.text)
         self.assertNotIn("13 Instansi Resmi", r_root.text)
-        self.assertIn("?v=20261128h", r_root.text)
+        self.assertIn("?v=20261128i", r_root.text)
+        self.assertIn("PDF Pengumuman", r_root.text)
         self.assertIn("/cpns-2024", r_root.text)
         self.assertIn("/static/favicon.png", r_root.text)
         self.assertIn("https://x.com/wiraaaaa27/status/2126201372244914343", r_root.text)
@@ -612,6 +613,25 @@ class Cpns2026DashboardTests(unittest.TestCase):
         self.assertTrue(pbgn["jobdesc"])
         self.assertGreaterEqual(len(pbgn["berkas_formasi_sscasn"]), 3)
         self.assertIn("bgn.go.id", pbgn["portal_resmi"])
+        self.assertEqual(pbgn["dokumen_pdf"], [])
+        self.assertGreaterEqual(len(pkkp["dokumen_pdf"]), 1)
+        self.assertTrue(all(d["url"].startswith("https://") for d in pkkp["dokumen_pdf"]))
+
+        # Batch endpoint: lightweight by default, includes full persyaratan_daftar + dokumen_pdf when include_persyaratan=1
+        batch_ids = f"{kkp_fid},{bgn_fid}"
+        r_batch_lite = self.client.get("/api/2026/formasi-batch", params={"ids": batch_ids})
+        self.assertEqual(r_batch_lite.status_code, 200)
+        self.assertEqual(len(r_batch_lite.json()), 2)
+        self.assertNotIn("persyaratan_daftar", r_batch_lite.json()[0])
+
+        r_batch_full = self.client.get("/api/2026/formasi-batch", params={"ids": batch_ids, "include_persyaratan": "1"})
+        self.assertEqual(r_batch_full.status_code, 200)
+        self.assertIn("s-maxage=3600", r_batch_full.headers.get("cache-control", ""))
+        bf = r_batch_full.json()
+        self.assertEqual([x["formasi_id"] for x in bf], [kkp_fid, bgn_fid])
+        self.assertIn("persyaratan_daftar", bf[0])
+        self.assertGreaterEqual(len(bf[0]["persyaratan_daftar"]["dokumen_pdf"]), 1)
+        self.assertIn("001/PANSELNAS.BGN/XI/2026", bf[1]["persyaratan_daftar"]["nomor_pengumuman"])
 
         # Zero-hallucination pending agencies (Kemenkeu & Kemenkes): no fabricated IPK/age/dates
         for fid in ("2026-KEMENKEU-001", "2026-KEMENKES-01-KEAH-TIDAK"):

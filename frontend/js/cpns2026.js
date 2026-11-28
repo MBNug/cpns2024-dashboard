@@ -1200,6 +1200,166 @@
     saveChecklistMap(all);
   }
 
+  function buildChecklistGroups(p) {
+    const groups = [];
+    if (!p) return groups;
+    const sscasnDocs = Array.isArray(p.berkas_formasi_sscasn) ? p.berkas_formasi_sscasn : [];
+    if (sscasnDocs.length) {
+      groups.push({
+        title: 'Dokumen Unggah Resmi di Portal SSCASN (Khusus Formasi Ini)',
+        shortTitle: 'Berkas Unggah SSCASN',
+        special: false,
+        items: sscasnDocs.map((d) => ({
+          key: hashChecklistText('sscasn', d.nama),
+          text: d.nama,
+          tag: d.wajib ? 'Wajib' : 'Opsional',
+          isWajib: !!d.wajib,
+        })),
+      });
+    }
+    const jalurDocs = Array.isArray(p.berkas_khusus_jalur) ? p.berkas_khusus_jalur : [];
+    if (jalurDocs.length) {
+      groups.push({
+        title: 'Berkas Tambahan Jalur ' + (p.jalur_aktif || 'Khusus'),
+        shortTitle: 'Jalur ' + (p.jalur_aktif || 'Khusus'),
+        special: true,
+        items: jalurDocs.map((txt) => ({
+          key: hashChecklistText('jalur', txt),
+          text: txt,
+          tag: 'Jalur Khusus',
+          isWajib: true,
+        })),
+      });
+    }
+    const instDocs = Array.isArray(p.berkas_wajib_instansi) ? p.berkas_wajib_instansi : [];
+    if (instDocs.length) {
+      groups.push({
+        title: sscasnDocs.length
+          ? 'Ringkasan Kelengkapan Pengumuman Instansi (Panduan PDF)'
+          : 'Berkas Persyaratan Resmi Pengumuman Instansi',
+        shortTitle: sscasnDocs.length ? 'Panduan PDF Instansi' : 'Berkas Pengumuman Instansi',
+        special: false,
+        items: instDocs.map((txt) => ({
+          key: hashChecklistText('inst', txt),
+          text: txt,
+          tag: '',
+          isWajib: true,
+        })),
+      });
+    }
+    return groups;
+  }
+
+  function renderPdfLinksHtml(p, compact) {
+    const docs = p && Array.isArray(p.dokumen_pdf) ? p.dokumen_pdf : [];
+    const out = [];
+    docs.forEach((doc) => {
+      if (!doc || !isSafeHttpUrl(doc.url)) return;
+      const lbl = String(doc.label || 'Unduh PDF Pengumuman').trim();
+      out.push(
+        '<a href="' +
+          escapeHtml(doc.url.trim()) +
+          '" target="_blank" rel="noopener noreferrer" class="btn btn-pdf-link btn-sm' +
+          (compact ? ' is-compact' : '') +
+          '">📄 ' +
+          escapeHtml(lbl) +
+          ' ↗</a>'
+      );
+    });
+    return out;
+  }
+
+  function updateCompareChecklistProgress(formasiId) {
+    const body = $('compare-body');
+    if (!body) return;
+    const boxes = Array.from(
+      body.querySelectorAll('input[type="checkbox"][data-compare-fid]')
+    ).filter((b) => b.getAttribute('data-compare-fid') === formasiId);
+    const prog = Array.from(body.querySelectorAll('[data-compare-progress]')).find(
+      (el) => el.getAttribute('data-compare-progress') === formasiId
+    );
+    if (!prog) return;
+    const total = boxes.length;
+    const done = boxes.filter((b) => b.checked).length;
+    prog.textContent = done + ' / ' + total + ' siap';
+    prog.className = 'badge ' + (total > 0 && done === total ? 'badge-loose' : 'badge-accent');
+  }
+
+  function renderCompareChecklistCell(item) {
+    const p = item && item.persyaratan_daftar ? item.persyaratan_daftar : null;
+    const groups = buildChecklistGroups(p);
+    if (!groups.length) {
+      return '<span class="muted-note">Belum ada checklist resmi (menunggu pengumuman instansi).</span>';
+    }
+    const savedMap = getFormasiChecklist(item.formasi_id);
+    let total = 0;
+    let done = 0;
+    const groupsHtml = groups
+      .map((g) => {
+        const itemsHtml = g.items
+          .map((it) => {
+            total += 1;
+            const isChecked = !!savedMap[it.key];
+            if (isChecked) done += 1;
+            const tagHtml = it.tag
+              ? '<span class="req-check-tag ' +
+                (it.isWajib ? 'is-wajib' : 'is-opsional') +
+                '">' +
+                escapeHtml(it.tag) +
+                '</span>'
+              : '';
+            return (
+              '<label class="compare-check-item' +
+              (g.special ? ' is-special' : '') +
+              (isChecked ? ' is-checked' : '') +
+              '">' +
+              '<input type="checkbox" class="req-check-box" data-compare-fid="' +
+              escapeHtml(item.formasi_id) +
+              '" data-check-key="' +
+              escapeHtml(it.key) +
+              '"' +
+              (isChecked ? ' checked' : '') +
+              ' />' +
+              '<span class="req-check-text">' +
+              tagHtml +
+              escapeHtml(it.text) +
+              '</span></label>'
+            );
+          })
+          .join('');
+        return (
+          '<div class="compare-check-group">' +
+          '<div class="compare-check-group-title">' +
+          escapeHtml(g.shortTitle) +
+          '</div>' +
+          '<div class="compare-check-list">' +
+          itemsHtml +
+          '</div></div>'
+        );
+      })
+      .join('');
+    const badgeCls = total > 0 && done === total ? 'badge-loose' : 'badge-accent';
+    return (
+      '<div class="compare-check-wrap">' +
+      '<div class="compare-check-head">' +
+      '<span class="badge ' +
+      badgeCls +
+      '" data-compare-progress="' +
+      escapeHtml(item.formasi_id) +
+      '">' +
+      done +
+      ' / ' +
+      total +
+      ' siap</span>' +
+      '<button type="button" class="btn btn-ghost btn-sm" data-compare-reset-fid="' +
+      escapeHtml(item.formasi_id) +
+      '">Reset</button>' +
+      '</div>' +
+      groupsHtml +
+      '</div>'
+    );
+  }
+
   function updateChecklistProgress(formasiId) {
     const body = $('detail-req-checklist-body');
     const prog = $('detail-req-progress');
@@ -1233,7 +1393,7 @@
 
     const linksEl = $('detail-req-links');
     if (linksEl) {
-      const links = [];
+      const links = renderPdfLinksHtml(p, false);
       if (isSafeHttpUrl(p.portal_resmi)) {
         links.push(
           '<a href="' +
@@ -1366,48 +1526,7 @@
     const clBody = $('detail-req-checklist-body');
     if (clWrap && clBody) {
       const savedMap = getFormasiChecklist(item.formasi_id);
-      const groups = [];
-      const sscasnDocs = Array.isArray(p.berkas_formasi_sscasn) ? p.berkas_formasi_sscasn : [];
-      if (sscasnDocs.length) {
-        groups.push({
-          title: 'Dokumen Unggah Resmi di Portal SSCASN (Khusus Formasi Ini)',
-          special: false,
-          items: sscasnDocs.map((d) => ({
-            key: hashChecklistText('sscasn', d.nama),
-            text: d.nama,
-            tag: d.wajib ? 'Wajib' : 'Opsional',
-            isWajib: !!d.wajib,
-          })),
-        });
-      }
-      const jalurDocs = Array.isArray(p.berkas_khusus_jalur) ? p.berkas_khusus_jalur : [];
-      if (jalurDocs.length) {
-        groups.push({
-          title: 'Berkas Tambahan Jalur ' + (p.jalur_aktif || 'Khusus'),
-          special: true,
-          items: jalurDocs.map((txt) => ({
-            key: hashChecklistText('jalur', txt),
-            text: txt,
-            tag: 'Jalur Khusus',
-            isWajib: true,
-          })),
-        });
-      }
-      const instDocs = Array.isArray(p.berkas_wajib_instansi) ? p.berkas_wajib_instansi : [];
-      if (instDocs.length) {
-        groups.push({
-          title: sscasnDocs.length
-            ? 'Ringkasan Kelengkapan Pengumuman Instansi (Panduan PDF)'
-            : 'Berkas Persyaratan Resmi Pengumuman Instansi',
-          special: false,
-          items: instDocs.map((txt) => ({
-            key: hashChecklistText('inst', txt),
-            text: txt,
-            tag: '',
-            isWajib: true,
-          })),
-        });
-      }
+      const groups = buildChecklistGroups(p);
 
       if (groups.length) {
         clWrap.classList.remove('hidden');
@@ -1728,7 +1847,11 @@
     state.compareAbortController = controller;
     body.innerHTML = '<div style="padding:24px;text-align:center;">Memuat perbandingan...</div>';
     try {
-      const items = await apiGet('/formasi-batch', { ids: state.bookmarks.join(',') }, { signal: controller.signal });
+      const items = await apiGet(
+        '/formasi-batch',
+        { ids: state.bookmarks.join(','), include_persyaratan: '1' },
+        { signal: controller.signal }
+      );
       if (state.compareAbortController !== controller) return;
       pruneOrphanedBookmarks(items);
       if (!items.length) {
@@ -1746,7 +1869,9 @@
             escapeHtml(it.jabatan_nm) +
             '</div><div style="font-size:0.75rem;color:var(--color-text-muted);font-weight:500;">' +
             escapeHtml(it.unit_eselon1) +
-            '</div></th>'
+            '</div><div style="margin-top:6px;"><button type="button" class="btn btn-ghost btn-sm" data-compare-open-detail="' +
+            escapeHtml(it.formasi_id) +
+            '">Detail Lengkap →</button></div></th>'
         )
         .join('');
 
@@ -1778,6 +1903,43 @@
         )) +
         rowHtml('Simulasi Gapok CPNS 80%', (it) => '<span class="num">' + formatRp(it.gapok_cpns_80) + ' (Gol. ' + escapeHtml(it.golongan_kode) + ')</span>') +
         rowHtml('Tukin Instansi (Regulasi)', (it) => (it.tukin_min && it.tukin_max ? '<span class="num">' + formatRp(it.tukin_min) + ' – ' + formatRp(it.tukin_max) + '</span>' : '<span class="muted-note">—</span>')) +
+        rowHtml('Usia & IPK Minimal', (it) => {
+          const p = it.persyaratan_daftar || {};
+          const parts = [];
+          if (p.usia_formasi || p.usia_ringkas) {
+            parts.push('<div><strong>Usia:</strong> ' + escapeHtml(p.usia_formasi || p.usia_ringkas) + '</div>');
+          }
+          if (p.ipk_minimal) {
+            parts.push('<div style="margin-top:4px;"><strong>IPK:</strong> ' + escapeHtml(p.ipk_minimal) + '</div>');
+          }
+          return parts.length ? parts.join('') : '<span class="muted-note">— (Menunggu pengumuman resmi)</span>';
+        }) +
+        rowHtml('SKB & Ikatan Dinas', (it) => {
+          const p = it.persyaratan_daftar || {};
+          const parts = [];
+          if (p.tahapan_skb) {
+            parts.push('<div><strong>SKB:</strong> ' + escapeHtml(p.tahapan_skb) + '</div>');
+          }
+          if (p.ikatan_dinas) {
+            parts.push('<div style="margin-top:4px;"><strong>Ikatan Dinas:</strong> ' + escapeHtml(p.ikatan_dinas) + '</div>');
+          }
+          return parts.length ? parts.join('') : '<span class="muted-note">— (Menunggu pengumuman resmi)</span>';
+        }) +
+        rowHtml('PDF Pengumuman & Portal', (it) => {
+          const p = it.persyaratan_daftar || {};
+          const links = renderPdfLinksHtml(p, true);
+          if (isSafeHttpUrl(p.portal_resmi)) {
+            links.push(
+              '<a href="' +
+                escapeHtml(p.portal_resmi.trim()) +
+                '" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm">Portal Instansi ↗</a>'
+            );
+          }
+          return links.length
+            ? '<div class="compare-pdf-links">' + links.join('') + '</div>'
+            : '<span class="muted-note">—</span>';
+        }) +
+        rowHtml('Checklist Berkas Pendaftaran', (it) => renderCompareChecklistCell(it)) +
         '</tbody></table></div>';
       if ($('btn-close-compare')) $('btn-close-compare').focus();
     } catch (e) {
@@ -2201,6 +2363,43 @@
     $('btn-open-compare').addEventListener('click', openCompareModal);
     $('btn-close-compare').addEventListener('click', () => closeModal('modal-compare'));
     $('btn-compare-close-footer').addEventListener('click', () => closeModal('modal-compare'));
+    if ($('compare-body')) {
+      $('compare-body').addEventListener('change', (e) => {
+        const cb = e.target.closest('input[type="checkbox"][data-compare-fid][data-check-key]');
+        if (!cb) return;
+        const fid = cb.getAttribute('data-compare-fid');
+        const key = cb.getAttribute('data-check-key');
+        setFormasiChecklistItem(fid, key, cb.checked);
+        const label = cb.closest('.compare-check-item');
+        if (label) label.classList.toggle('is-checked', cb.checked);
+        updateCompareChecklistProgress(fid);
+      });
+      $('compare-body').addEventListener('click', (e) => {
+        const resetBtn = e.target.closest('[data-compare-reset-fid]');
+        if (resetBtn) {
+          const fid = resetBtn.getAttribute('data-compare-reset-fid');
+          clearFormasiChecklist(fid);
+          $('compare-body')
+            .querySelectorAll('input[type="checkbox"][data-compare-fid]')
+            .forEach((cb) => {
+              if (cb.getAttribute('data-compare-fid') === fid) {
+                cb.checked = false;
+                const lbl = cb.closest('.compare-check-item');
+                if (lbl) lbl.classList.remove('is-checked');
+              }
+            });
+          updateCompareChecklistProgress(fid);
+          showToast('Checklist berkas untuk formasi ini direset.', 'warn');
+          return;
+        }
+        const openBtn = e.target.closest('[data-compare-open-detail]');
+        if (openBtn) {
+          const fid = openBtn.getAttribute('data-compare-open-detail');
+          closeModal('modal-compare');
+          openDetailModal(fid);
+        }
+      });
+    }
     $('btn-clear-bookmarks').addEventListener('click', () => {
       state.bookmarks = [];
       saveBookmarks();
