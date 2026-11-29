@@ -3079,14 +3079,14 @@ select.page-size-select::-ms-expand {
 }
 
 .btn-pdf-link {
-  background-color: var(--color-accent-soft);
+  background-color: var(--color-accent-tint);
   color: var(--color-accent-ink);
   border: 1px solid var(--color-accent-border);
   text-decoration: none;
 }
 
 .btn-pdf-link:hover {
-  border-color: var(--color-accent);
+  border-color: var(--color-accent-ink);
   background-color: var(--color-bg-elevated);
 }
 
@@ -3245,7 +3245,7 @@ select.page-size-select::-ms-expand {
   padding: 2px 7px;
   border-radius: var(--radius-sm);
   border: 1px solid var(--color-accent-border);
-  background-color: var(--color-accent-soft);
+  background-color: var(--color-accent-tint);
   color: var(--color-accent-ink);
   font-size: 0.75rem;
   font-weight: 600;
@@ -3254,7 +3254,7 @@ select.page-size-select::-ms-expand {
 }
 
 .source-pdf-chip:hover {
-  border-color: var(--color-accent);
+  border-color: var(--color-accent-ink);
   text-decoration: underline;
 }
 

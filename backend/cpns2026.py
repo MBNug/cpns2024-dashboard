@@ -14,20 +14,16 @@ SSCASN 2026 data is available.
 from __future__ import annotations
 
 from collections import OrderedDict
-import csv
 import gzip
-import io
 import json
 import math
 import os
-import shutil
 import sqlite3
 import threading
 from pathlib import Path
 from typing import Any, Optional
 
 from fastapi import APIRouter, HTTPException, Query, Response
-from fastapi.responses import FileResponse, StreamingResponse
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 DATA_DIR = (
@@ -150,11 +146,31 @@ def ensure_2026_database_ready() -> None:
         tmp_path = DATA_DIR / f"{DB_PATH.name}.{os.getpid()}.{threading.get_ident()}.tmp"
         try:
             with gzip.open(DB_GZ_PATH, "rb") as f_in, open(tmp_path, "wb") as f_out:
-                shutil.copyfileobj(f_in, f_out, length=262144)
+                fd = f_out.fileno()
+                can_advise = hasattr(os, "posix_fadvise") and hasattr(os, "POSIX_FADV_DONTNEED")
+                sync_fn = getattr(os, "fdatasync", os.fsync)
+                chunk_offset = 0
+                pending = 0
+                while True:
+                    buf = f_in.read(262144)
+                    if not buf:
+                        break
+                    f_out.write(buf)
+                    pending += len(buf)
+                    if can_advise and pending >= 8 * 1024 * 1024:
+                        f_out.flush()
+                        try:
+                            sync_fn(fd)
+                            os.posix_fadvise(fd, chunk_offset, pending, os.POSIX_FADV_DONTNEED)
+                        except OSError:
+                            pass
+                        chunk_offset += pending
+                        pending = 0
                 f_out.flush()
-                if hasattr(os, "posix_fadvise") and hasattr(os, "POSIX_FADV_DONTNEED"):
+                if can_advise:
                     try:
-                        os.posix_fadvise(f_out.fileno(), 0, 0, os.POSIX_FADV_DONTNEED)
+                        sync_fn(fd)
+                        os.posix_fadvise(fd, 0, 0, os.POSIX_FADV_DONTNEED)
                     except OSError:
                         pass
             tmp_path.replace(DB_PATH)
@@ -175,11 +191,15 @@ def _get_conn() -> sqlite3.Connection:
             detail="Database CPNS 2026 belum tersedia (cpns2026.db / cpns2026.db.gz tidak ditemukan).",
         )
     conn = sqlite3.connect(f"file:{DB_PATH}?mode=ro", uri=True, check_same_thread=False)
-    conn.row_factory = sqlite3.Row
-    conn.execute("PRAGMA temp_store = DEFAULT;")
-    conn.execute("PRAGMA cache_size = -2000;")
-    conn.execute("PRAGMA mmap_size = 0;")
-    return conn
+    try:
+        conn.row_factory = sqlite3.Row
+        conn.execute("PRAGMA temp_store = DEFAULT;")
+        conn.execute("PRAGMA cache_size = -2000;")
+        conn.execute("PRAGMA mmap_size = 0;")
+        return conn
+    except Exception:
+        conn.close()
+        raise
 
 
 def warm_2026_caches() -> None:
@@ -200,15 +220,6 @@ def warm_2026_caches() -> None:
             jurusan="", jabatan="", lokasi="", jenis_formasi="", keketatan="",
             keketatan_2024="", min_kuota=None, only_zero_pelamar=False,
         )
-
-
-def _sanitize_csv_cell(val: Any) -> str:
-    if val is None:
-        return ""
-    s = str(val)
-    if s and s[0] in ("=", "+", "-", "@", "\t", "\r"):
-        return "'" + s
-    return s
 
 
 def _resolve_golongan(jenjang: str) -> dict[str, Any]:
@@ -306,7 +317,7 @@ def _build_filter_clause(
         clauses.append("f.jumlah_pelamar = 0")
 
     if (jurusan or "").strip():
-        j_list = [x.strip() for x in jurusan.split(",") if x.strip()]
+        j_list = [x.strip() for x in jurusan.split(",") if x.strip()][:20]
         if len(j_list) == 1:
             clauses.append(
                 "f.formasi_id IN (SELECT fj.formasi_id FROM jurusan j "

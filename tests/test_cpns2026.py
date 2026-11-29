@@ -1,7 +1,5 @@
 """Tests for CPNS 2026 dataset integrity, API endpoints, and CPNS 2024 non-regression."""
 
-import csv
-import io
 import sqlite3
 import sys
 import unittest
@@ -402,9 +400,10 @@ class Cpns2026DashboardTests(unittest.TestCase):
         self.assertIn("CPNS 2026 Explorer", r_root.text)
         self.assertIn("14 Instansi Resmi", r_root.text)
         self.assertNotIn("13 Instansi Resmi", r_root.text)
-        self.assertIn("?v=20261128m", r_root.text)
+        self.assertIn("?v=20261128n", r_root.text)
         self.assertIn("Formasi Tersimpan (CPNS 2026)", r_root.text)
         self.assertIn("PDF Pengumuman", r_root.text)
+        self.assertIn('aria-label="Lihat dan bandingkan formasi tersimpan"', r_root.text)
         self.assertIn("btn-copy-filter-link", r_root.text)
         self.assertIn("btn-share-detail", r_root.text)
         self.assertIn("btn-copy-saved-summary", r_root.text)
@@ -420,12 +419,23 @@ class Cpns2026DashboardTests(unittest.TestCase):
         r_fav = self.client.get("/favicon.ico")
         self.assertEqual(r_fav.status_code, 200)
         self.assertIn("image/png", r_fav.headers.get("content-type", ""))
+        self.assertIn("max-age=86400", r_fav.headers.get("cache-control", ""))
+
+        r_js = self.client.get("/static/js/cpns2026.js")
+        self.assertEqual(r_js.status_code, 200)
+        self.assertIn("max-age=86400", r_js.headers.get("cache-control", ""))
+
+        # Cloudflare CDN safety: cross-origin requests must return static ACAO: * (never reflect Origin or credentials)
+        r_cors = self.client.get("/api/2026/stats", headers={"Origin": "https://evil.example"})
+        self.assertEqual(r_cors.status_code, 200)
+        self.assertEqual(r_cors.headers.get("access-control-allow-origin"), "*")
+        self.assertIsNone(r_cors.headers.get("access-control-allow-credentials"))
 
         r_2024 = self.client.get("/cpns-2024")
         self.assertEqual(r_2024.status_code, 200)
         self.assertIn("Portal Data Formasi CPNS 2024", r_2024.text)
         self.assertIn('href="/"', r_2024.text)
-        self.assertIn("?v=20261128m", r_2024.text)
+        self.assertIn("?v=20261128n", r_2024.text)
         self.assertIn("s-maxage=300", r_2024.headers.get("cache-control", ""))
         self.assertNotIn("btn-export-csv", r_2024.text)
         self.assertNotIn("/api/download/raw-csv", r_2024.text)
@@ -438,8 +448,9 @@ class Cpns2026DashboardTests(unittest.TestCase):
 
         r_sumber = self.client.get("/sumber-data")
         self.assertEqual(r_sumber.status_code, 200)
+        self.assertEqual(self.client.head("/sumber-data").status_code, 200)
         self.assertIn("/cpns-2024", r_sumber.text)
-        self.assertIn("?v=20261128m", r_sumber.text)
+        self.assertIn("?v=20261128n", r_sumber.text)
         self.assertIn("s-maxage=300", r_sumber.headers.get("cache-control", ""))
         self.assertNotIn("/api/download/raw-csv", r_sumber.text)
         self.assertNotIn("/api/download/sqlite-db", r_sumber.text)
@@ -451,7 +462,7 @@ class Cpns2026DashboardTests(unittest.TestCase):
 
         r_stats_2024 = self.client.get("/api/stats")
         self.assertEqual(r_stats_2024.status_code, 200)
-        self.assertIn("max-age=3600", r_stats_2024.headers.get("cache-control", ""))
+        self.assertIn("s-maxage=3600", r_stats_2024.headers.get("cache-control", ""))
         self.assertEqual(r_stats_2024.json()["total_formasi"], 111921)
 
         r_formasi_2024 = self.client.get("/api/formasi", params={"limit": 1})

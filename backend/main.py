@@ -1,13 +1,11 @@
 """
 SSCASN CPNS 2024 - FastAPI Backend
 Provides REST API endpoints for stats, filters, paginated formation queries,
-analytics, CSV export, and serves the dashboard frontend.
+analytics, and serves the dashboard frontend.
 """
 
-import io
 import os
 import re
-import csv
 import math
 import sqlite3
 import threading
@@ -15,10 +13,10 @@ from collections import OrderedDict
 from pathlib import Path
 from typing import Optional, List, Dict, Any, Tuple
 
-from fastapi import FastAPI, Query, HTTPException, Request, Response
+from fastapi import FastAPI, Query, HTTPException, Response
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.gzip import GZipMiddleware
-from fastapi.responses import StreamingResponse, FileResponse
+from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
 try:
@@ -50,42 +48,63 @@ app = FastAPI(
 )
 app.include_router(cpns2026_router)
 
-# Enable CORS for local development & cross-origin frontend
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=["*"],
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
-# Compress HTML and JSON responses (>500B) by ~85% over the network (especially on Render)
-app.add_middleware(GZipMiddleware, minimum_size=500)
-
 _HTML_CACHE_HEADER = "public, max-age=60, s-maxage=300, stale-while-revalidate=3600"
 _API_2024_CACHE_HEADER = "public, max-age=300, s-maxage=3600, stale-while-revalidate=86400"
+_STATIC_CACHE_HEADER = "public, max-age=86400, s-maxage=86400"
 _HTML_CACHE_PATHS = frozenset({"/", "/cpns-2026", "/cpns-2024", "/sumber-data"})
 
 
-@app.middleware("http")
-async def add_cache_control_headers(request: Request, call_next):
-    response = await call_next(request)
-    if request.method not in ("GET", "HEAD") or response.status_code != 200:
-        return response
-    path = request.url.path
-    if path == "/health":
-        response.headers["Cache-Control"] = "no-store"
-        return response
-    if "cache-control" in response.headers:
-        return response
-    if path in _HTML_CACHE_PATHS:
-        response.headers["Cache-Control"] = _HTML_CACHE_HEADER
-    elif path.startswith("/api/"):
-        response.headers["Cache-Control"] = _API_2024_CACHE_HEADER
-    return response
+class _CacheControlMiddleware:
+    """Zero-overhead pure-ASGI middleware adding Cache-Control headers without BaseHTTPMiddleware buffering."""
+
+    def __init__(self, app):
+        self.app = app
+
+    async def __call__(self, scope, receive, send):
+        if scope.get("type") != "http" or scope.get("method") not in ("GET", "HEAD"):
+            await self.app(scope, receive, send)
+            return
+
+        path = scope.get("path", "")
+
+        async def send_wrapper(message):
+            if message.get("type") == "http.response.start" and message.get("status") == 200:
+                headers = list(message.get("headers", []))
+                has_cc = any(k.lower() == b"cache-control" for k, _ in headers)
+                if path == "/health":
+                    headers = [(k, v) for k, v in headers if k.lower() != b"cache-control"]
+                    headers.append((b"cache-control", b"no-store"))
+                    message = {**message, "headers": headers}
+                elif not has_cc:
+                    cc = None
+                    if path in _HTML_CACHE_PATHS:
+                        cc = _HTML_CACHE_HEADER
+                    elif path.startswith("/api/"):
+                        cc = _API_2024_CACHE_HEADER
+                    elif path.startswith("/static/") or path == "/favicon.ico":
+                        cc = _STATIC_CACHE_HEADER
+                    if cc:
+                        headers.append((b"cache-control", cc.encode("latin-1")))
+                        message = {**message, "headers": headers}
+            await send(message)
+
+        await self.app(scope, receive, send_wrapper)
+
+
+# Enable CORS for public read-only API without dynamic Origin reflection (Cloudflare cache safe)
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=False,
+    allow_methods=["GET", "HEAD", "OPTIONS"],
+    allow_headers=["*"],
+)
+app.add_middleware(_CacheControlMiddleware)
+# Compress HTML and JSON responses (>500B) by ~85% over the network (especially on Render)
+app.add_middleware(GZipMiddleware, minimum_size=500)
 
 
 _db_lock = threading.Lock()
-_db_tls = threading.local()
 _indexes_ensured = False
 _analytics_build_lock = threading.Lock()
 _analytics_tables_ready = False
@@ -102,7 +121,7 @@ def _get_scores_2024_map() -> Dict[str, Dict[str, Any]]:
     global _scores_2024_by_fid
     if _scores_2024_by_fid is not None:
         return _scores_2024_by_fid
-    with _cache_lock:
+    with _scores_2024_lock:
         if _scores_2024_by_fid is not None:
             return _scores_2024_by_fid
         scores_path = DATA_DIR / "scores_2024_6instansi.json"
@@ -395,21 +414,47 @@ def ensure_database_ready():
             schema_path = BASE_DIR / "scripts" / "schema.sql"
 
             if gz_path.exists():
-                import gzip, shutil
-                tmp_path = DATA_DIR / "cpns2024.db.tmp"
+                import gzip
+                tmp_path = DATA_DIR / f"cpns2024.db.{os.getpid()}.{threading.get_ident()}.tmp"
                 print(f"[STARTUP] Extracting {gz_path} to {tmp_path} ...")
-                with gzip.open(str(gz_path), "rb") as f_in:
-                    with open(str(tmp_path), "wb") as f_out:
-                        shutil.copyfileobj(f_in, f_out, length=262144)
+                try:
+                    with gzip.open(str(gz_path), "rb") as f_in, open(str(tmp_path), "wb") as f_out:
+                        fd = f_out.fileno()
+                        can_advise = hasattr(os, "posix_fadvise") and hasattr(os, "POSIX_FADV_DONTNEED")
+                        sync_fn = getattr(os, "fdatasync", os.fsync)
+                        chunk_offset = 0
+                        pending = 0
+                        while True:
+                            buf = f_in.read(262144)
+                            if not buf:
+                                break
+                            f_out.write(buf)
+                            pending += len(buf)
+                            if can_advise and pending >= 8 * 1024 * 1024:
+                                f_out.flush()
+                                try:
+                                    sync_fn(fd)
+                                    os.posix_fadvise(fd, chunk_offset, pending, os.POSIX_FADV_DONTNEED)
+                                except OSError:
+                                    pass
+                                chunk_offset += pending
+                                pending = 0
                         f_out.flush()
-                        if hasattr(os, "posix_fadvise") and hasattr(os, "POSIX_FADV_DONTNEED"):
+                        if can_advise:
                             try:
-                                os.posix_fadvise(f_out.fileno(), 0, 0, os.POSIX_FADV_DONTNEED)
+                                sync_fn(fd)
+                                os.posix_fadvise(fd, 0, 0, os.POSIX_FADV_DONTNEED)
                             except OSError:
                                 pass
-                # Atomic swap so no concurrent request can read half-written file
-                if tmp_path.exists():
-                    os.replace(str(tmp_path), str(DB_PATH))
+                    # Atomic swap so no concurrent request can read half-written file
+                    if tmp_path.exists():
+                        os.replace(str(tmp_path), str(DB_PATH))
+                finally:
+                    if tmp_path.exists():
+                        try:
+                            tmp_path.unlink()
+                        except OSError:
+                            pass
                 print(f"[STARTUP] Database extracted successfully ({DB_PATH.stat().st_size / (1024*1024):.1f} MB).")
             elif raw_csv_path.exists() and schema_path.exists():
                 print("[INFO] Building cpns2024.db from raw_cpns_2024.csv via ETL...")
@@ -426,15 +471,17 @@ def ensure_database_ready():
 
 
 def _prewarm_common_queries() -> None:
-    """Background pre-warming of common filter combinations & SQLite RAM pages so Render responds in <5ms."""
+    """Background pre-warming of common filter combinations & SQLite pages so Render responds fast."""
     import time
     time.sleep(2.0)
+    conn = None
     try:
-        conn = get_read_connection()
+        conn = get_db_connection()
         if _check_fast_index(conn):
-            # Touch f_idx, fj_fast, and f_fts pages into persistent thread-local cache
             conn.execute("SELECT COUNT(*), SUM(kuota) FROM f_idx").fetchone()
             conn.execute("SELECT COUNT(*) FROM fj_fast WHERE jid = 6").fetchone()
+        conn.close()
+        conn = None
         # Pre-warm strategic presets
         get_formasi(jenjang="S-1", zero_applicant_only=True, status_keketatan="Tanpa Pelamar", sort_by="kuota_desc", page=1, limit=10)
         get_formasi(gaji_min=10000000, status_keketatan="Sangat Longgar", sort_by="gaji_max_desc", page=1, limit=10)
@@ -449,13 +496,11 @@ def _prewarm_common_queries() -> None:
     except Exception:
         pass
     finally:
-        conn = getattr(_db_tls, "conn", None)
         if conn is not None:
             try:
                 conn.close()
             except Exception:
                 pass
-            _db_tls.conn = None
 
 
 @app.on_event("startup")
@@ -501,29 +546,15 @@ def _open_configured_connection() -> sqlite3.Connection:
             conn.close()
         db_uri = DB_PATH.resolve().as_posix()
         conn = sqlite3.connect(f"file:{db_uri}?immutable=1", uri=True, timeout=15.0, check_same_thread=False)
-        conn.row_factory = sqlite3.Row
-        conn.execute("PRAGMA temp_store = DEFAULT;")
-        conn.execute("PRAGMA cache_size = -2000;")
-        conn.execute("PRAGMA mmap_size = 0;")
-        return conn
-
-
-def get_read_connection() -> sqlite3.Connection:
-    """Return a persistent per-thread SQLite connection so the 48MB RAM page cache stays hot across requests."""
-    conn = getattr(_db_tls, "conn", None)
-    if conn is not None:
         try:
-            conn.execute("SELECT 1")
+            conn.row_factory = sqlite3.Row
+            conn.execute("PRAGMA temp_store = DEFAULT;")
+            conn.execute("PRAGMA cache_size = -2000;")
+            conn.execute("PRAGMA mmap_size = 0;")
             return conn
-        except sqlite3.Error:
-            try:
-                conn.close()
-            except Exception:
-                pass
-            _db_tls.conn = None
-    conn = _open_configured_connection()
-    _db_tls.conn = conn
-    return conn
+        except Exception:
+            conn.close()
+            raise
 
 
 def _check_fast_index(conn: sqlite3.Connection) -> bool:
@@ -729,7 +760,7 @@ def _get_stats_data() -> Dict[str, Any]:
 @app.get("/api/stats")
 def get_stats(response: Response):
     """Summary statistics for KPI cards including competition metrics."""
-    response.headers["Cache-Control"] = "public, max-age=3600"
+    response.headers["Cache-Control"] = _API_2024_CACHE_HEADER
     return _get_stats_data()
 
 
@@ -790,7 +821,7 @@ def _get_filters_data() -> Dict[str, Any]:
 @app.get("/api/filters")
 def get_filter_options(response: Response):
     """Options for dropdowns and filter panels."""
-    response.headers["Cache-Control"] = "public, max-age=3600"
+    response.headers["Cache-Control"] = _API_2024_CACHE_HEADER
     return _get_filters_data()
 
 
@@ -813,7 +844,7 @@ def _parse_jurusan_tokens(raw_q: Optional[str]) -> List[str]:
     if not raw_q or not raw_q.strip():
         return []
     tokens = []
-    for part in raw_q.strip().upper().split():
+    for part in raw_q.strip().upper().split()[:20]:
         tokens.append(_JURUSAN_TOKEN_ALIASES.get(part, part))
     return tokens
 
@@ -824,67 +855,70 @@ def autocomplete_jurusan(
     jenjang: Optional[str] = Query(None, description="Optional tier filter"),
     limit: int = Query(35, ge=1, le=100)
 ):
-    """Searchable autocomplete endpoint for majors ranked by formation count using persistent RAM-cached connection."""
-    conn = get_read_connection()
-    cur = conn.cursor()
+    """Searchable autocomplete endpoint for majors ranked by formation count."""
+    conn = get_db_connection()
+    try:
+        cur = conn.cursor()
 
-    conditions = []
-    params: List[Any] = []
+        conditions = []
+        params: List[Any] = []
 
-    for tok in _parse_jurusan_tokens(q):
-        conditions.append("j.nama_jurusan LIKE ?")
-        params.append(f"%{tok}%")
+        for tok in _parse_jurusan_tokens(q):
+            conditions.append("j.nama_jurusan LIKE ?")
+            params.append(f"%{tok}%")
 
-    if jenjang and jenjang != "ALL":
-        conditions.append("j.jenjang = ?")
-        params.append(jenjang)
+        if jenjang and jenjang != "ALL":
+            conditions.append("j.jenjang = ?")
+            params.append(jenjang)
 
-    where_clause = " WHERE " + " AND ".join(conditions) if conditions else ""
-    has_agg = bool(
-        _analytics_tables_ready
-        or _check_fast_index(conn)
-        or cur.execute(
-            "SELECT 1 FROM sqlite_master WHERE type='table' AND name='agg_top_jurusan'"
-        ).fetchone()
-    )
+        where_clause = " WHERE " + " AND ".join(conditions) if conditions else ""
+        has_agg = bool(
+            _analytics_tables_ready
+            or _check_fast_index(conn)
+            or cur.execute(
+                "SELECT 1 FROM sqlite_master WHERE type='table' AND name='agg_top_jurusan'"
+            ).fetchone()
+        )
 
-    if has_agg:
-        query = f"""
-            SELECT
-                j.jurusan_id,
-                j.nama_jurusan,
-                j.jenjang,
-                COALESCE(a.total_formasi, 0) AS total_formasi
-            FROM jurusan j
-            LEFT JOIN agg_top_jurusan a ON a.jurusan_id = j.jurusan_id
-            {where_clause}
-            ORDER BY COALESCE(a.total_formasi, 0) DESC, j.nama_jurusan ASC
-            LIMIT ?
-        """
-    else:
-        query = f"""
-            SELECT
-                j.jurusan_id,
-                j.nama_jurusan,
-                j.jenjang,
-                (SELECT COUNT(*) FROM formasi_jurusan fj WHERE fj.jurusan_id = j.jurusan_id) AS total_formasi
-            FROM jurusan j
-            {where_clause}
-            ORDER BY total_formasi DESC, j.nama_jurusan ASC
-            LIMIT ?
-        """
-    params.append(limit)
+        if has_agg:
+            query = f"""
+                SELECT
+                    j.jurusan_id,
+                    j.nama_jurusan,
+                    j.jenjang,
+                    COALESCE(a.total_formasi, 0) AS total_formasi
+                FROM jurusan j
+                LEFT JOIN agg_top_jurusan a ON a.jurusan_id = j.jurusan_id
+                {where_clause}
+                ORDER BY COALESCE(a.total_formasi, 0) DESC, j.nama_jurusan ASC
+                LIMIT ?
+            """
+        else:
+            query = f"""
+                SELECT
+                    j.jurusan_id,
+                    j.nama_jurusan,
+                    j.jenjang,
+                    (SELECT COUNT(*) FROM formasi_jurusan fj WHERE fj.jurusan_id = j.jurusan_id) AS total_formasi
+                FROM jurusan j
+                {where_clause}
+                ORDER BY total_formasi DESC, j.nama_jurusan ASC
+                LIMIT ?
+            """
+        params.append(limit)
 
-    cur.execute(query, params)
-    return [
-        {
-            "jurusan_id": r["jurusan_id"],
-            "nama_jurusan": r["nama_jurusan"],
-            "jenjang": r["jenjang"],
-            "total_formasi": r["total_formasi"] or 0,
-        }
-        for r in cur.fetchall()
-    ]
+        cur.execute(query, params)
+        return [
+            {
+                "jurusan_id": r["jurusan_id"],
+                "nama_jurusan": r["nama_jurusan"],
+                "jenjang": r["jenjang"],
+                "total_formasi": r["total_formasi"] or 0,
+            }
+            for r in cur.fetchall()
+        ]
+    finally:
+        conn.close()
 
 
 @app.get("/api/filters/instansi")
@@ -1008,7 +1042,7 @@ def build_filter_clause(
     needs_jurusan_join = False
 
     if q_str:
-        for token in q_str.split():
+        for token in q_str.split()[:20]:
             search_term = f"%{token}%"
             conditions.append("(f.formasi_id LIKE ? OR f.jabatan_nm LIKE ? OR f.lokasi_nm LIKE ? OR i.nama_instansi LIKE ?)")
             params.extend([search_term, search_term, search_term, search_term])
@@ -1177,7 +1211,7 @@ def _build_fast_fidx_clause(
         params.extend(matched_jids)
 
     if q_str:
-        fts_tokens = re.findall(r"[0-9A-Za-z]+", q_str.upper())
+        fts_tokens = re.findall(r"[0-9A-Za-z]+", q_str.upper())[:20]
         used_fts = False
         if fts_tokens and all(len(t) >= 2 for t in fts_tokens):
             fts_expr = " AND ".join(f'"{t}"*' for t in fts_tokens)
@@ -1192,7 +1226,7 @@ def _build_fast_fidx_clause(
         if not used_fts:
             like_conds = []
             like_p: List[Any] = []
-            for token in q_str.split():
+            for token in q_str.split()[:20]:
                 st = f"%{token}%"
                 like_conds.append("(f2.formasi_id LIKE ? OR f2.jabatan_nm LIKE ? OR f2.lokasi_nm LIKE ? OR i2.nama_instansi LIKE ?)")
                 like_p.extend([st, st, st, st])
@@ -1266,271 +1300,348 @@ def get_formasi(
             _formasi_cache.move_to_end(formasi_cache_key)
             return cached_resp
 
-    conn = get_read_connection()
-    cur = conn.cursor()
-    use_fast = _check_fast_index(conn)
+    conn = get_db_connection()
+    try:
+        cur = conn.cursor()
+        use_fast = _check_fast_index(conn)
 
-    if use_fast:
-        fast_where, fast_params, is_empty = _build_fast_fidx_clause(
-            cur,
-            q=q_s,
-            jurusan=jur_s,
-            jurusan_id=jur_id_i,
-            jenjang=jen_s,
-            kategori_instansi=kat_s,
-            instansi_id=ins_id_i,
-            jenis_formasi=jenis_s,
-            gaji_min=gmin_i,
-            gaji_max=gmax_i,
-            max_rasio=mras_f,
-            status_keketatan=kek_s,
-            zero_applicant_only=zero_b,
-        )
-        if is_empty:
-            empty_summary = {
-                "total_formasi": 0,
-                "total_kuota": 0,
-                "total_pelamar": 0,
-                "avg_rasio_kompetisi": 0.0,
-                "total_formasi_kosong": 0,
-            }
-            return {
-                "items": [],
-                "total": 0,
-                "page": page,
-                "limit": limit,
-                "total_pages": 1,
-                "summary": empty_summary,
-            }
+        if use_fast:
+            fast_where, fast_params, is_empty = _build_fast_fidx_clause(
+                cur,
+                q=q_s,
+                jurusan=jur_s,
+                jurusan_id=jur_id_i,
+                jenjang=jen_s,
+                kategori_instansi=kat_s,
+                instansi_id=ins_id_i,
+                jenis_formasi=jenis_s,
+                gaji_min=gmin_i,
+                gaji_max=gmax_i,
+                max_rasio=mras_f,
+                status_keketatan=kek_s,
+                zero_applicant_only=zero_b,
+            )
+            if is_empty:
+                empty_summary = {
+                    "total_formasi": 0,
+                    "total_kuota": 0,
+                    "total_pelamar": 0,
+                    "avg_rasio_kompetisi": 0.0,
+                    "total_formasi_kosong": 0,
+                }
+                return {
+                    "items": [],
+                    "total": 0,
+                    "page": page,
+                    "limit": limit,
+                    "total_pages": 1,
+                    "summary": empty_summary,
+                }
 
-        summary = None
-        if not fast_where:
-            stats_data = _get_stats_data()
-            summary = {
-                "total_formasi": int(stats_data["total_formasi"]),
-                "total_kuota": int(stats_data["total_kuota"]),
-                "total_pelamar": int(stats_data["total_pelamar"]),
-                "avg_rasio_kompetisi": float(stats_data["avg_rasio_kompetisi"]),
-                "total_formasi_kosong": int(stats_data["total_formasi_kosong"]),
-            }
-        else:
-            with _cache_lock:
-                cached_sum = _summary_cache.get(filter_sig)
-                if cached_sum is not None:
-                    _summary_cache.move_to_end(filter_sig)
-                    summary = cached_sum
-
-            if summary is None:
-                # O(1) instant lookup shortcuts when filtering by a single indexed dimension
-                active_dims = [x is not None and x is not False for x in filter_sig]
-                if sum(active_dims) == 1:
-                    if jur_id_i is not None:
-                        r_agg = cur.execute(
-                            "SELECT total_formasi, total_kuota, total_pelamar, avg_rasio, total_kosong FROM agg_top_jurusan WHERE jurusan_id = ?",
-                            (jur_id_i,),
-                        ).fetchone()
-                        if r_agg:
-                            summary = {
-                                "total_formasi": int(r_agg[0]),
-                                "total_kuota": int(r_agg[1]),
-                                "total_pelamar": int(r_agg[2]),
-                                "avg_rasio_kompetisi": float(r_agg[3]),
-                                "total_formasi_kosong": int(r_agg[4]),
-                            }
-                    elif ins_id_i is not None:
-                        r_agg = cur.execute(
-                            "SELECT total_formasi, total_kuota, total_pelamar, avg_rasio, total_kosong FROM agg_top_instansi WHERE instansi_id = ?",
-                            (ins_id_i,),
-                        ).fetchone()
-                        if r_agg:
-                            summary = {
-                                "total_formasi": int(r_agg[0]),
-                                "total_kuota": int(r_agg[1]),
-                                "total_pelamar": int(r_agg[2]),
-                                "avg_rasio_kompetisi": float(r_agg[3]),
-                                "total_formasi_kosong": int(r_agg[4]),
-                            }
-                    elif jen_s is not None:
-                        r_agg = cur.execute(
-                            "SELECT total_formasi, total_kuota, total_pelamar, avg_rasio, total_kosong FROM agg_jenjang_summary WHERE jenjang = ?",
-                            (jen_s,),
-                        ).fetchone()
-                        if r_agg:
-                            summary = {
-                                "total_formasi": int(r_agg[0]),
-                                "total_kuota": int(r_agg[1]),
-                                "total_pelamar": int(r_agg[2]),
-                                "avg_rasio_kompetisi": float(r_agg[3]),
-                                "total_formasi_kosong": int(r_agg[4]),
-                            }
+            summary = None
+            if not fast_where:
+                stats_data = _get_stats_data()
+                summary = {
+                    "total_formasi": int(stats_data["total_formasi"]),
+                    "total_kuota": int(stats_data["total_kuota"]),
+                    "total_pelamar": int(stats_data["total_pelamar"]),
+                    "avg_rasio_kompetisi": float(stats_data["avg_rasio_kompetisi"]),
+                    "total_formasi_kosong": int(stats_data["total_formasi_kosong"]),
+                }
+            else:
+                with _cache_lock:
+                    cached_sum = _summary_cache.get(filter_sig)
+                    if cached_sum is not None:
+                        _summary_cache.move_to_end(filter_sig)
+                        summary = cached_sum
 
                 if summary is None:
-                    cur.execute(
-                        f"""
-                        SELECT
-                            COUNT(*),
-                            COALESCE(SUM(fi.kuota), 0),
-                            COALESCE(SUM(fi.pelamar), 0),
-                            ROUND(COALESCE(AVG(fi.rasio), 0), 2),
-                            SUM(CASE WHEN fi.pelamar = 0 THEN 1 ELSE 0 END)
-                        FROM f_idx fi
-                        {fast_where}
-                        """,
-                        fast_params,
-                    )
-                    s_f, s_k, s_p, s_r, s_z = cur.fetchone()
-                    summary = {
-                        "total_formasi": int(s_f or 0),
-                        "total_kuota": int(s_k or 0),
-                        "total_pelamar": int(s_p or 0),
-                        "avg_rasio_kompetisi": float(s_r or 0.0),
-                        "total_formasi_kosong": int(s_z or 0),
-                    }
+                    # O(1) instant lookup shortcuts when filtering by a single indexed dimension
+                    active_dims = [x is not None and x is not False for x in filter_sig]
+                    if sum(active_dims) == 1:
+                        if jur_id_i is not None:
+                            r_agg = cur.execute(
+                                "SELECT total_formasi, total_kuota, total_pelamar, avg_rasio, total_kosong FROM agg_top_jurusan WHERE jurusan_id = ?",
+                                (jur_id_i,),
+                            ).fetchone()
+                            if r_agg:
+                                summary = {
+                                    "total_formasi": int(r_agg[0]),
+                                    "total_kuota": int(r_agg[1]),
+                                    "total_pelamar": int(r_agg[2]),
+                                    "avg_rasio_kompetisi": float(r_agg[3]),
+                                    "total_formasi_kosong": int(r_agg[4]),
+                                }
+                        elif ins_id_i is not None:
+                            r_agg = cur.execute(
+                                "SELECT total_formasi, total_kuota, total_pelamar, avg_rasio, total_kosong FROM agg_top_instansi WHERE instansi_id = ?",
+                                (ins_id_i,),
+                            ).fetchone()
+                            if r_agg:
+                                summary = {
+                                    "total_formasi": int(r_agg[0]),
+                                    "total_kuota": int(r_agg[1]),
+                                    "total_pelamar": int(r_agg[2]),
+                                    "avg_rasio_kompetisi": float(r_agg[3]),
+                                    "total_formasi_kosong": int(r_agg[4]),
+                                }
+                        elif jen_s is not None:
+                            r_agg = cur.execute(
+                                "SELECT total_formasi, total_kuota, total_pelamar, avg_rasio, total_kosong FROM agg_jenjang_summary WHERE jenjang = ?",
+                                (jen_s,),
+                            ).fetchone()
+                            if r_agg:
+                                summary = {
+                                    "total_formasi": int(r_agg[0]),
+                                    "total_kuota": int(r_agg[1]),
+                                    "total_pelamar": int(r_agg[2]),
+                                    "avg_rasio_kompetisi": float(r_agg[3]),
+                                    "total_formasi_kosong": int(r_agg[4]),
+                                }
 
-                with _cache_lock:
-                    _summary_cache[filter_sig] = summary
-                    if len(_summary_cache) > _MAX_SUMMARY_CACHE:
-                        _summary_cache.popitem(last=False)
+                    if summary is None:
+                        cur.execute(
+                            f"""
+                            SELECT
+                                COUNT(*),
+                                COALESCE(SUM(fi.kuota), 0),
+                                COALESCE(SUM(fi.pelamar), 0),
+                                ROUND(COALESCE(AVG(fi.rasio), 0), 2),
+                                SUM(CASE WHEN fi.pelamar = 0 THEN 1 ELSE 0 END)
+                            FROM f_idx fi
+                            {fast_where}
+                            """,
+                            fast_params,
+                        )
+                        s_f, s_k, s_p, s_r, s_z = cur.fetchone()
+                        summary = {
+                            "total_formasi": int(s_f or 0),
+                            "total_kuota": int(s_k or 0),
+                            "total_pelamar": int(s_p or 0),
+                            "avg_rasio_kompetisi": float(s_r or 0.0),
+                            "total_formasi_kosong": int(s_z or 0),
+                        }
 
-        total_records = summary["total_formasi"]
-        total_pages = math.ceil(total_records / limit) if limit and total_records > 0 else 1
-        offset = (page - 1) * limit
+                    with _cache_lock:
+                        _summary_cache[filter_sig] = summary
+                        if len(_summary_cache) > _MAX_SUMMARY_CACHE:
+                            _summary_cache.popitem(last=False)
 
-        if total_records == 0:
-            empty_res = {
-                "items": [],
-                "total": 0,
-                "page": page,
-                "limit": limit,
-                "total_pages": 1,
-                "summary": summary,
+            total_records = summary["total_formasi"]
+            total_pages = math.ceil(total_records / limit) if limit and total_records > 0 else 1
+            offset = (page - 1) * limit
+
+            if total_records == 0:
+                empty_res = {
+                    "items": [],
+                    "total": 0,
+                    "page": page,
+                    "limit": limit,
+                    "total_pages": 1,
+                    "summary": summary,
+                }
+                return empty_res
+
+            fast_sorts = {
+                "kuota_desc": "fi.rid ASC",
+                "kuota_asc": "fi.kuota ASC, fi.gmin ASC",
+                "gaji_max_desc": "fi.gmax DESC, fi.kuota DESC",
+                "gaji_min_desc": "fi.gmin DESC, fi.gmax DESC",
+                "rasio_asc": "fi.rasio ASC, fi.kuota DESC",
+                "rasio_desc": "fi.rasio DESC, fi.pelamar DESC",
+                "pelamar_asc": "fi.pelamar ASC, fi.kuota DESC",
+                "pelamar_desc": "fi.pelamar DESC, fi.kuota DESC",
             }
-            return empty_res
-
-        fast_sorts = {
-            "kuota_desc": "fi.rid ASC",
-            "kuota_asc": "fi.kuota ASC, fi.gmin ASC",
-            "gaji_max_desc": "fi.gmax DESC, fi.kuota DESC",
-            "gaji_min_desc": "fi.gmin DESC, fi.gmax DESC",
-            "rasio_asc": "fi.rasio ASC, fi.kuota DESC",
-            "rasio_desc": "fi.rasio DESC, fi.pelamar DESC",
-            "pelamar_asc": "fi.pelamar ASC, fi.kuota DESC",
-            "pelamar_desc": "fi.pelamar DESC, fi.kuota DESC",
-        }
-        if sort_by == "jabatan_asc":
-            cur.execute(
-                f"""
-                SELECT fi.fid
-                FROM f_idx fi
-                INNER JOIN formasi f ON f.formasi_id = fi.fid
-                INNER JOIN instansi i ON i.instansi_id = fi.ins_id
-                {fast_where}
-                ORDER BY f.jabatan_nm ASC, i.nama_instansi ASC
-                LIMIT ? OFFSET ?
-                """,
-                fast_params + [limit, offset],
-            )
+            if sort_by == "jabatan_asc":
+                cur.execute(
+                    f"""
+                    SELECT fi.fid
+                    FROM f_idx fi
+                    INNER JOIN formasi f ON f.formasi_id = fi.fid
+                    INNER JOIN instansi i ON i.instansi_id = fi.ins_id
+                    {fast_where}
+                    ORDER BY f.jabatan_nm ASC, i.nama_instansi ASC
+                    LIMIT ? OFFSET ?
+                    """,
+                    fast_params + [limit, offset],
+                )
+            else:
+                fast_order = fast_sorts.get(sort_by, "fi.rid ASC")
+                cur.execute(
+                    f"""
+                    SELECT fi.fid
+                    FROM f_idx fi
+                    {fast_where}
+                    ORDER BY {fast_order}
+                    LIMIT ? OFFSET ?
+                    """,
+                    fast_params + [limit, offset],
+                )
+            matched_ids = [r[0] for r in cur.fetchall()]
         else:
-            fast_order = fast_sorts.get(sort_by, "fi.rid ASC")
-            cur.execute(
-                f"""
-                SELECT fi.fid
-                FROM f_idx fi
-                {fast_where}
-                ORDER BY {fast_order}
-                LIMIT ? OFFSET ?
-                """,
-                fast_params + [limit, offset],
+            where_clause, params, _ = build_filter_clause(
+                q=q_s,
+                jurusan=jur_s,
+                jurusan_id=jur_id_i,
+                jenjang=jen_s,
+                kategori_instansi=kat_s,
+                instansi_id=ins_id_i,
+                jenis_formasi=jenis_s,
+                gaji_min=gmin_i,
+                gaji_max=gmax_i,
+                max_rasio=mras_f,
+                status_keketatan=kek_s,
+                zero_applicant_only=zero_b,
             )
-        matched_ids = [r[0] for r in cur.fetchall()]
-    else:
-        where_clause, params, _ = build_filter_clause(
-            q=q_s,
-            jurusan=jur_s,
-            jurusan_id=jur_id_i,
-            jenjang=jen_s,
-            kategori_instansi=kat_s,
-            instansi_id=ins_id_i,
-            jenis_formasi=jenis_s,
-            gaji_min=gmin_i,
-            gaji_max=gmax_i,
-            max_rasio=mras_f,
-            status_keketatan=kek_s,
-            zero_applicant_only=zero_b,
-        )
-        if not where_clause:
-            stats_data = _get_stats_data()
-            summary = {
-                "total_formasi": int(stats_data["total_formasi"]),
-                "total_kuota": int(stats_data["total_kuota"]),
-                "total_pelamar": int(stats_data["total_pelamar"]),
-                "avg_rasio_kompetisi": float(stats_data["avg_rasio_kompetisi"]),
-                "total_formasi_kosong": int(stats_data["total_formasi_kosong"]),
+            if not where_clause:
+                stats_data = _get_stats_data()
+                summary = {
+                    "total_formasi": int(stats_data["total_formasi"]),
+                    "total_kuota": int(stats_data["total_kuota"]),
+                    "total_pelamar": int(stats_data["total_pelamar"]),
+                    "avg_rasio_kompetisi": float(stats_data["avg_rasio_kompetisi"]),
+                    "total_formasi_kosong": int(stats_data["total_formasi_kosong"]),
+                }
+            else:
+                instansi_join_sql = (
+                    "INNER JOIN instansi i ON f.instansi_id = i.instansi_id"
+                    if "i." in where_clause
+                    else ""
+                )
+                cur.execute(
+                    f"""
+                    SELECT
+                        COUNT(*),
+                        COALESCE(SUM(f.jumlah_formasi), 0),
+                        COALESCE(SUM(f.jumlah_pelamar), 0),
+                        ROUND(COALESCE(AVG(f.rasio_kompetisi), 0), 2),
+                        COUNT(CASE WHEN f.jumlah_pelamar = 0 THEN 1 END)
+                    FROM formasi f
+                    {instansi_join_sql}
+                    {where_clause}
+                    """,
+                    params,
+                )
+                s_f, s_k, s_p, s_r, s_z = cur.fetchone()
+                summary = {
+                    "total_formasi": int(s_f or 0),
+                    "total_kuota": int(s_k or 0),
+                    "total_pelamar": int(s_p or 0),
+                    "avg_rasio_kompetisi": float(s_r or 0.0),
+                    "total_formasi_kosong": int(s_z or 0),
+                }
+            total_records = summary["total_formasi"]
+            total_pages = math.ceil(total_records / limit) if limit and total_records > 0 else 1
+            offset = (page - 1) * limit
+            sort_mappings = {
+                "kuota_desc": "f.jumlah_formasi DESC, f.gaji_max DESC",
+                "kuota_asc": "f.jumlah_formasi ASC, f.gaji_min ASC",
+                "gaji_max_desc": "f.gaji_max DESC, f.jumlah_formasi DESC",
+                "gaji_min_desc": "f.gaji_min DESC, f.gaji_max DESC",
+                "jabatan_asc": "f.jabatan_nm ASC, i.nama_instansi ASC",
+                "rasio_asc": "f.rasio_kompetisi ASC, f.jumlah_formasi DESC",
+                "rasio_desc": "f.rasio_kompetisi DESC, f.jumlah_pelamar DESC",
+                "pelamar_asc": "f.jumlah_pelamar ASC, f.jumlah_formasi DESC",
+                "pelamar_desc": "f.jumlah_pelamar DESC, f.jumlah_formasi DESC",
             }
-        else:
-            instansi_join_sql = (
+            order_clause = sort_mappings.get(sort_by, "f.jumlah_formasi DESC, f.gaji_max DESC")
+            paged_instansi_join = (
                 "INNER JOIN instansi i ON f.instansi_id = i.instansi_id"
-                if "i." in where_clause
+                if ("i." in where_clause or "i." in order_clause)
                 else ""
             )
             cur.execute(
                 f"""
-                SELECT
-                    COUNT(*),
-                    COALESCE(SUM(f.jumlah_formasi), 0),
-                    COALESCE(SUM(f.jumlah_pelamar), 0),
-                    ROUND(COALESCE(AVG(f.rasio_kompetisi), 0), 2),
-                    COUNT(CASE WHEN f.jumlah_pelamar = 0 THEN 1 END)
+                SELECT f.formasi_id
                 FROM formasi f
-                {instansi_join_sql}
+                {paged_instansi_join}
                 {where_clause}
+                ORDER BY {order_clause}
+                LIMIT ? OFFSET ?
                 """,
-                params,
+                params + [limit, offset],
             )
-            s_f, s_k, s_p, s_r, s_z = cur.fetchone()
-            summary = {
-                "total_formasi": int(s_f or 0),
-                "total_kuota": int(s_k or 0),
-                "total_pelamar": int(s_p or 0),
-                "avg_rasio_kompetisi": float(s_r or 0.0),
-                "total_formasi_kosong": int(s_z or 0),
+            matched_ids = [r[0] for r in cur.fetchall()]
+
+        if not matched_ids:
+            empty_result = {
+                "items": [],
+                "total": total_records,
+                "page": page,
+                "limit": limit,
+                "total_pages": total_pages,
+                "summary": summary,
             }
-        total_records = summary["total_formasi"]
-        total_pages = math.ceil(total_records / limit) if limit and total_records > 0 else 1
-        offset = (page - 1) * limit
-        sort_mappings = {
-            "kuota_desc": "f.jumlah_formasi DESC, f.gaji_max DESC",
-            "kuota_asc": "f.jumlah_formasi ASC, f.gaji_min ASC",
-            "gaji_max_desc": "f.gaji_max DESC, f.jumlah_formasi DESC",
-            "gaji_min_desc": "f.gaji_min DESC, f.gaji_max DESC",
-            "jabatan_asc": "f.jabatan_nm ASC, i.nama_instansi ASC",
-            "rasio_asc": "f.rasio_kompetisi ASC, f.jumlah_formasi DESC",
-            "rasio_desc": "f.rasio_kompetisi DESC, f.jumlah_pelamar DESC",
-            "pelamar_asc": "f.jumlah_pelamar ASC, f.jumlah_formasi DESC",
-            "pelamar_desc": "f.jumlah_pelamar DESC, f.jumlah_formasi DESC",
-        }
-        order_clause = sort_mappings.get(sort_by, "f.jumlah_formasi DESC, f.gaji_max DESC")
-        paged_instansi_join = (
-            "INNER JOIN instansi i ON f.instansi_id = i.instansi_id"
-            if ("i." in where_clause or "i." in order_clause)
-            else ""
-        )
+            with _cache_lock:
+                _formasi_cache[formasi_cache_key] = empty_result
+                if len(_formasi_cache) > _MAX_FORMASI_CACHE:
+                    _formasi_cache.popitem(last=False)
+            return empty_result
+
+        # Fetch Full Details + Majors for only the 10 matched IDs and preserve exact page order
+        placeholders = ",".join(["?"] * len(matched_ids))
         cur.execute(
             f"""
-            SELECT f.formasi_id
+            SELECT
+                f.formasi_id,
+                f.instansi_id,
+                i.nama_instansi,
+                i.kategori_instansi,
+                f.jabatan_nm,
+                f.lokasi_nm,
+                f.jenis_formasi,
+                f.jumlah_formasi,
+                f.jumlah_pelamar,
+                f.rasio_kompetisi,
+                f.peluang_lolos_pct,
+                f.status_keketatan,
+                f.gaji_min,
+                f.gaji_max,
+                f.golongan_awal,
+                f.gaji_pokok_cpns_80,
+                f.pendidikan_raw,
+                GROUP_CONCAT(j.nama_jurusan, ' || ') as jurusan_concat
             FROM formasi f
-            {paged_instansi_join}
-            {where_clause}
-            ORDER BY {order_clause}
-            LIMIT ? OFFSET ?
+            INNER JOIN instansi i ON f.instansi_id = i.instansi_id
+            LEFT JOIN formasi_jurusan fj ON f.formasi_id = fj.formasi_id
+            LEFT JOIN jurusan j ON fj.jurusan_id = j.jurusan_id
+            WHERE f.formasi_id IN ({placeholders})
+            GROUP BY f.formasi_id
             """,
-            params + [limit, offset],
+            matched_ids,
         )
-        matched_ids = [r[0] for r in cur.fetchall()]
+        row_by_id = {r["formasi_id"]: r for r in cur.fetchall()}
 
-    if not matched_ids:
-        empty_result = {
-            "items": [],
+        items = []
+        for fid in matched_ids:
+            r = row_by_id.get(fid)
+            if not r:
+                continue
+            concat = r["jurusan_concat"] or ""
+            jurusan_list = [j.strip() for j in concat.split(" || ") if j.strip()]
+            items.append({
+                "formasi_id": r["formasi_id"],
+                "instansi_id": r["instansi_id"],
+                "nama_instansi": r["nama_instansi"],
+                "kategori_instansi": r["kategori_instansi"],
+                "jabatan_nm": r["jabatan_nm"],
+                "lokasi_nm": r["lokasi_nm"],
+                "jenis_formasi": r["jenis_formasi"],
+                "jumlah_formasi": r["jumlah_formasi"],
+                "jumlah_pelamar": r["jumlah_pelamar"],
+                "rasio_kompetisi": r["rasio_kompetisi"],
+                "peluang_lolos_pct": r["peluang_lolos_pct"],
+                "status_keketatan": r["status_keketatan"],
+                "gaji_min": r["gaji_min"],
+                "gaji_max": r["gaji_max"],
+                "golongan_awal": r["golongan_awal"],
+                "gaji_pokok_cpns_80": r["gaji_pokok_cpns_80"],
+                "pendidikan_raw": r["pendidikan_raw"],
+                "jurusan_list": jurusan_list,
+            })
+
+        result = {
+            "items": items,
             "total": total_records,
             "page": page,
             "limit": limit,
@@ -1538,86 +1649,12 @@ def get_formasi(
             "summary": summary,
         }
         with _cache_lock:
-            _formasi_cache[formasi_cache_key] = empty_result
+            _formasi_cache[formasi_cache_key] = result
             if len(_formasi_cache) > _MAX_FORMASI_CACHE:
                 _formasi_cache.popitem(last=False)
-        return empty_result
-
-    # Fetch Full Details + Majors for only the 10 matched IDs and preserve exact page order
-    placeholders = ",".join(["?"] * len(matched_ids))
-    cur.execute(
-        f"""
-        SELECT
-            f.formasi_id,
-            f.instansi_id,
-            i.nama_instansi,
-            i.kategori_instansi,
-            f.jabatan_nm,
-            f.lokasi_nm,
-            f.jenis_formasi,
-            f.jumlah_formasi,
-            f.jumlah_pelamar,
-            f.rasio_kompetisi,
-            f.peluang_lolos_pct,
-            f.status_keketatan,
-            f.gaji_min,
-            f.gaji_max,
-            f.golongan_awal,
-            f.gaji_pokok_cpns_80,
-            f.pendidikan_raw,
-            GROUP_CONCAT(j.nama_jurusan, ' || ') as jurusan_concat
-        FROM formasi f
-        INNER JOIN instansi i ON f.instansi_id = i.instansi_id
-        LEFT JOIN formasi_jurusan fj ON f.formasi_id = fj.formasi_id
-        LEFT JOIN jurusan j ON fj.jurusan_id = j.jurusan_id
-        WHERE f.formasi_id IN ({placeholders})
-        GROUP BY f.formasi_id
-        """,
-        matched_ids,
-    )
-    row_by_id = {r["formasi_id"]: r for r in cur.fetchall()}
-
-    items = []
-    for fid in matched_ids:
-        r = row_by_id.get(fid)
-        if not r:
-            continue
-        concat = r["jurusan_concat"] or ""
-        jurusan_list = [j.strip() for j in concat.split(" || ") if j.strip()]
-        items.append({
-            "formasi_id": r["formasi_id"],
-            "instansi_id": r["instansi_id"],
-            "nama_instansi": r["nama_instansi"],
-            "kategori_instansi": r["kategori_instansi"],
-            "jabatan_nm": r["jabatan_nm"],
-            "lokasi_nm": r["lokasi_nm"],
-            "jenis_formasi": r["jenis_formasi"],
-            "jumlah_formasi": r["jumlah_formasi"],
-            "jumlah_pelamar": r["jumlah_pelamar"],
-            "rasio_kompetisi": r["rasio_kompetisi"],
-            "peluang_lolos_pct": r["peluang_lolos_pct"],
-            "status_keketatan": r["status_keketatan"],
-            "gaji_min": r["gaji_min"],
-            "gaji_max": r["gaji_max"],
-            "golongan_awal": r["golongan_awal"],
-            "gaji_pokok_cpns_80": r["gaji_pokok_cpns_80"],
-            "pendidikan_raw": r["pendidikan_raw"],
-            "jurusan_list": jurusan_list,
-        })
-
-    result = {
-        "items": items,
-        "total": total_records,
-        "page": page,
-        "limit": limit,
-        "total_pages": total_pages,
-        "summary": summary,
-    }
-    with _cache_lock:
-        _formasi_cache[formasi_cache_key] = result
-        if len(_formasi_cache) > _MAX_FORMASI_CACHE:
-            _formasi_cache.popitem(last=False)
-    return result
+        return result
+    finally:
+        conn.close()
 
 
 @app.get("/api/formasi-batch")
@@ -1766,345 +1803,348 @@ def get_top_analytics(
             _analytics_cache.move_to_end(cache_key)
             return cached
 
-    conn = get_read_connection()
-    cur = conn.cursor()
-    use_fast = _check_fast_index(conn)
-    if not use_fast:
-        _ensure_analytics_summary_tables()
+    conn = get_db_connection()
+    try:
+        cur = conn.cursor()
+        use_fast = _check_fast_index(conn)
+        if not use_fast:
+            _ensure_analytics_summary_tables()
 
-    any_filter = any([
-        q_s, jurusan_s, jurusan_id_i, jenjang_s, kat_s, ins_id_i,
-        jenis_s, gaji_min_i, gaji_max_i, max_rasio_f, keketatan_s, zero_b
-    ])
-
-    if not any_filter and (use_fast or _analytics_tables_ready):
-        base_stats = _get_stats_data()
-        cur.execute(
-            """
-            SELECT jurusan_id, nama_jurusan, jenjang, total_formasi, total_kuota, total_pelamar, avg_gaji_max
-            FROM agg_top_jurusan
-            ORDER BY total_kuota DESC, total_formasi DESC
-            LIMIT ?
-            """,
-            (limit,),
-        )
-        top_jurusan_rows = cur.fetchall()
-
-        cur.execute(
-            """
-            SELECT instansi_id, nama_instansi, kategori_instansi, total_formasi, total_kuota, total_pelamar, avg_gaji_max
-            FROM agg_top_instansi
-            ORDER BY total_kuota DESC, total_formasi DESC
-            LIMIT ?
-            """,
-            (limit,),
-        )
-        top_instansi_rows = cur.fetchall()
-
-        total_filtered_formasi = base_stats["total_formasi"]
-        total_filtered_instansi = base_stats["total_instansi"]
-        instansi_by_kategori = base_stats["instansi_by_kategori"]
-        keketatan_stats = base_stats["keketatan_stats"]
-        golongan_stats = base_stats["golongan_stats"]
-    elif use_fast:
-        ins_mem = _get_instansi_mem_map(conn)
-        fast_where, fast_params, is_empty = _build_fast_fidx_clause(
-            cur,
-            q=q_s,
-            jurusan=jurusan_s,
-            jurusan_id=jurusan_id_i,
-            jenjang=jenjang_s,
-            kategori_instansi=kat_s,
-            instansi_id=ins_id_i,
-            jenis_formasi=jenis_s,
-            gaji_min=gaji_min_i,
-            gaji_max=gaji_max_i,
-            max_rasio=max_rasio_f,
-            status_keketatan=keketatan_s,
-            zero_applicant_only=zero_b,
-        )
-        if is_empty:
-            f_rows = []
-        else:
-            cur.execute(
-                f"""
-                SELECT rid, ins_id, kat_id, kuota, pelamar, gmax, kek_id, gol
-                FROM f_idx fi
-                {fast_where}
-                """,
-                fast_params,
-            )
-            f_rows = cur.fetchall()
-
-        total_filtered_formasi = len(f_rows)
-        ins_agg: Dict[int, List[Any]] = {}
-        kek_agg: Dict[str, List[int]] = {}
-        gol_agg: Dict[str, List[int]] = {}
-        kat_ins_sets: Dict[str, set] = {}
-
-        for r in f_rows:
-            ins_id = r[1]
-            ins_nm, kat_nm = ins_mem.get(ins_id, ("-", _ID_TO_KAT.get(r[2], "Kabupaten/Kota")))
-            kuota = r[3]
-            pelamar = r[4]
-            gmax = r[5]
-            st_kek = _ID_TO_KEK.get(r[6], "Moderat")
-            gol = r[7]
-
-            ia = ins_agg.get(ins_id)
-            if ia is None:
-                ins_agg[ins_id] = [ins_id, ins_nm, kat_nm, 1, kuota, pelamar, gmax]
-            else:
-                ia[3] += 1
-                ia[4] += kuota
-                ia[5] += pelamar
-                ia[6] += gmax
-
-            ka = kek_agg.get(st_kek)
-            if ka is None:
-                kek_agg[st_kek] = [1, kuota, pelamar]
-            else:
-                ka[0] += 1
-                ka[1] += kuota
-                ka[2] += pelamar
-
-            ga = gol_agg.get(gol)
-            if ga is None:
-                gol_agg[gol] = [1, kuota, pelamar]
-            else:
-                ga[0] += 1
-                ga[1] += kuota
-                ga[2] += pelamar
-
-            s_set = kat_ins_sets.get(kat_nm)
-            if s_set is None:
-                kat_ins_sets[kat_nm] = {ins_id}
-            else:
-                s_set.add(ins_id)
-
-        sorted_ins = sorted(ins_agg.values(), key=lambda x: (-x[4], -x[3]))[:limit]
-        top_instansi_rows = [
-            {
-                "instansi_id": x[0],
-                "nama_instansi": x[1],
-                "kategori_instansi": x[2],
-                "total_formasi": x[3],
-                "total_kuota": x[4],
-                "total_pelamar": x[5],
-                "avg_gaji_max": int(round(x[6] / x[3])) if x[3] else 0,
-            }
-            for x in sorted_ins
-        ]
-        keketatan_stats = [
-            {"status": k, "count": v[0], "kuota": v[1], "pelamar": v[2]}
-            for k, v in kek_agg.items()
-        ]
-        golongan_stats = [
-            {"golongan": k, "count": v[0], "kuota": v[1], "pelamar": v[2]}
-            for k, v in sorted(gol_agg.items(), key=lambda kv: -kv[1][0])
-        ]
-        instansi_by_kategori = {k: len(s) for k, s in kat_ins_sets.items()}
-        total_filtered_instansi = sum(instansi_by_kategori.values())
-
-        has_non_jurusan_filter = any([
-            q_s, kat_s, ins_id_i, jenis_s, gaji_min_i, gaji_max_i, max_rasio_f, keketatan_s, zero_b
+        any_filter = any([
+            q_s, jurusan_s, jurusan_id_i, jenjang_s, kat_s, ins_id_i,
+            jenis_s, gaji_min_i, gaji_max_i, max_rasio_f, keketatan_s, zero_b
         ])
-        if not has_non_jurusan_filter and not jurusan_id_i:
-            j_conds = []
-            j_p: List[Any] = []
-            if jenjang_s:
-                j_conds.append("jenjang = ?")
-                j_p.append(jenjang_s)
-            if jurusan_s:
-                for tok in _parse_jurusan_tokens(jurusan_s):
-                    j_conds.append("nama_jurusan LIKE ?")
-                    j_p.append(f"%{tok}%")
-            jw = ("WHERE " + " AND ".join(j_conds)) if j_conds else ""
-            j_p.append(limit)
+
+        if not any_filter and (use_fast or _analytics_tables_ready):
+            base_stats = _get_stats_data()
             cur.execute(
-                f"""
+                """
                 SELECT jurusan_id, nama_jurusan, jenjang, total_formasi, total_kuota, total_pelamar, avg_gaji_max
                 FROM agg_top_jurusan
-                {jw}
                 ORDER BY total_kuota DESC, total_formasi DESC
                 LIMIT ?
                 """,
-                j_p,
+                (limit,),
             )
             top_jurusan_rows = cur.fetchall()
-        elif total_filtered_formasi == 0:
-            top_jurusan_rows = []
-        else:
-            j_extra_conds = []
-            j_extra_params: List[Any] = []
-            if jenjang_s:
-                j_extra_conds.append("j.jenjang = ?")
-                j_extra_params.append(jenjang_s)
-            if jurusan_s and not jurusan_id_i:
-                for tok in _parse_jurusan_tokens(jurusan_s):
-                    j_extra_conds.append("j.nama_jurusan LIKE ?")
-                    j_extra_params.append(f"%{tok}%")
-            j_where = ("WHERE " + " AND ".join(j_extra_conds)) if j_extra_conds else ""
 
-            try:
-                cur.execute("CREATE TEMP TABLE IF NOT EXISTS _tmp_flt_rid (rid INT PRIMARY KEY, kuota INT, pelamar INT, gmax INT)")
-                cur.execute("DELETE FROM _tmp_flt_rid")
-                cur.executemany(
-                    "INSERT INTO _tmp_flt_rid VALUES (?, ?, ?, ?)",
-                    [(r[0], r[3], r[4], r[5]) for r in f_rows],
-                )
+            cur.execute(
+                """
+                SELECT instansi_id, nama_instansi, kategori_instansi, total_formasi, total_kuota, total_pelamar, avg_gaji_max
+                FROM agg_top_instansi
+                ORDER BY total_kuota DESC, total_formasi DESC
+                LIMIT ?
+                """,
+                (limit,),
+            )
+            top_instansi_rows = cur.fetchall()
+
+            total_filtered_formasi = base_stats["total_formasi"]
+            total_filtered_instansi = base_stats["total_instansi"]
+            instansi_by_kategori = base_stats["instansi_by_kategori"]
+            keketatan_stats = base_stats["keketatan_stats"]
+            golongan_stats = base_stats["golongan_stats"]
+        elif use_fast:
+            ins_mem = _get_instansi_mem_map(conn)
+            fast_where, fast_params, is_empty = _build_fast_fidx_clause(
+                cur,
+                q=q_s,
+                jurusan=jurusan_s,
+                jurusan_id=jurusan_id_i,
+                jenjang=jenjang_s,
+                kategori_instansi=kat_s,
+                instansi_id=ins_id_i,
+                jenis_formasi=jenis_s,
+                gaji_min=gaji_min_i,
+                gaji_max=gaji_max_i,
+                max_rasio=max_rasio_f,
+                status_keketatan=keketatan_s,
+                zero_applicant_only=zero_b,
+            )
+            if is_empty:
+                f_rows = []
+            else:
                 cur.execute(
                     f"""
-                    SELECT
-                        j.jurusan_id,
-                        j.nama_jurusan,
-                        j.jenjang,
-                        COUNT(t.rid) AS total_formasi,
-                        COALESCE(SUM(t.kuota), 0) AS total_kuota,
-                        COALESCE(SUM(t.pelamar), 0) AS total_pelamar,
-                        CAST(ROUND(COALESCE(AVG(t.gmax), 0)) AS INTEGER) AS avg_gaji_max
-                    FROM _tmp_flt_rid t
-                    INNER JOIN fj_fast fj ON fj.rid = t.rid
-                    INNER JOIN jurusan j ON j.jurusan_id = fj.jid
-                    {j_where}
-                    GROUP BY j.jurusan_id
-                    ORDER BY
-                        CASE WHEN ? IS NOT NULL AND j.jurusan_id = ? THEN 0 ELSE 1 END ASC,
-                        total_kuota DESC,
-                        total_formasi DESC
+                    SELECT rid, ins_id, kat_id, kuota, pelamar, gmax, kek_id, gol
+                    FROM f_idx fi
+                    {fast_where}
+                    """,
+                    fast_params,
+                )
+                f_rows = cur.fetchall()
+
+            total_filtered_formasi = len(f_rows)
+            ins_agg: Dict[int, List[Any]] = {}
+            kek_agg: Dict[str, List[int]] = {}
+            gol_agg: Dict[str, List[int]] = {}
+            kat_ins_sets: Dict[str, set] = {}
+
+            for r in f_rows:
+                ins_id = r[1]
+                ins_nm, kat_nm = ins_mem.get(ins_id, ("-", _ID_TO_KAT.get(r[2], "Kabupaten/Kota")))
+                kuota = r[3]
+                pelamar = r[4]
+                gmax = r[5]
+                st_kek = _ID_TO_KEK.get(r[6], "Moderat")
+                gol = r[7]
+
+                ia = ins_agg.get(ins_id)
+                if ia is None:
+                    ins_agg[ins_id] = [ins_id, ins_nm, kat_nm, 1, kuota, pelamar, gmax]
+                else:
+                    ia[3] += 1
+                    ia[4] += kuota
+                    ia[5] += pelamar
+                    ia[6] += gmax
+
+                ka = kek_agg.get(st_kek)
+                if ka is None:
+                    kek_agg[st_kek] = [1, kuota, pelamar]
+                else:
+                    ka[0] += 1
+                    ka[1] += kuota
+                    ka[2] += pelamar
+
+                ga = gol_agg.get(gol)
+                if ga is None:
+                    gol_agg[gol] = [1, kuota, pelamar]
+                else:
+                    ga[0] += 1
+                    ga[1] += kuota
+                    ga[2] += pelamar
+
+                s_set = kat_ins_sets.get(kat_nm)
+                if s_set is None:
+                    kat_ins_sets[kat_nm] = {ins_id}
+                else:
+                    s_set.add(ins_id)
+
+            sorted_ins = sorted(ins_agg.values(), key=lambda x: (-x[4], -x[3]))[:limit]
+            top_instansi_rows = [
+                {
+                    "instansi_id": x[0],
+                    "nama_instansi": x[1],
+                    "kategori_instansi": x[2],
+                    "total_formasi": x[3],
+                    "total_kuota": x[4],
+                    "total_pelamar": x[5],
+                    "avg_gaji_max": int(round(x[6] / x[3])) if x[3] else 0,
+                }
+                for x in sorted_ins
+            ]
+            keketatan_stats = [
+                {"status": k, "count": v[0], "kuota": v[1], "pelamar": v[2]}
+                for k, v in kek_agg.items()
+            ]
+            golongan_stats = [
+                {"golongan": k, "count": v[0], "kuota": v[1], "pelamar": v[2]}
+                for k, v in sorted(gol_agg.items(), key=lambda kv: -kv[1][0])
+            ]
+            instansi_by_kategori = {k: len(s) for k, s in kat_ins_sets.items()}
+            total_filtered_instansi = sum(instansi_by_kategori.values())
+
+            has_non_jurusan_filter = any([
+                q_s, kat_s, ins_id_i, jenis_s, gaji_min_i, gaji_max_i, max_rasio_f, keketatan_s, zero_b
+            ])
+            if not has_non_jurusan_filter and not jurusan_id_i:
+                j_conds = []
+                j_p: List[Any] = []
+                if jenjang_s:
+                    j_conds.append("jenjang = ?")
+                    j_p.append(jenjang_s)
+                if jurusan_s:
+                    for tok in _parse_jurusan_tokens(jurusan_s):
+                        j_conds.append("nama_jurusan LIKE ?")
+                        j_p.append(f"%{tok}%")
+                jw = ("WHERE " + " AND ".join(j_conds)) if j_conds else ""
+                j_p.append(limit)
+                cur.execute(
+                    f"""
+                    SELECT jurusan_id, nama_jurusan, jenjang, total_formasi, total_kuota, total_pelamar, avg_gaji_max
+                    FROM agg_top_jurusan
+                    {jw}
+                    ORDER BY total_kuota DESC, total_formasi DESC
                     LIMIT ?
                     """,
-                    j_extra_params + [jurusan_id_i, jurusan_id_i, limit],
+                    j_p,
                 )
                 top_jurusan_rows = cur.fetchall()
-            finally:
+            elif total_filtered_formasi == 0:
+                top_jurusan_rows = []
+            else:
+                j_extra_conds = []
+                j_extra_params: List[Any] = []
+                if jenjang_s:
+                    j_extra_conds.append("j.jenjang = ?")
+                    j_extra_params.append(jenjang_s)
+                if jurusan_s and not jurusan_id_i:
+                    for tok in _parse_jurusan_tokens(jurusan_s):
+                        j_extra_conds.append("j.nama_jurusan LIKE ?")
+                        j_extra_params.append(f"%{tok}%")
+                j_where = ("WHERE " + " AND ".join(j_extra_conds)) if j_extra_conds else ""
+
                 try:
+                    cur.execute("CREATE TEMP TABLE IF NOT EXISTS _tmp_flt_rid (rid INT PRIMARY KEY, kuota INT, pelamar INT, gmax INT)")
                     cur.execute("DELETE FROM _tmp_flt_rid")
-                    conn.commit()
-                except sqlite3.Error:
-                    pass
-    else:
-        full_where, full_params, _ = build_filter_clause(
-            q=q_s,
-            jurusan=jurusan_s,
-            jurusan_id=jurusan_id_i,
-            jenjang=jenjang_s,
-            kategori_instansi=kat_s,
-            instansi_id=ins_id_i,
-            jenis_formasi=jenis_s,
-            gaji_min=gaji_min_i,
-            gaji_max=gaji_max_i,
-            max_rasio=max_rasio_f,
-            status_keketatan=keketatan_s,
-            zero_applicant_only=zero_b,
-        )
-        cur.execute(
-            f"""
-            SELECT
-                f.formasi_id,
-                f.instansi_id,
-                i.nama_instansi,
-                i.kategori_instansi,
-                f.jumlah_formasi,
-                f.jumlah_pelamar,
-                f.gaji_max,
-                f.status_keketatan,
-                f.golongan_awal
-            FROM formasi f
-            INNER JOIN instansi i ON f.instansi_id = i.instansi_id
-            {full_where}
-            """,
-            full_params,
-        )
-        f_rows = cur.fetchall()
-        total_filtered_formasi = len(f_rows)
-        ins_agg = {}
-        kek_agg = {}
-        gol_agg = {}
-        kat_ins_sets = {}
-        for r in f_rows:
-            ins_id, ins_nm, kat, kuota, pelamar, gmax, st_kek, gol = (
-                r[1], r[2], r[3] or "Lainnya", r[4] or 0, r[5] or 0, r[6] or 0, r[7] or "Moderat", r[8] or "-"
+                    cur.executemany(
+                        "INSERT INTO _tmp_flt_rid VALUES (?, ?, ?, ?)",
+                        ((r[0], r[3], r[4], r[5]) for r in f_rows),
+                    )
+                    cur.execute(
+                        f"""
+                        SELECT
+                            j.jurusan_id,
+                            j.nama_jurusan,
+                            j.jenjang,
+                            COUNT(t.rid) AS total_formasi,
+                            COALESCE(SUM(t.kuota), 0) AS total_kuota,
+                            COALESCE(SUM(t.pelamar), 0) AS total_pelamar,
+                            CAST(ROUND(COALESCE(AVG(t.gmax), 0)) AS INTEGER) AS avg_gaji_max
+                        FROM _tmp_flt_rid t
+                        INNER JOIN fj_fast fj ON fj.rid = t.rid
+                        INNER JOIN jurusan j ON j.jurusan_id = fj.jid
+                        {j_where}
+                        GROUP BY j.jurusan_id
+                        ORDER BY
+                            CASE WHEN ? IS NOT NULL AND j.jurusan_id = ? THEN 0 ELSE 1 END ASC,
+                            total_kuota DESC,
+                            total_formasi DESC
+                        LIMIT ?
+                        """,
+                        j_extra_params + [jurusan_id_i, jurusan_id_i, limit],
+                    )
+                    top_jurusan_rows = cur.fetchall()
+                finally:
+                    try:
+                        cur.execute("DELETE FROM _tmp_flt_rid")
+                        conn.commit()
+                    except sqlite3.Error:
+                        pass
+        else:
+            full_where, full_params, _ = build_filter_clause(
+                q=q_s,
+                jurusan=jurusan_s,
+                jurusan_id=jurusan_id_i,
+                jenjang=jenjang_s,
+                kategori_instansi=kat_s,
+                instansi_id=ins_id_i,
+                jenis_formasi=jenis_s,
+                gaji_min=gaji_min_i,
+                gaji_max=gaji_max_i,
+                max_rasio=max_rasio_f,
+                status_keketatan=keketatan_s,
+                zero_applicant_only=zero_b,
             )
-            ia = ins_agg.get(ins_id)
-            if ia is None:
-                ins_agg[ins_id] = [ins_id, ins_nm, kat, 1, kuota, pelamar, gmax]
-            else:
-                ia[3] += 1; ia[4] += kuota; ia[5] += pelamar; ia[6] += gmax
-            ka = kek_agg.get(st_kek)
-            if ka is None:
-                kek_agg[st_kek] = [1, kuota, pelamar]
-            else:
-                ka[0] += 1; ka[1] += kuota; ka[2] += pelamar
-            ga = gol_agg.get(gol)
-            if ga is None:
-                gol_agg[gol] = [1, kuota, pelamar]
-            else:
-                ga[0] += 1; ga[1] += kuota; ga[2] += pelamar
-            kat_ins_sets.setdefault(kat, set()).add(ins_id)
+            cur.execute(
+                f"""
+                SELECT
+                    f.formasi_id,
+                    f.instansi_id,
+                    i.nama_instansi,
+                    i.kategori_instansi,
+                    f.jumlah_formasi,
+                    f.jumlah_pelamar,
+                    f.gaji_max,
+                    f.status_keketatan,
+                    f.golongan_awal
+                FROM formasi f
+                INNER JOIN instansi i ON f.instansi_id = i.instansi_id
+                {full_where}
+                """,
+                full_params,
+            )
+            f_rows = cur.fetchall()
+            total_filtered_formasi = len(f_rows)
+            ins_agg = {}
+            kek_agg = {}
+            gol_agg = {}
+            kat_ins_sets = {}
+            for r in f_rows:
+                ins_id, ins_nm, kat, kuota, pelamar, gmax, st_kek, gol = (
+                    r[1], r[2], r[3] or "Lainnya", r[4] or 0, r[5] or 0, r[6] or 0, r[7] or "Moderat", r[8] or "-"
+                )
+                ia = ins_agg.get(ins_id)
+                if ia is None:
+                    ins_agg[ins_id] = [ins_id, ins_nm, kat, 1, kuota, pelamar, gmax]
+                else:
+                    ia[3] += 1; ia[4] += kuota; ia[5] += pelamar; ia[6] += gmax
+                ka = kek_agg.get(st_kek)
+                if ka is None:
+                    kek_agg[st_kek] = [1, kuota, pelamar]
+                else:
+                    ka[0] += 1; ka[1] += kuota; ka[2] += pelamar
+                ga = gol_agg.get(gol)
+                if ga is None:
+                    gol_agg[gol] = [1, kuota, pelamar]
+                else:
+                    ga[0] += 1; ga[1] += kuota; ga[2] += pelamar
+                kat_ins_sets.setdefault(kat, set()).add(ins_id)
 
-        sorted_ins = sorted(ins_agg.values(), key=lambda x: (-x[4], -x[3]))[:limit]
-        top_instansi_rows = [
+            sorted_ins = sorted(ins_agg.values(), key=lambda x: (-x[4], -x[3]))[:limit]
+            top_instansi_rows = [
+                {
+                    "instansi_id": x[0],
+                    "nama_instansi": x[1],
+                    "kategori_instansi": x[2],
+                    "total_formasi": x[3],
+                    "total_kuota": x[4],
+                    "total_pelamar": x[5],
+                    "avg_gaji_max": int(round(x[6] / x[3])) if x[3] else 0,
+                }
+                for x in sorted_ins
+            ]
+            keketatan_stats = [{"status": k, "count": v[0], "kuota": v[1], "pelamar": v[2]} for k, v in kek_agg.items()]
+            golongan_stats = [{"golongan": k, "count": v[0], "kuota": v[1], "pelamar": v[2]} for k, v in sorted(gol_agg.items(), key=lambda kv: -kv[1][0])]
+            instansi_by_kategori = {k: len(s) for k, s in kat_ins_sets.items()}
+            total_filtered_instansi = sum(instansi_by_kategori.values())
+            top_jurusan_rows = []
+
+        top_jurusan = [
             {
-                "instansi_id": x[0],
-                "nama_instansi": x[1],
-                "kategori_instansi": x[2],
-                "total_formasi": x[3],
-                "total_kuota": x[4],
-                "total_pelamar": x[5],
-                "avg_gaji_max": int(round(x[6] / x[3])) if x[3] else 0,
+                "jurusan_id": r["jurusan_id"],
+                "nama_jurusan": r["nama_jurusan"],
+                "jenjang": r["jenjang"],
+                "total_formasi": r["total_formasi"] or 0,
+                "total_kuota": r["total_kuota"] or 0,
+                "total_pelamar": r["total_pelamar"] or 0,
+                "avg_gaji_max": int(r["avg_gaji_max"] or 0),
             }
-            for x in sorted_ins
+            for r in top_jurusan_rows
         ]
-        keketatan_stats = [{"status": k, "count": v[0], "kuota": v[1], "pelamar": v[2]} for k, v in kek_agg.items()]
-        golongan_stats = [{"golongan": k, "count": v[0], "kuota": v[1], "pelamar": v[2]} for k, v in sorted(gol_agg.items(), key=lambda kv: -kv[1][0])]
-        instansi_by_kategori = {k: len(s) for k, s in kat_ins_sets.items()}
-        total_filtered_instansi = sum(instansi_by_kategori.values())
-        top_jurusan_rows = []
 
-    top_jurusan = [
-        {
-            "jurusan_id": r["jurusan_id"],
-            "nama_jurusan": r["nama_jurusan"],
-            "jenjang": r["jenjang"],
-            "total_formasi": r["total_formasi"] or 0,
-            "total_kuota": r["total_kuota"] or 0,
-            "total_pelamar": r["total_pelamar"] or 0,
-            "avg_gaji_max": int(r["avg_gaji_max"] or 0),
+        top_instansi = [
+            {
+                "instansi_id": r["instansi_id"],
+                "nama_instansi": r["nama_instansi"],
+                "kategori_instansi": r["kategori_instansi"],
+                "total_formasi": r["total_formasi"] or 0,
+                "total_kuota": r["total_kuota"] or 0,
+                "total_pelamar": r["total_pelamar"] or 0,
+                "avg_gaji_max": int(r["avg_gaji_max"] or 0),
+            }
+            for r in top_instansi_rows
+        ]
+
+        result = {
+            "is_filtered": bool(any_filter),
+            "total_formasi": total_filtered_formasi,
+            "total_instansi": total_filtered_instansi,
+            "instansi_by_kategori": instansi_by_kategori,
+            "keketatan_stats": keketatan_stats,
+            "golongan_stats": golongan_stats,
+            "top_jurusan": top_jurusan,
+            "top_instansi": top_instansi,
         }
-        for r in top_jurusan_rows
-    ]
 
-    top_instansi = [
-        {
-            "instansi_id": r["instansi_id"],
-            "nama_instansi": r["nama_instansi"],
-            "kategori_instansi": r["kategori_instansi"],
-            "total_formasi": r["total_formasi"] or 0,
-            "total_kuota": r["total_kuota"] or 0,
-            "total_pelamar": r["total_pelamar"] or 0,
-            "avg_gaji_max": int(r["avg_gaji_max"] or 0),
-        }
-        for r in top_instansi_rows
-    ]
+        with _cache_lock:
+            _analytics_cache[cache_key] = result
+            if len(_analytics_cache) > _MAX_ANALYTICS_CACHE:
+                _analytics_cache.popitem(last=False)
 
-    result = {
-        "is_filtered": bool(any_filter),
-        "total_formasi": total_filtered_formasi,
-        "total_instansi": total_filtered_instansi,
-        "instansi_by_kategori": instansi_by_kategori,
-        "keketatan_stats": keketatan_stats,
-        "golongan_stats": golongan_stats,
-        "top_jurusan": top_jurusan,
-        "top_instansi": top_instansi,
-    }
-
-    with _cache_lock:
-        _analytics_cache[cache_key] = result
-        if len(_analytics_cache) > _MAX_ANALYTICS_CACHE:
-            _analytics_cache.popitem(last=False)
-
-    return result
+        return result
+    finally:
+        conn.close()
 
 
 @app.get("/api/formasi/{formasi_id}")
@@ -2236,7 +2276,7 @@ def serve_favicon():
     raise HTTPException(status_code=404, detail="Favicon not found")
 
 
-@app.get("/sumber-data")
+@app.api_route("/sumber-data", methods=["GET", "HEAD"])
 def serve_sumber_data():
     page = FRONTEND_DIR / "sumber-data.html"
     if page.exists():

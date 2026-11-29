@@ -39,6 +39,8 @@
     currentItems: [],
     compareItems: [],
     activeDetail: null,
+    activeDetailId: '',
+    lastAnalyticsKey: '',
     detailCache: new Map(),
     tableCache: new Map(),
     analyticsCache: new Map(),
@@ -274,7 +276,7 @@
   }
 
   async function copyTextToClipboard(text) {
-    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+    if (window.isSecureContext && navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
       try {
         await navigator.clipboard.writeText(text);
         return true;
@@ -285,10 +287,18 @@
       ta.value = text;
       ta.setAttribute('readonly', '');
       ta.style.position = 'fixed';
-      ta.style.top = '-9999px';
+      ta.style.top = '0';
+      ta.style.left = '0';
+      ta.style.width = '1px';
+      ta.style.height = '1px';
+      ta.style.padding = '0';
+      ta.style.border = '0';
       ta.style.opacity = '0';
+      ta.style.fontSize = '16px';
       document.body.appendChild(ta);
+      ta.focus({ preventScroll: true });
       ta.select();
+      ta.setSelectionRange(0, text.length);
       const ok = document.execCommand('copy');
       document.body.removeChild(ta);
       return !!ok;
@@ -311,6 +321,9 @@
       if (k === 'sort_by' && s === 'no_urut') return;
       url.searchParams.set(k, s);
     });
+    if (state.limit && state.limit !== 20) {
+      url.searchParams.set('limit', String(state.limit));
+    }
     if (state.page > 1) {
       url.searchParams.set('page', String(state.page));
     }
@@ -320,9 +333,8 @@
   function syncStateToUrl() {
     try {
       const url = new URL(buildShareableFilterUrl());
-      const curDetail = new URLSearchParams(window.location.search).get('detail');
-      if (curDetail && $('modal-detail') && !$('modal-detail').classList.contains('hidden')) {
-        url.searchParams.set('detail', curDetail);
+      if (state.activeDetailId) {
+        url.searchParams.set('detail', state.activeDetailId);
       }
       const next = url.pathname + (url.search ? url.search : '');
       const current = window.location.pathname + window.location.search;
@@ -336,18 +348,45 @@
     let initialDetailId = '';
     try {
       const sp = new URLSearchParams(window.location.search);
-      const strKeys = ['q', 'instansi', 'jurusan', 'eselon1', 'jabatan', 'lokasi', 'jenjang', 'jenis_formasi', 'min_kuota', 'keketatan_2024', 'sort_by'];
+      const strKeys = ['q', 'instansi', 'jurusan', 'eselon1', 'jabatan', 'lokasi', 'jenjang', 'jenis_formasi', 'keketatan_2024'];
       strKeys.forEach((k) => {
         const val = sp.get(k);
         if (val !== null && val.trim() !== '') {
           state[k] = val.trim();
         }
       });
+
+      const minKuotaRaw = (sp.get('min_kuota') || '').trim();
+      if (/^\d+$/.test(minKuotaRaw)) {
+        const mkSel = $('filter-min-kuota');
+        const allowedMk = mkSel ? Array.from(mkSel.options).map((o) => o.value).filter(Boolean) : [];
+        if (!allowedMk.length || allowedMk.includes(minKuotaRaw)) {
+          state.min_kuota = minKuotaRaw;
+        }
+      }
+
+      const sortRaw = (sp.get('sort_by') || '').trim();
+      if (sortRaw) {
+        const sortSel = $('filter-sort');
+        const allowedSort = sortSel ? Array.from(sortSel.options).map((o) => o.value) : [];
+        if (!allowedSort.length || allowedSort.includes(sortRaw)) {
+          state.sort_by = sortRaw;
+        }
+      }
+
+      const limitRaw = parseInt(sp.get('limit') || '', 10);
+      if ([20, 50, 100].includes(limitRaw)) {
+        state.limit = limitRaw;
+      }
+
       const pageRaw = parseInt(sp.get('page') || '', 10);
       if (Number.isFinite(pageRaw) && pageRaw > 0) {
         state.page = pageRaw;
       }
       initialDetailId = (sp.get('detail') || '').trim();
+      if (initialDetailId) {
+        state.activeDetailId = initialDetailId;
+      }
 
       if ($('filter-q')) $('filter-q').value = state.q;
       if ($('filter-jurusan')) $('filter-jurusan').value = state.jurusan;
@@ -355,6 +394,7 @@
       if ($('filter-min-kuota')) $('filter-min-kuota').value = state.min_kuota;
       if ($('filter-keketatan-2024')) $('filter-keketatan-2024').value = state.keketatan_2024;
       if ($('filter-sort') && state.sort_by) $('filter-sort').value = state.sort_by;
+      if ($('page-size-select')) $('page-size-select').value = String(state.limit);
     } catch (e) {}
     return initialDetailId;
   }
@@ -423,7 +463,7 @@
       if ($('analytics-jabatan-meta')) {
         $('analytics-jabatan-meta').textContent = 'Total ' + formatInt(d.total_kuota) + ' kursi';
       }
-      if ($('telemetry-active-instansi') && !state.instansi) {
+      if ($('telemetry-active-instansi') && !state.instansi && !state.only_saved) {
         $('telemetry-active-instansi').textContent = 'Semua Instansi (' + formatInt(d.distinct_instansi) + ' K/L)';
       }
       $('kpi-median-gaji').textContent =
@@ -553,7 +593,7 @@
           optNone.textContent = 'Tanpa Pembanding 2024 (' + formatInt(f.unmatched_2024_count) + ' baris)';
           k24Sel.appendChild(optNone);
         }
-        k24Sel.value = curK24;
+        k24Sel.value = state.keketatan_2024 || curK24;
       }
     } catch (err) {
       showToast('Gagal memuat daftar filter CPNS 2026.', 'warn');
@@ -1088,13 +1128,18 @@
     state.analyticsAbortController = controller;
     try {
       const anaParams = buildActiveQueryParams();
+      delete anaParams.sort_by;
       const anaKey = serializeQueryKey(anaParams);
+      if (anaKey === state.lastAnalyticsKey && $('chart-top-jurusan') && $('chart-top-jurusan').children.length) {
+        return;
+      }
       const cachedAna = state.analyticsCache.get(anaKey);
       const d = cachedAna || (await apiGet('/analytics/top', anaParams, { signal: controller.signal }));
       if (state.analyticsAbortController !== controller) return;
       if (!cachedAna) {
         cacheSetLru(state.analyticsCache, anaKey, d, 24);
       }
+      state.lastAnalyticsKey = anaKey;
       const topJur = d.top_jurusan || [];
       const topEs1 = d.top_eselon1 || [];
       const topJab = d.top_jabatan || [];
@@ -1807,6 +1852,8 @@
     if (backdrop.classList.contains('hidden')) {
       state.lastFocusedEl = document.activeElement;
     }
+    state.activeDetailId = formasiId;
+    syncStateToUrl();
     backdrop.classList.remove('hidden');
     document.body.classList.add('overflow-hidden');
     const modalBody = backdrop.querySelector('.modal-body');
@@ -2011,6 +2058,7 @@
     if (!state.bookmarks.length) {
       state.compareItems = [];
       if ($('btn-copy-saved-summary')) $('btn-copy-saved-summary').disabled = true;
+      if ($('btn-clear-bookmarks')) $('btn-clear-bookmarks').disabled = true;
       body.innerHTML =
         '<div class="empty-state" style="padding:28px;"><p class="empty-desc">Belum ada formasi yang disimpan. Klik ikon ★ di daftar tabel untuk menyimpan hingga 4 formasi.</p></div>';
       if ($('btn-close-compare')) $('btn-close-compare').focus();
@@ -2019,7 +2067,9 @@
 
     const controller = new AbortController();
     state.compareAbortController = controller;
+    state.compareItems = [];
     if ($('btn-copy-saved-summary')) $('btn-copy-saved-summary').disabled = true;
+    if ($('btn-clear-bookmarks')) $('btn-clear-bookmarks').disabled = false;
     body.innerHTML = '<div style="padding:24px;text-align:center;">Memuat perbandingan...</div>';
     try {
       const items = await apiGet(
@@ -2031,8 +2081,10 @@
       pruneOrphanedBookmarks(items);
       state.compareItems = items || [];
       if ($('btn-copy-saved-summary')) $('btn-copy-saved-summary').disabled = !state.compareItems.length;
+      if ($('btn-clear-bookmarks')) $('btn-clear-bookmarks').disabled = !state.bookmarks.length;
       if (!items.length) {
         body.innerHTML = '<div class="empty-state"><p class="empty-desc">Formasi tersimpan tidak ditemukan.</p></div>';
+        if ($('btn-close-compare')) $('btn-close-compare').focus();
         return;
       }
       if (window.innerWidth < 768) {
@@ -2232,6 +2284,7 @@
     } catch (e) {
       if (state.compareAbortController !== controller || (e && e.name === 'AbortError')) return;
       body.innerHTML = '<div class="empty-state"><p class="empty-desc">Gagal memuat data perbandingan.</p></div>';
+      if ($('btn-close-compare')) $('btn-close-compare').focus();
     }
   }
 
@@ -2248,18 +2301,15 @@
     if (!el) return;
     const wasVisible = !el.classList.contains('hidden');
     el.classList.add('hidden');
-    if (id === 'modal-detail' && $('modal-detail-loading')) {
-      $('modal-detail-loading').classList.add('hidden');
-    }
-    if (id === 'modal-detail' && wasVisible) {
-      try {
-        const sp = new URLSearchParams(window.location.search);
-        if (sp.has('detail')) {
-          sp.delete('detail');
-          const next = window.location.pathname + (sp.toString() ? '?' + sp.toString() : '');
-          window.history.replaceState(null, '', next);
-        }
-      } catch (e) {}
+    if (id === 'modal-detail') {
+      if ($('modal-detail-loading')) {
+        $('modal-detail-loading').classList.add('hidden');
+      }
+      state.activeDetail = null;
+      if (state.activeDetailId) {
+        state.activeDetailId = '';
+        syncStateToUrl();
+      }
     }
     if ($('modal-detail').classList.contains('hidden') && $('modal-compare').classList.contains('hidden')) {
       document.body.classList.remove('overflow-hidden');
@@ -2333,7 +2383,12 @@
       state.analyticsOpen = !state.analyticsOpen;
       $('analytics-drawer').classList.toggle('hidden', !state.analyticsOpen);
       $('btn-toggle-analytics').setAttribute('aria-expanded', String(state.analyticsOpen));
-      if (state.analyticsOpen) loadAnalytics();
+      if (state.analyticsOpen) {
+        if (state.only_saved) {
+          showToast('Analitik menampilkan ringkasan filter umum (bukan daftar Tersimpan lokal).', 'warn');
+        }
+        loadAnalytics();
+      }
     });
 
     $('btn-reset-filters').addEventListener('click', () => resetAllFilters(false));
@@ -2341,6 +2396,10 @@
 
     if ($('btn-copy-filter-link')) {
       $('btn-copy-filter-link').addEventListener('click', async () => {
+        if (state.only_saved) {
+          showToast('Daftar Tersimpan tersimpan lokal di browser. Buka modal Tersimpan → Salin Ringkasan untuk dibagikan.', 'warn');
+          return;
+        }
         const link = buildShareableFilterUrl();
         const ok = await copyTextToClipboard(link);
         if (ok) {
