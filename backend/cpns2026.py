@@ -62,12 +62,12 @@ _instansi_cache_2026: "OrderedDict[tuple[Any, ...], list[dict[str, Any]]]" = Ord
 _batch_cache_2026: "OrderedDict[tuple[str, ...], list[dict[str, Any]]]" = OrderedDict()
 _detail_cache_2026: "OrderedDict[str, dict[str, Any]]" = OrderedDict()
 _analytics_cache_2026: "OrderedDict[tuple[Any, ...], dict[str, Any]]" = OrderedDict()
-_MAX_LIST_CACHE_2026 = 128
-_MAX_JURUSAN_CACHE_2026 = 128
-_MAX_INSTANSI_CACHE_2026 = 64
-_MAX_BATCH_CACHE_2026 = 64
-_MAX_DETAIL_CACHE_2026 = 256
-_MAX_ANALYTICS_CACHE_2026 = 64
+_MAX_LIST_CACHE_2026 = 48
+_MAX_JURUSAN_CACHE_2026 = 64
+_MAX_INSTANSI_CACHE_2026 = 32
+_MAX_BATCH_CACHE_2026 = 24
+_MAX_DETAIL_CACHE_2026 = 64
+_MAX_ANALYTICS_CACHE_2026 = 32
 _CDN_CACHE_HEADER = "public, max-age=120, s-maxage=3600, stale-while-revalidate=86400"
 
 _FORMASI_LIST_COLS = (
@@ -150,7 +150,13 @@ def ensure_2026_database_ready() -> None:
         tmp_path = DATA_DIR / f"{DB_PATH.name}.{os.getpid()}.{threading.get_ident()}.tmp"
         try:
             with gzip.open(DB_GZ_PATH, "rb") as f_in, open(tmp_path, "wb") as f_out:
-                shutil.copyfileobj(f_in, f_out)
+                shutil.copyfileobj(f_in, f_out, length=262144)
+                f_out.flush()
+                if hasattr(os, "posix_fadvise") and hasattr(os, "POSIX_FADV_DONTNEED"):
+                    try:
+                        os.posix_fadvise(f_out.fileno(), 0, 0, os.POSIX_FADV_DONTNEED)
+                    except OSError:
+                        pass
             tmp_path.replace(DB_PATH)
         finally:
             if tmp_path.exists():
@@ -170,8 +176,9 @@ def _get_conn() -> sqlite3.Connection:
         )
     conn = sqlite3.connect(f"file:{DB_PATH}?mode=ro", uri=True, check_same_thread=False)
     conn.row_factory = sqlite3.Row
-    conn.execute("PRAGMA temp_store = MEMORY;")
-    conn.execute("PRAGMA cache_size = -4000;")
+    conn.execute("PRAGMA temp_store = DEFAULT;")
+    conn.execute("PRAGMA cache_size = -2000;")
+    conn.execute("PRAGMA mmap_size = 0;")
     return conn
 
 
@@ -1295,7 +1302,7 @@ def export_csv_2026(
         )
     conn = _get_conn()
     try:
-        rows = conn.execute(
+        cur = conn.execute(
             f"""
             SELECT
                 f.no_urut,
@@ -1327,31 +1334,56 @@ def export_csv_2026(
             ORDER BY {order_sql}
             """,
             params,
-        ).fetchall()
-        if id_list:
-            by_id = {r["formasi_id"]: r for r in rows}
-            rows = [by_id[fid] for fid in id_list if fid in by_id]
-
-        buf = io.StringIO()
-        writer = csv.writer(buf)
-        writer.writerow([
-            "No", "Formasi ID", "Instansi", "Kategori", "Unit Eselon I",
-            "Jabatan", "Unit Penempatan", "Kualifikasi Pendidikan", "Jenjang",
-            "Alokasi CPNS", "Jenis Formasi", "Jumlah Pelamar", "Rasio Kompetisi",
-            "Status Keketatan", "Gaji Min", "Gaji Max", "Sumber Dokumen",
-            "Kursi 2024", "Pelamar 2024", "Rasio 2024", "Keketatan 2024", "Pembanding 2024",
-        ])
-        for r in rows:
-            writer.writerow([_sanitize_csv_cell(r[k]) for k in r.keys()])
-
-        csv_bytes = ("\ufeff" + buf.getvalue()).encode("utf-8")
-        return StreamingResponse(
-            io.BytesIO(csv_bytes),
-            media_type="text/csv; charset=utf-8",
-            headers={"Content-Disposition": 'attachment; filename="cpns2026_filtered.csv"'},
         )
-    finally:
+    except Exception:
         conn.close()
+        raise
+
+    def iter_csv():
+        try:
+            buf = io.StringIO()
+            buf.write("\ufeff")
+            writer = csv.writer(buf)
+            writer.writerow([
+                "No", "Formasi ID", "Instansi", "Kategori", "Unit Eselon I",
+                "Jabatan", "Unit Penempatan", "Kualifikasi Pendidikan", "Jenjang",
+                "Alokasi CPNS", "Jenis Formasi", "Jumlah Pelamar", "Rasio Kompetisi",
+                "Status Keketatan", "Gaji Min", "Gaji Max", "Sumber Dokumen",
+                "Kursi 2024", "Pelamar 2024", "Rasio 2024", "Keketatan 2024", "Pembanding 2024",
+            ])
+            if id_list:
+                rows = cur.fetchall()
+                by_id = {r["formasi_id"]: r for r in rows}
+                for fid in id_list:
+                    r = by_id.get(fid)
+                    if r is not None:
+                        writer.writerow([_sanitize_csv_cell(r[k]) for k in r.keys()])
+                yield buf.getvalue().encode("utf-8")
+                return
+
+            yield buf.getvalue().encode("utf-8")
+            buf.seek(0)
+            buf.truncate(0)
+
+            batch_count = 0
+            for r in cur:
+                writer.writerow([_sanitize_csv_cell(r[k]) for k in r.keys()])
+                batch_count += 1
+                if batch_count >= 200:
+                    yield buf.getvalue().encode("utf-8")
+                    buf.seek(0)
+                    buf.truncate(0)
+                    batch_count = 0
+            if batch_count > 0:
+                yield buf.getvalue().encode("utf-8")
+        finally:
+            conn.close()
+
+    return StreamingResponse(
+        iter_csv(),
+        media_type="text/csv; charset=utf-8",
+        headers={"Content-Disposition": 'attachment; filename="cpns2026_filtered.csv"'},
+    )
 
 
 @router.get("/download/raw-csv")

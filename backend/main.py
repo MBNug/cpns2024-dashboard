@@ -189,9 +189,9 @@ _filters_cache: Optional[Dict[str, Any]] = None
 _summary_cache: "OrderedDict[Tuple[Any, ...], Dict[str, Any]]" = OrderedDict()
 _formasi_cache: "OrderedDict[Tuple[Any, ...], Dict[str, Any]]" = OrderedDict()
 _analytics_cache: "OrderedDict[Tuple[Any, ...], Dict[str, Any]]" = OrderedDict()
-_MAX_SUMMARY_CACHE = 1024
-_MAX_FORMASI_CACHE = 512
-_MAX_ANALYTICS_CACHE = 256
+_MAX_SUMMARY_CACHE = 128
+_MAX_FORMASI_CACHE = 64
+_MAX_ANALYTICS_CACHE = 32
 
 COMPOSITE_INDEX_STATEMENTS = (
     "CREATE INDEX IF NOT EXISTS idx_formasi_kuota_gaji ON formasi(jumlah_formasi DESC, gaji_max DESC)",
@@ -378,7 +378,13 @@ def ensure_database_ready():
                 print(f"[STARTUP] Extracting {gz_path} to {tmp_path} ...")
                 with gzip.open(str(gz_path), "rb") as f_in:
                     with open(str(tmp_path), "wb") as f_out:
-                        shutil.copyfileobj(f_in, f_out)
+                        shutil.copyfileobj(f_in, f_out, length=262144)
+                        f_out.flush()
+                        if hasattr(os, "posix_fadvise") and hasattr(os, "POSIX_FADV_DONTNEED"):
+                            try:
+                                os.posix_fadvise(f_out.fileno(), 0, 0, os.POSIX_FADV_DONTNEED)
+                            except OSError:
+                                pass
                 # Atomic swap so no concurrent request can read half-written file
                 if tmp_path.exists():
                     os.replace(str(tmp_path), str(DB_PATH))
@@ -431,8 +437,15 @@ def _prewarm_common_queries() -> None:
 
 
 @app.on_event("startup")
-def startup_event():
-    """Keep boot fast & Render 512MB-safe: unpack & warm CPNS 2026 immediately; unpack CPNS 2024 lazily."""
+async def startup_event():
+    """Keep boot fast & Render 512MB-safe: cap worker threads, unpack & warm CPNS 2026; unpack 2024 lazily."""
+    try:
+        import anyio
+        max_tokens = max(2, int(os.getenv("MAX_THREADPOOL_TOKENS", "8")))
+        anyio.to_thread.current_default_thread_limiter().total_tokens = max_tokens
+    except Exception as exc:
+        print(f"[STARTUP] Thread limiter warning: {exc}")
+
     ensure_2026_database_ready()
     try:
         warm_2026_caches()
@@ -456,9 +469,9 @@ def _open_configured_connection() -> sqlite3.Connection:
     try:
         conn = sqlite3.connect(str(DB_PATH), timeout=15.0, check_same_thread=False)
         conn.row_factory = sqlite3.Row
-        conn.execute("PRAGMA temp_store = MEMORY;")
-        # Keep per-thread SQLite memory modest (8 MB, no 256 MB mmap) so Render 512 MB Free Tier never OOMs
-        conn.execute("PRAGMA cache_size = -8000;")
+        # Keep per-thread SQLite memory tiny (2 MB cache, disk-backed temp, no mmap) for Render 512 MB Free Tier
+        conn.execute("PRAGMA temp_store = DEFAULT;")
+        conn.execute("PRAGMA cache_size = -2000;")
         conn.execute("PRAGMA mmap_size = 0;")
         return conn
     except sqlite3.OperationalError:
@@ -467,8 +480,8 @@ def _open_configured_connection() -> sqlite3.Connection:
         db_uri = DB_PATH.resolve().as_posix()
         conn = sqlite3.connect(f"file:{db_uri}?immutable=1", uri=True, timeout=15.0, check_same_thread=False)
         conn.row_factory = sqlite3.Row
-        conn.execute("PRAGMA temp_store = MEMORY;")
-        conn.execute("PRAGMA cache_size = -8000;")
+        conn.execute("PRAGMA temp_store = DEFAULT;")
+        conn.execute("PRAGMA cache_size = -2000;")
         conn.execute("PRAGMA mmap_size = 0;")
         return conn
 
