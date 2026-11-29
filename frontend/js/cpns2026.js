@@ -2041,6 +2041,219 @@
     }
   }
 
+  function renderCompareItems(items) {
+    const body = $('compare-body');
+    if (!body) return;
+    state.compareItems = Array.isArray(items) ? items : [];
+    if ($('btn-copy-saved-summary')) $('btn-copy-saved-summary').disabled = !state.compareItems.length;
+    if ($('btn-clear-bookmarks')) $('btn-clear-bookmarks').disabled = !state.bookmarks.length;
+    if (!state.compareItems.length) {
+      body.innerHTML =
+        '<div class="empty-state" style="padding:28px;"><p class="empty-desc">Belum ada formasi yang disimpan. Klik ikon ★ di daftar tabel untuk menyimpan hingga 4 formasi.</p></div>';
+      return;
+    }
+    if (window.innerWidth < 768) {
+      body.innerHTML =
+        '<div class="compare-mobile-stack">' +
+        state.compareItems
+          .map((it) => {
+            const p = it.persyaratan_daftar || {};
+            const pdfLinks = renderPdfLinksHtml(p, true);
+            if (isSafeHttpUrl(p.portal_resmi)) {
+              pdfLinks.push(
+                '<a href="' +
+                  escapeHtml(p.portal_resmi.trim()) +
+                  '" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm">Portal Instansi ↗</a>'
+              );
+            }
+            const banding24 =
+              it.kursi_2024 !== null && it.kursi_2024 !== undefined
+                ? '<span class="num">' +
+                  formatInt(it.kursi_2024) +
+                  ' kursi • ' +
+                  formatInt(it.pelamar_2024) +
+                  ' pelamar</span> (' +
+                  escapeHtml(it.status_keketatan_2024 || '') +
+                  ', ' +
+                  escapeHtml(formatRasio2024(it)) +
+                  ')'
+                : '<span class="muted-note">Tidak ada pembanding di 2024</span>';
+            const usiaIpk = [];
+            if (p.usia_formasi || p.usia_ringkas) {
+              usiaIpk.push('<div><strong>Usia:</strong> ' + escapeHtml(p.usia_formasi || p.usia_ringkas) + '</div>');
+            }
+            if (p.ipk_minimal) {
+              usiaIpk.push('<div style="margin-top:3px;"><strong>IPK:</strong> ' + escapeHtml(p.ipk_minimal) + '</div>');
+            }
+            const skbParts = [];
+            if (p.tahapan_skb) {
+              skbParts.push('<div><strong>SKB:</strong> ' + escapeHtml(p.tahapan_skb) + '</div>');
+            }
+            if (p.ikatan_dinas) {
+              skbParts.push('<div style="margin-top:3px;"><strong>Ikatan Dinas:</strong> ' + escapeHtml(p.ikatan_dinas) + '</div>');
+            }
+            return (
+              '<article class="compare-mobile-card">' +
+              '<div class="compare-mobile-card-head">' +
+              '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">' +
+              '<span style="font-size:0.75rem;color:var(--color-accent-ink);font-weight:600;">' +
+              escapeHtml(it.instansi_nm) +
+              '</span>' +
+              '<div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">' +
+              '<button type="button" class="btn btn-secondary btn-sm" data-compare-open-detail="' +
+              escapeHtml(it.formasi_id) +
+              '">Detail →</button>' +
+              '<button type="button" class="btn btn-danger-soft btn-sm" data-compare-remove-fid="' +
+              escapeHtml(it.formasi_id) +
+              '" aria-label="Hapus formasi ini dari tersimpan">Hapus</button>' +
+              '</div>' +
+              '</div>' +
+              '<div style="font-weight:700;font-size:0.9rem;color:var(--color-text-primary);">#' +
+              escapeHtml(it.no_urut) +
+              ' ' +
+              escapeHtml(it.jabatan_nm) +
+              '</div>' +
+              '<div style="font-size:0.75rem;color:var(--color-text-muted);">' +
+              escapeHtml(it.unit_eselon1) +
+              '</div>' +
+              '</div>' +
+              '<div class="compare-mobile-kv-grid">' +
+              '<div class="compare-mobile-kv"><span class="compare-mobile-kv-lbl">Alokasi CPNS</span><strong class="num">' +
+              formatQuota(it.jumlah_formasi) +
+              '</strong></div>' +
+              '<div class="compare-mobile-kv"><span class="compare-mobile-kv-lbl">Jenjang</span><span><span class="badge badge-accent">' +
+              escapeHtml(it.jenjang) +
+              '</span></span></div>' +
+              '<div class="compare-mobile-kv"><span class="compare-mobile-kv-lbl">Gaji Resmi</span>' +
+              (it.gaji_min > 0
+                ? '<span class="num">' + formatSalaryRange(it.gaji_min, it.gaji_max) + '</span>'
+                : '<span class="muted-note">—</span>') +
+              '</div>' +
+              '<div class="compare-mobile-kv"><span class="compare-mobile-kv-lbl">Jalur Formasi</span><span>' +
+              (it.jenis_formasi ? escapeHtml(it.jenis_formasi) : '<span class="muted-note">—</span>') +
+              '</span></div>' +
+              '<div class="compare-mobile-kv is-full"><span class="compare-mobile-kv-lbl">Unit Penempatan</span><span>' +
+              escapeHtml(it.lokasi_nm) +
+              '</span></div>' +
+              '<div class="compare-mobile-kv is-full"><span class="compare-mobile-kv-lbl">Kualifikasi Pendidikan</span><span>' +
+              escapeHtml(it.pendidikan_nm) +
+              '</span></div>' +
+              '<div class="compare-mobile-kv is-full"><span class="compare-mobile-kv-lbl">Pembanding CPNS 2024</span><span>' +
+              banding24 +
+              '</span></div>' +
+              '</div>' +
+              (usiaIpk.length
+                ? '<div class="compare-mobile-section"><span class="compare-mobile-kv-lbl">Usia &amp; IPK Minimal</span><div style="font-size:0.78rem;">' +
+                  usiaIpk.join('') +
+                  '</div></div>'
+                : '') +
+              (skbParts.length
+                ? '<div class="compare-mobile-section"><span class="compare-mobile-kv-lbl">SKB &amp; Ikatan Dinas</span><div style="font-size:0.78rem;">' +
+                  skbParts.join('') +
+                  '</div></div>'
+                : '') +
+              (pdfLinks.length
+                ? '<div class="compare-mobile-section"><span class="compare-mobile-kv-lbl">PDF Pengumuman &amp; Portal</span><div class="compare-pdf-links">' +
+                  pdfLinks.join('') +
+                  '</div></div>'
+                : '') +
+              '<div class="compare-mobile-section"><span class="compare-mobile-kv-lbl">Checklist Berkas Pendaftaran</span>' +
+              renderCompareChecklistCell(it) +
+              '</div>' +
+              '</article>'
+            );
+          })
+          .join('') +
+        '</div>';
+    } else {
+      const cols = state.compareItems
+        .map(
+          (it) =>
+            '<th><div style="font-size:0.75rem;color:var(--color-accent-ink);font-weight:600;">' +
+            escapeHtml(it.instansi_nm) +
+            '</div><div style="font-weight:700;margin-top:2px;">#' +
+            escapeHtml(it.no_urut) +
+            ' ' +
+            escapeHtml(it.jabatan_nm) +
+            '</div><div style="font-size:0.75rem;color:var(--color-text-muted);font-weight:500;">' +
+            escapeHtml(it.unit_eselon1) +
+            '</div><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;"><button type="button" class="btn btn-ghost btn-sm" data-compare-open-detail="' +
+            escapeHtml(it.formasi_id) +
+            '">Detail Lengkap →</button><button type="button" class="btn btn-danger-soft btn-sm" data-compare-remove-fid="' +
+            escapeHtml(it.formasi_id) +
+            '" aria-label="Hapus formasi ini dari tersimpan">Hapus</button></div></th>'
+        )
+        .join('');
+
+      function rowHtml(lbl, fn) {
+        return (
+          '<tr><th class="compare-row-label">' +
+          escapeHtml(lbl) +
+          '</th>' +
+          state.compareItems.map((it) => '<td>' + fn(it) + '</td>').join('') +
+          '</tr>'
+        );
+      }
+
+      body.innerHTML =
+        '<div class="compare-scroll"><table class="compare-table"><thead><tr><th class="compare-row-label">Atribut</th>' +
+        cols +
+        '</tr></thead><tbody>' +
+        rowHtml('Unit Penempatan', (it) => escapeHtml(it.lokasi_nm)) +
+        rowHtml('Jenjang', (it) => '<span class="badge badge-accent">' + escapeHtml(it.jenjang) + '</span>') +
+        rowHtml('Kualifikasi Pendidikan', (it) => escapeHtml(it.pendidikan_nm)) +
+        rowHtml('Alokasi CPNS', (it) => '<strong class="num">' + formatQuota(it.jumlah_formasi) + '</strong>') +
+        rowHtml('Jalur Formasi', (it) => (it.jenis_formasi ? escapeHtml(it.jenis_formasi) : '<span class="muted-note">— (Belum rilis)</span>')) +
+        rowHtml('Jumlah Pelamar', (it) => (it.jumlah_pelamar !== null ? formatInt(it.jumlah_pelamar) : '<span class="muted-note">— (Belum rilis)</span>')) +
+        rowHtml('Gaji Resmi', (it) => (it.gaji_min > 0 ? '<span class="num">' + formatSalaryRange(it.gaji_min, it.gaji_max) + '</span>' : '<span class="muted-note">— (Belum rilis)</span>')) +
+        rowHtml('Pembanding CPNS 2024', (it) => (
+          it.kursi_2024 !== null && it.kursi_2024 !== undefined
+            ? '<span class="num">' + formatInt(it.kursi_2024) + ' kursi • ' + formatInt(it.pelamar_2024) + ' pelamar</span> (' + escapeHtml(it.status_keketatan_2024 || '') + ', ' + escapeHtml(formatRasio2024(it)) + ')'
+            : '<span class="muted-note">Tidak ada pembanding di 2024</span>'
+        )) +
+        rowHtml('Simulasi Gapok CPNS 80%', (it) => '<span class="num">' + formatRp(it.gapok_cpns_80) + ' (Gol. ' + escapeHtml(it.golongan_kode) + ')</span>') +
+        rowHtml('Tukin Instansi (Regulasi)', (it) => (it.tukin_min && it.tukin_max ? '<span class="num">' + formatRp(it.tukin_min) + ' – ' + formatRp(it.tukin_max) + '</span>' : '<span class="muted-note">—</span>')) +
+        rowHtml('Usia & IPK Minimal', (it) => {
+          const p = it.persyaratan_daftar || {};
+          const parts = [];
+          if (p.usia_formasi || p.usia_ringkas) {
+            parts.push('<div><strong>Usia:</strong> ' + escapeHtml(p.usia_formasi || p.usia_ringkas) + '</div>');
+          }
+          if (p.ipk_minimal) {
+            parts.push('<div style="margin-top:4px;"><strong>IPK:</strong> ' + escapeHtml(p.ipk_minimal) + '</div>');
+          }
+          return parts.length ? parts.join('') : '<span class="muted-note">— (Menunggu pengumuman resmi)</span>';
+        }) +
+        rowHtml('SKB & Ikatan Dinas', (it) => {
+          const p = it.persyaratan_daftar || {};
+          const parts = [];
+          if (p.tahapan_skb) {
+            parts.push('<div><strong>SKB:</strong> ' + escapeHtml(p.tahapan_skb) + '</div>');
+          }
+          if (p.ikatan_dinas) {
+            parts.push('<div style="margin-top:4px;"><strong>Ikatan Dinas:</strong> ' + escapeHtml(p.ikatan_dinas) + '</div>');
+          }
+          return parts.length ? parts.join('') : '<span class="muted-note">— (Menunggu pengumuman resmi)</span>';
+        }) +
+        rowHtml('PDF Pengumuman & Portal', (it) => {
+          const p = it.persyaratan_daftar || {};
+          const links = renderPdfLinksHtml(p, true);
+          if (isSafeHttpUrl(p.portal_resmi)) {
+            links.push(
+              '<a href="' +
+                escapeHtml(p.portal_resmi.trim()) +
+                '" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm">Portal Instansi ↗</a>'
+            );
+          }
+          return links.length
+            ? '<div class="compare-pdf-links">' + links.join('') + '</div>'
+            : '<span class="muted-note">—</span>';
+        }) +
+        rowHtml('Checklist Berkas Pendaftaran', (it) => renderCompareChecklistCell(it)) +
+        '</tbody></table></div>';
+    }
+  }
+
   async function openCompareModal() {
     const backdrop = $('modal-compare');
     const body = $('compare-body');
@@ -2056,11 +2269,7 @@
     }
 
     if (!state.bookmarks.length) {
-      state.compareItems = [];
-      if ($('btn-copy-saved-summary')) $('btn-copy-saved-summary').disabled = true;
-      if ($('btn-clear-bookmarks')) $('btn-clear-bookmarks').disabled = true;
-      body.innerHTML =
-        '<div class="empty-state" style="padding:28px;"><p class="empty-desc">Belum ada formasi yang disimpan. Klik ikon ★ di daftar tabel untuk menyimpan hingga 4 formasi.</p></div>';
+      renderCompareItems([]);
       if ($('btn-close-compare')) $('btn-close-compare').focus();
       return;
     }
@@ -2079,207 +2288,15 @@
       );
       if (state.compareAbortController !== controller) return;
       pruneOrphanedBookmarks(items);
-      state.compareItems = items || [];
-      if ($('btn-copy-saved-summary')) $('btn-copy-saved-summary').disabled = !state.compareItems.length;
-      if ($('btn-clear-bookmarks')) $('btn-clear-bookmarks').disabled = !state.bookmarks.length;
       if (!items.length) {
+        state.compareItems = [];
+        if ($('btn-copy-saved-summary')) $('btn-copy-saved-summary').disabled = true;
+        if ($('btn-clear-bookmarks')) $('btn-clear-bookmarks').disabled = !state.bookmarks.length;
         body.innerHTML = '<div class="empty-state"><p class="empty-desc">Formasi tersimpan tidak ditemukan.</p></div>';
         if ($('btn-close-compare')) $('btn-close-compare').focus();
         return;
       }
-      if (window.innerWidth < 768) {
-        body.innerHTML =
-          '<div class="compare-mobile-stack">' +
-          items
-            .map((it) => {
-              const p = it.persyaratan_daftar || {};
-              const pdfLinks = renderPdfLinksHtml(p, true);
-              if (isSafeHttpUrl(p.portal_resmi)) {
-                pdfLinks.push(
-                  '<a href="' +
-                    escapeHtml(p.portal_resmi.trim()) +
-                    '" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm">Portal Instansi ↗</a>'
-                );
-              }
-              const banding24 =
-                it.kursi_2024 !== null && it.kursi_2024 !== undefined
-                  ? '<span class="num">' +
-                    formatInt(it.kursi_2024) +
-                    ' kursi • ' +
-                    formatInt(it.pelamar_2024) +
-                    ' pelamar</span> (' +
-                    escapeHtml(it.status_keketatan_2024 || '') +
-                    ', ' +
-                    escapeHtml(formatRasio2024(it)) +
-                    ')'
-                  : '<span class="muted-note">Tidak ada pembanding di 2024</span>';
-              const usiaIpk = [];
-              if (p.usia_formasi || p.usia_ringkas) {
-                usiaIpk.push('<div><strong>Usia:</strong> ' + escapeHtml(p.usia_formasi || p.usia_ringkas) + '</div>');
-              }
-              if (p.ipk_minimal) {
-                usiaIpk.push('<div style="margin-top:3px;"><strong>IPK:</strong> ' + escapeHtml(p.ipk_minimal) + '</div>');
-              }
-              const skbParts = [];
-              if (p.tahapan_skb) {
-                skbParts.push('<div><strong>SKB:</strong> ' + escapeHtml(p.tahapan_skb) + '</div>');
-              }
-              if (p.ikatan_dinas) {
-                skbParts.push('<div style="margin-top:3px;"><strong>Ikatan Dinas:</strong> ' + escapeHtml(p.ikatan_dinas) + '</div>');
-              }
-              return (
-                '<article class="compare-mobile-card">' +
-                '<div class="compare-mobile-card-head">' +
-                '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">' +
-                '<span style="font-size:0.75rem;color:var(--color-accent-ink);font-weight:600;">' +
-                escapeHtml(it.instansi_nm) +
-                '</span>' +
-                '<button type="button" class="btn btn-secondary btn-sm" data-compare-open-detail="' +
-                escapeHtml(it.formasi_id) +
-                '">Detail →</button>' +
-                '</div>' +
-                '<div style="font-weight:700;font-size:0.9rem;color:var(--color-text-primary);">#' +
-                escapeHtml(it.no_urut) +
-                ' ' +
-                escapeHtml(it.jabatan_nm) +
-                '</div>' +
-                '<div style="font-size:0.75rem;color:var(--color-text-muted);">' +
-                escapeHtml(it.unit_eselon1) +
-                '</div>' +
-                '</div>' +
-                '<div class="compare-mobile-kv-grid">' +
-                '<div class="compare-mobile-kv"><span class="compare-mobile-kv-lbl">Alokasi CPNS</span><strong class="num">' +
-                formatQuota(it.jumlah_formasi) +
-                '</strong></div>' +
-                '<div class="compare-mobile-kv"><span class="compare-mobile-kv-lbl">Jenjang</span><span><span class="badge badge-accent">' +
-                escapeHtml(it.jenjang) +
-                '</span></span></div>' +
-                '<div class="compare-mobile-kv"><span class="compare-mobile-kv-lbl">Gaji Resmi</span>' +
-                (it.gaji_min > 0
-                  ? '<span class="num">' + formatSalaryRange(it.gaji_min, it.gaji_max) + '</span>'
-                  : '<span class="muted-note">—</span>') +
-                '</div>' +
-                '<div class="compare-mobile-kv"><span class="compare-mobile-kv-lbl">Jalur Formasi</span><span>' +
-                (it.jenis_formasi ? escapeHtml(it.jenis_formasi) : '<span class="muted-note">—</span>') +
-                '</span></div>' +
-                '<div class="compare-mobile-kv is-full"><span class="compare-mobile-kv-lbl">Unit Penempatan</span><span>' +
-                escapeHtml(it.lokasi_nm) +
-                '</span></div>' +
-                '<div class="compare-mobile-kv is-full"><span class="compare-mobile-kv-lbl">Kualifikasi Pendidikan</span><span>' +
-                escapeHtml(it.pendidikan_nm) +
-                '</span></div>' +
-                '<div class="compare-mobile-kv is-full"><span class="compare-mobile-kv-lbl">Pembanding CPNS 2024</span><span>' +
-                banding24 +
-                '</span></div>' +
-                '</div>' +
-                (usiaIpk.length
-                  ? '<div class="compare-mobile-section"><span class="compare-mobile-kv-lbl">Usia &amp; IPK Minimal</span><div style="font-size:0.78rem;">' +
-                    usiaIpk.join('') +
-                    '</div></div>'
-                  : '') +
-                (skbParts.length
-                  ? '<div class="compare-mobile-section"><span class="compare-mobile-kv-lbl">SKB &amp; Ikatan Dinas</span><div style="font-size:0.78rem;">' +
-                    skbParts.join('') +
-                    '</div></div>'
-                  : '') +
-                (pdfLinks.length
-                  ? '<div class="compare-mobile-section"><span class="compare-mobile-kv-lbl">PDF Pengumuman &amp; Portal</span><div class="compare-pdf-links">' +
-                    pdfLinks.join('') +
-                    '</div></div>'
-                  : '') +
-                '<div class="compare-mobile-section"><span class="compare-mobile-kv-lbl">Checklist Berkas Pendaftaran</span>' +
-                renderCompareChecklistCell(it) +
-                '</div>' +
-                '</article>'
-              );
-            })
-            .join('') +
-          '</div>';
-      } else {
-        const cols = items
-          .map(
-            (it) =>
-              '<th><div style="font-size:0.75rem;color:var(--color-accent-ink);font-weight:600;">' +
-              escapeHtml(it.instansi_nm) +
-              '</div><div style="font-weight:700;margin-top:2px;">#' +
-              escapeHtml(it.no_urut) +
-              ' ' +
-              escapeHtml(it.jabatan_nm) +
-              '</div><div style="font-size:0.75rem;color:var(--color-text-muted);font-weight:500;">' +
-              escapeHtml(it.unit_eselon1) +
-              '</div><div style="margin-top:6px;"><button type="button" class="btn btn-ghost btn-sm" data-compare-open-detail="' +
-              escapeHtml(it.formasi_id) +
-              '">Detail Lengkap →</button></div></th>'
-          )
-          .join('');
-
-        function rowHtml(lbl, fn) {
-          return (
-            '<tr><th class="compare-row-label">' +
-            escapeHtml(lbl) +
-            '</th>' +
-            items.map((it) => '<td>' + fn(it) + '</td>').join('') +
-            '</tr>'
-          );
-        }
-
-        body.innerHTML =
-          '<div class="compare-scroll"><table class="compare-table"><thead><tr><th class="compare-row-label">Atribut</th>' +
-          cols +
-          '</tr></thead><tbody>' +
-          rowHtml('Unit Penempatan', (it) => escapeHtml(it.lokasi_nm)) +
-          rowHtml('Jenjang', (it) => '<span class="badge badge-accent">' + escapeHtml(it.jenjang) + '</span>') +
-          rowHtml('Kualifikasi Pendidikan', (it) => escapeHtml(it.pendidikan_nm)) +
-          rowHtml('Alokasi CPNS', (it) => '<strong class="num">' + formatQuota(it.jumlah_formasi) + '</strong>') +
-          rowHtml('Jalur Formasi', (it) => (it.jenis_formasi ? escapeHtml(it.jenis_formasi) : '<span class="muted-note">— (Belum rilis)</span>')) +
-          rowHtml('Jumlah Pelamar', (it) => (it.jumlah_pelamar !== null ? formatInt(it.jumlah_pelamar) : '<span class="muted-note">— (Belum rilis)</span>')) +
-          rowHtml('Gaji Resmi', (it) => (it.gaji_min > 0 ? '<span class="num">' + formatSalaryRange(it.gaji_min, it.gaji_max) + '</span>' : '<span class="muted-note">— (Belum rilis)</span>')) +
-          rowHtml('Pembanding CPNS 2024', (it) => (
-            it.kursi_2024 !== null && it.kursi_2024 !== undefined
-              ? '<span class="num">' + formatInt(it.kursi_2024) + ' kursi • ' + formatInt(it.pelamar_2024) + ' pelamar</span> (' + escapeHtml(it.status_keketatan_2024 || '') + ', ' + escapeHtml(formatRasio2024(it)) + ')'
-              : '<span class="muted-note">Tidak ada pembanding di 2024</span>'
-          )) +
-          rowHtml('Simulasi Gapok CPNS 80%', (it) => '<span class="num">' + formatRp(it.gapok_cpns_80) + ' (Gol. ' + escapeHtml(it.golongan_kode) + ')</span>') +
-          rowHtml('Tukin Instansi (Regulasi)', (it) => (it.tukin_min && it.tukin_max ? '<span class="num">' + formatRp(it.tukin_min) + ' – ' + formatRp(it.tukin_max) + '</span>' : '<span class="muted-note">—</span>')) +
-          rowHtml('Usia & IPK Minimal', (it) => {
-            const p = it.persyaratan_daftar || {};
-            const parts = [];
-            if (p.usia_formasi || p.usia_ringkas) {
-              parts.push('<div><strong>Usia:</strong> ' + escapeHtml(p.usia_formasi || p.usia_ringkas) + '</div>');
-            }
-            if (p.ipk_minimal) {
-              parts.push('<div style="margin-top:4px;"><strong>IPK:</strong> ' + escapeHtml(p.ipk_minimal) + '</div>');
-            }
-            return parts.length ? parts.join('') : '<span class="muted-note">— (Menunggu pengumuman resmi)</span>';
-          }) +
-          rowHtml('SKB & Ikatan Dinas', (it) => {
-            const p = it.persyaratan_daftar || {};
-            const parts = [];
-            if (p.tahapan_skb) {
-              parts.push('<div><strong>SKB:</strong> ' + escapeHtml(p.tahapan_skb) + '</div>');
-            }
-            if (p.ikatan_dinas) {
-              parts.push('<div style="margin-top:4px;"><strong>Ikatan Dinas:</strong> ' + escapeHtml(p.ikatan_dinas) + '</div>');
-            }
-            return parts.length ? parts.join('') : '<span class="muted-note">— (Menunggu pengumuman resmi)</span>';
-          }) +
-          rowHtml('PDF Pengumuman & Portal', (it) => {
-            const p = it.persyaratan_daftar || {};
-            const links = renderPdfLinksHtml(p, true);
-            if (isSafeHttpUrl(p.portal_resmi)) {
-              links.push(
-                '<a href="' +
-                  escapeHtml(p.portal_resmi.trim()) +
-                  '" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm">Portal Instansi ↗</a>'
-              );
-            }
-            return links.length
-              ? '<div class="compare-pdf-links">' + links.join('') + '</div>'
-              : '<span class="muted-note">—</span>';
-          }) +
-          rowHtml('Checklist Berkas Pendaftaran', (it) => renderCompareChecklistCell(it)) +
-          '</tbody></table></div>';
-      }
+      renderCompareItems(items);
       if ($('btn-close-compare')) $('btn-close-compare').focus();
     } catch (e) {
       if (state.compareAbortController !== controller || (e && e.name === 'AbortError')) return;
@@ -2737,6 +2754,19 @@
             });
           updateCompareChecklistProgress(fid);
           showToast('Checklist berkas untuk formasi ini direset.', 'warn');
+          return;
+        }
+        const removeBtn = e.target.closest('[data-compare-remove-fid]');
+        if (removeBtn) {
+          const fid = removeBtn.getAttribute('data-compare-remove-fid');
+          state.bookmarks = state.bookmarks.filter((id) => id !== fid);
+          saveBookmarks();
+          const remaining = state.compareItems.filter((it) => it.formasi_id !== fid);
+          renderCompareItems(remaining);
+          updateDetailBookmarkBtn();
+          if (state.only_saved) loadFormasiTable();
+          else renderCurrentView();
+          showToast('Formasi dihapus dari daftar Tersimpan.', 'warn');
           return;
         }
         const openBtn = e.target.closest('[data-compare-open-detail]');

@@ -400,7 +400,7 @@ class Cpns2026DashboardTests(unittest.TestCase):
         self.assertIn("CPNS 2026 Explorer", r_root.text)
         self.assertIn("14 Instansi Resmi", r_root.text)
         self.assertNotIn("13 Instansi Resmi", r_root.text)
-        self.assertIn("?v=20261128n", r_root.text)
+        self.assertIn("?v=20261128o", r_root.text)
         self.assertIn("Formasi Tersimpan (CPNS 2026)", r_root.text)
         self.assertIn("PDF Pengumuman", r_root.text)
         self.assertIn('aria-label="Lihat dan bandingkan formasi tersimpan"', r_root.text)
