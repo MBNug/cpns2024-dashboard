@@ -2152,27 +2152,6 @@
     $('btn-reset-filters').addEventListener('click', () => resetAllFilters(false));
     $('btn-empty-reset').addEventListener('click', () => resetAllFilters(false));
 
-    $('btn-export-csv').addEventListener('click', () => {
-      if (state.only_saved && !state.bookmarks.length) {
-        showToast('Tidak ada formasi tersimpan untuk diekspor.', 'warn');
-        return;
-      }
-      const url = new URL(API_BASE + '/export', window.location.origin);
-      if (state.only_saved && state.bookmarks.length) {
-        const exportIds = (state.currentItems && state.currentItems.length)
-          ? state.currentItems.map((x) => x.formasi_id)
-          : state.bookmarks;
-        url.searchParams.set('ids', exportIds.join(','));
-      } else {
-        Object.entries(buildActiveQueryParams()).forEach(([k, v]) => {
-          if (v !== undefined && v !== null && String(v).trim() !== '') {
-            url.searchParams.set(k, String(v));
-          }
-        });
-      }
-      window.location.href = url.toString();
-    });
-
     $('filter-q').addEventListener('input', (e) => {
       state.q = e.target.value;
       state.only_saved = false;

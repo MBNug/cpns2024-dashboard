@@ -2361,22 +2361,6 @@
     const btnEmptyReset = document.getElementById('btn-empty-reset');
     if (btnEmptyReset) btnEmptyReset.addEventListener('click', resetAllFilters);
 
-    document.getElementById('btn-export-csv').addEventListener('click', () => {
-      const params = new URLSearchParams();
-      if (state.q) params.set('q', state.q);
-      if (state.jurusan_id) params.set('jurusan_id', state.jurusan_id);
-      else if (state.jurusan) params.set('jurusan', state.jurusan);
-      if (state.jenjang !== 'ALL') params.set('jenjang', state.jenjang);
-      if (state.kategori_instansi !== 'ALL') params.set('kategori_instansi', state.kategori_instansi);
-      if (state.instansi_id !== 'ALL') params.set('instansi_id', state.instansi_id);
-      if (state.jenis_formasi !== 'ALL') params.set('jenis_formasi', state.jenis_formasi);
-      if (state.status_keketatan !== 'ALL') params.set('status_keketatan', state.status_keketatan);
-      if (state.zero_applicant_only) params.set('zero_applicant_only', 'true');
-      if (state.gaji_min > 0) params.set('gaji_min', state.gaji_min);
-      params.set('sort_by', state.sort_by);
-      window.location.href = `${API_BASE}/api/export?${params.toString()}`;
-    });
-
     document.getElementById('btn-open-compare').addEventListener('click', openCompareModal);
     document.getElementById('btn-open-crowdsource').addEventListener('click', () => openCrowdsourceModal());
     const btnDisclaimerCrowd = document.getElementById('btn-disclaimer-crowdsource');

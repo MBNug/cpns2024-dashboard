@@ -385,19 +385,16 @@ class Cpns2026DashboardTests(unittest.TestCase):
         self.assertEqual(r_ana_k24.json()["total_rows"], 180)
         self.assertEqual(r_ana_k24.json()["total_kuota"], 4478)
 
-        r_csv = self.client.get("/api/2026/export")
-        self.assertEqual(r_csv.status_code, 200)
-        reader = list(csv.reader(io.StringIO(r_csv.content.decode("utf-8-sig"))))
-        self.assertEqual(len(reader), 6472)  # 1 header + 6471 rows
-        # Empty columns for Pelamar & Gaji Min/Max on Kemenkeu row 1
-        self.assertEqual(reader[1][10], "")  # Jenis Formasi
-        self.assertEqual(reader[1][11], "")  # Jumlah Pelamar
-        self.assertEqual(reader[1][14], "")  # Gaji Min
-
-        r_csv_mod = self.client.get("/api/2026/export", params={"keketatan_2024": "Moderat"})
-        self.assertEqual(r_csv_mod.status_code, 200)
-        reader_mod = list(csv.reader(io.StringIO(r_csv_mod.content.decode("utf-8-sig"))))
-        self.assertEqual(len(reader_mod), 274)  # 1 header + 273 rows
+        # Bulk CSV export & raw DB/CSV download routes are intentionally disabled (404)
+        for disabled_path in (
+            "/api/2026/export",
+            "/api/2026/download/raw-csv",
+            "/api/2026/download/sqlite-db",
+            "/api/export",
+            "/api/download/raw-csv",
+            "/api/download/sqlite-db",
+        ):
+            self.assertEqual(self.client.get(disabled_path).status_code, 404, f"{disabled_path} must be disabled")
 
     def test_html_pages_and_2024_non_regression(self) -> None:
         r_root = self.client.get("/")
@@ -405,9 +402,12 @@ class Cpns2026DashboardTests(unittest.TestCase):
         self.assertIn("CPNS 2026 Explorer", r_root.text)
         self.assertIn("14 Instansi Resmi", r_root.text)
         self.assertNotIn("13 Instansi Resmi", r_root.text)
-        self.assertIn("?v=20261128k", r_root.text)
+        self.assertIn("?v=20261128l", r_root.text)
         self.assertIn("Formasi Tersimpan (CPNS 2026)", r_root.text)
         self.assertIn("PDF Pengumuman", r_root.text)
+        self.assertNotIn("btn-export-csv", r_root.text)
+        self.assertNotIn("/api/2026/download/raw-csv", r_root.text)
+        self.assertNotIn("/api/2026/download/sqlite-db", r_root.text)
         self.assertIn("/cpns-2024", r_root.text)
         self.assertIn("/static/favicon.png", r_root.text)
         self.assertIn("https://x.com/wiraaaaa27/status/2126201372244914343", r_root.text)
@@ -421,6 +421,10 @@ class Cpns2026DashboardTests(unittest.TestCase):
         self.assertEqual(r_2024.status_code, 200)
         self.assertIn("Portal Data Formasi CPNS 2024", r_2024.text)
         self.assertIn('href="/"', r_2024.text)
+        self.assertIn("?v=20261128l", r_2024.text)
+        self.assertNotIn("btn-export-csv", r_2024.text)
+        self.assertNotIn("/api/download/raw-csv", r_2024.text)
+        self.assertNotIn("/api/download/sqlite-db", r_2024.text)
         self.assertIn("/static/favicon.png", r_2024.text)
 
         r_2026 = self.client.get("/cpns-2026")
@@ -430,20 +434,10 @@ class Cpns2026DashboardTests(unittest.TestCase):
         r_sumber = self.client.get("/sumber-data")
         self.assertEqual(r_sumber.status_code, 200)
         self.assertIn("/cpns-2024", r_sumber.text)
+        self.assertIn("?v=20261128l", r_sumber.text)
+        self.assertNotIn("/api/download/raw-csv", r_sumber.text)
+        self.assertNotIn("/api/download/sqlite-db", r_sumber.text)
         self.assertIn("/static/favicon.png", r_sumber.text)
-
-        r_raw = self.client.get("/api/2026/download/raw-csv")
-        self.assertEqual(r_raw.status_code, 200)
-        self.assertIn("Kementerian Hak Asasi Manusia", r_raw.text)
-        self.assertIn("Kementerian Kehutanan", r_raw.text)
-        self.assertIn("Badan Gizi Nasional", r_raw.text)
-        self.assertIn("KepmenPANRB No. 675 Tahun 2026", r_raw.text)
-        self.assertIn("SSCASN BKN Resmi TA 2026", r_raw.text)
-        self.assertIn("SE Dirjen SDMK Kemenkes No. HK.02.02/F/4023/2026", r_raw.text)
-
-        r_db = self.client.get("/api/2026/download/sqlite-db")
-        self.assertEqual(r_db.status_code, 200)
-        self.assertGreater(len(r_db.content), 100000)
 
         r_stats_2024 = self.client.get("/api/stats")
         self.assertEqual(r_stats_2024.status_code, 200)
@@ -700,17 +694,7 @@ class Cpns2026DashboardTests(unittest.TestCase):
         r_batch = self.client.get("/api/2026/formasi-batch", params={"ids": ",".join(req_ids)}).json()
         self.assertEqual([x["formasi_id"] for x in r_batch], req_ids)
 
-        # 4. /export respects ids (bookmarked mode) & sort_by
-        r_exp_ids = self.client.get("/api/2026/export", params={"ids": ",".join(req_ids)})
-        self.assertEqual(r_exp_ids.status_code, 200)
-        exp_rows = list(csv.reader(io.StringIO(r_exp_ids.content.decode("utf-8-sig"))))
-        self.assertEqual([r[1] for r in exp_rows[1:]], req_ids)
-
-        r_exp_asc = self.client.get("/api/2026/export", params={"sort_by": "kuota_asc"})
-        exp_asc_rows = list(csv.reader(io.StringIO(r_exp_asc.content.decode("utf-8-sig"))))
-        self.assertEqual(exp_asc_rows[1][9], "1")
-
-        # 5. Thread-safe & mtime-aware ensure_2026_database_ready()
+        # 4. Thread-safe & mtime-aware ensure_2026_database_ready()
         with tempfile.TemporaryDirectory() as td:
             td_path = Path(td)
             tmp_db = td_path / "cpns2026.db"
@@ -746,11 +730,11 @@ class Cpns2026DashboardTests(unittest.TestCase):
             finally:
                 mod26.DATA_DIR, mod26.DB_PATH, mod26.DB_GZ_PATH = orig_dir, orig_db, orig_gz
 
-        # 6. Argon & Carbon Round 2 regressions: Cache-Control, clean OCR/majors, warm_2026_caches, SMU/SUPM jenjang
+        # 5. Argon & Carbon Round 2 regressions: Cache-Control, clean OCR/majors, warm_2026_caches, SMU/SUPM jenjang
         mod26.warm_2026_caches()
         r_st = self.client.get("/api/2026/stats")
         self.assertIn("s-maxage=3600", r_st.headers.get("cache-control", ""))
-        self.assertIsNone(self.client.get("/api/2026/export", params={"ids": "2026-KEMENKEU-001"}).headers.get("cache-control"))
+        self.assertEqual(self.client.get("/api/2026/export", params={"ids": "2026-KEMENKEU-001"}).status_code, 404)
         self.assertIn("s-maxage=3600", self.client.get("/api/2026/formasi-batch", params={"ids": "2026-KEMENKEU-001"}).headers.get("cache-control", ""))
         self.assertIn("s-maxage=3600", self.client.get("/api/2026/filters/instansi").headers.get("cache-control", ""))
 

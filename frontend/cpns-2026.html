@@ -6,7 +6,7 @@
   <title>CPNS 2026 Explorer — Data Awal &amp; Live SSCASN (14 Instansi Terverifikasi)</title>
   <meta name="description" content="Eksplorasi formasi CPNS 2026 terverifikasi dari portal live SSCASN BKN (Kemenhut, MA RI, KKP, BPKP, Kejaksaan Agung, BGN, Kemenkum, Kemenham, Kemenkop, BPK, Polri, BSSN), KepmenPANRB Kemenkeu, dan acuan STR Kemenkes (6.471 baris, 88.947 kursi teralokasi)." />
   <link rel="icon" type="image/png" href="/static/favicon.png?v=20261127" />
-  <link rel="stylesheet" href="/static/css/app.css?v=20261128k" />
+  <link rel="stylesheet" href="/static/css/app.css?v=20261128l" />
   <script>
     (function () {
       try {
@@ -157,13 +157,6 @@
               <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" /><path d="M3 3v5h5" />
             </svg>
             <span class="hide-xs">Reset</span>
-          </button>
-
-          <button type="button" id="btn-export-csv" class="btn btn-primary btn-sm" title="Ekspor hasil filter ke CSV">
-            <svg class="icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="7 10 12 15 17 10" /><line x1="12" x2="12" y1="15" y2="3" />
-            </svg>
-            <span>Ekspor CSV</span>
           </button>
         </div>
       </div>
@@ -454,8 +447,6 @@
           </p>
         </div>
         <div style="display: flex; flex-wrap: wrap; gap: 8px;">
-          <a href="/api/2026/download/raw-csv" class="btn btn-secondary btn-sm">Unduh CSV 2026</a>
-          <a href="/api/2026/download/sqlite-db" class="btn btn-secondary btn-sm">Unduh SQLite 2026</a>
           <a href="/sumber-data" class="btn btn-ghost btn-sm">Metodologi Lengkap</a>
         </div>
       </div>
@@ -559,8 +550,6 @@
       <div class="footer-links">
         <a href="/cpns-2024">Arsip CPNS 2024</a>
         <a href="/sumber-data">Dokumentasi Metodologi</a>
-        <a href="/api/2026/download/raw-csv">CSV 2026</a>
-        <a href="/api/2026/download/sqlite-db">SQLite 2026</a>
       </div>
     </div>
   </footer>
@@ -787,6 +776,6 @@
     <span id="toast-message"></span>
   </div>
 
-  <script src="/static/js/cpns2026.js?v=20261128k"></script>
+  <script src="/static/js/cpns2026.js?v=20261128l"></script>
 </body>
 </html>
