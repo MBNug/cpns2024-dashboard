@@ -120,6 +120,14 @@ EXTRA_INSTANSI = [
         24930000,
         "Estimasi Kisaran Standar KemenPAN-RB (Badan Gizi Nasional — Simulasi Acuan)",
     ),
+    (
+        "KEMENLU",
+        "Kementerian Luar Negeri",
+        "Pusat",
+        2531250,
+        33240000,
+        "Perpres No. 124/2018 (Tukin Resmi Terverifikasi Kementerian Luar Negeri — Simulasi Acuan)",
+    ),
 ]
 
 DRIVE_AUDIT_SUMMARY = [
@@ -239,6 +247,15 @@ DRIVE_AUDIT_SUMMARY = [
         "rows_ingested": 30,
         "kuota_ingested": 1660,
         "catatan": "Data resmi SSCASN BKN Live lengkap nasional 1.660 kursi (1.510 Umum, 86 Lulusan Terbaik, 34 Disabilitas, 30 Putra/Putri Papua; Gaji Resmi BKN Rp 7,0–11,2 jt). Menggantikan sepenuhnya lampiran PDF parsial 6/69 halaman (94 baris / 175 kursi) tanpa duplikasi.",
+    },
+    {
+        "file_name": "Kemenlu.pdf (PENGUMUMAN/00006/KP/11/2026/03)",
+        "status": "ingested_official_pdf",
+        "instansi": "Kementerian Luar Negeri",
+        "referensi": "Pengumuman Kemenlu No. PENGUMUMAN/00006/KP/11/2026/03 (KepmenPANRB No. 652/2026, 28 Nov 2026)",
+        "rows_ingested": 24,
+        "kuota_ingested": 285,
+        "catatan": "Data resmi 26 hal. Kemenlu.pdf lengkap 14 jabatan / 24 baris / 285 kursi (273 Umum, 6 Putra/Putri Papua, 6 Penyandang Disabilitas — termasuk 120 Diplomat, 40 Penata Kanselerai, 40 Pranata Informasi Diplomatik, 25 Pengolah Data, 16 Auditor), lengkap uraian jabatan & estimasi penghasilan Lampiran I (Perpres 124/2018), syarat IPK >= 2,80 & bahasa asing Lampiran II. Akan digantikan otomatis oleh SSCASN Live begitu terbit tanpa duplikasi.",
     },
     {
         "file_name": "CPNS_Kemenkes_Info_STR_.pdf",
@@ -551,6 +568,8 @@ _INSTANSI_CODE_MAP = {
     "Kementerian Kelautan dan Perikanan Republik Indonesia": "KKP",
     "Badan Gizi Nasional": "BGN",
     "Badan Gizi Nasional Republik Indonesia": "BGN",
+    "Kementerian Luar Negeri": "KEMENLU",
+    "Kementerian Luar Negeri Republik Indonesia": "KEMENLU",
 }
 
 _CANONICAL_INSTANSI_NM = {
@@ -571,6 +590,8 @@ _CANONICAL_INSTANSI_NM = {
     "Kementerian Kelautan dan Perikanan Republik Indonesia": "Kementerian Kelautan dan Perikanan",
     "Badan Gizi Nasional": "Badan Gizi Nasional",
     "Badan Gizi Nasional Republik Indonesia": "Badan Gizi Nasional",
+    "Kementerian Luar Negeri": "Kementerian Luar Negeri",
+    "Kementerian Luar Negeri Republik Indonesia": "Kementerian Luar Negeri",
 }
 
 SUMBER_SSCASN = (
@@ -1125,6 +1146,55 @@ def get_kemenhut_rows(extract_jenjang_fn, json_path) -> list[dict]:
                 "usia_min": 18,
                 "usia_max": 35,
                 "sumber_dokumen": SUMBER_KEMENHUT,
+            }
+        )
+    return rows
+
+
+SUMBER_KEMENLU = (
+    "Pengumuman Kemenlu No. PENGUMUMAN/00006/KP/11/2026/03 — Seleksi Pengadaan CPNS Kementerian Luar Negeri TA 2026 "
+    "(KepmenPANRB No. 652 Tahun 2026, Jakarta 28 November 2026)"
+)
+
+
+def get_kemenlu_rows(extract_jenjang_fn, json_path) -> list[dict]:
+    """Load 24 verified Kemenlu CPNS 2026 rows (14 jabatan / 285 seats) from PENGUMUMAN/00006/KP/11/2026/03."""
+    import json
+
+    if not json_path.exists():
+        return []
+    payload = json.loads(json_path.read_text(encoding="utf-8"))
+    rows = []
+    for r in payload:
+        jab = re.sub(r"\s+", " ", str(r["jabatan_nm"])).strip().upper()
+        lokasi = re.sub(r"\s+", " ", str(r["lokasi_nm"])).strip().upper()
+        eselon1 = re.sub(r"\s+", " ", str(r["unit_eselon1"])).strip()
+        jf = re.sub(r"\s+", " ", str(r["jenis_formasi"])).strip().upper()
+        pend_nm = " | ".join(re.sub(r"\s+", " ", p).strip() for p in str(r["pendidikan_nm"]).split("|") if p.strip())
+        rows.append(
+            {
+                "no_urut": int(r["no_urut"]),
+                "formasi_id": str(r["formasi_id"]).strip(),
+                "instansi_id": "KEMENLU",
+                "instansi_nm": "Kementerian Luar Negeri",
+                "kategori_instansi": "Pusat",
+                "unit_eselon1": eselon1,
+                "jabatan_nm": jab,
+                "pendidikan_nm": pend_nm,
+                "jenjang": extract_jenjang_fn(pend_nm),
+                "jumlah_formasi": int(r["jumlah_formasi"]),
+                "lokasi_nm": lokasi,
+                "jenis_formasi": jf,
+                "jumlah_pelamar": None,
+                "rasio_kompetisi": None,
+                "peluang_lolos_pct": None,
+                "status_keketatan": None,
+                "gaji_min": None,
+                "gaji_max": None,
+                "usia_min": 18,
+                "usia_max": 35,
+                "jobdesc": str(r.get("jobdesc") or "").strip() or None,
+                "sumber_dokumen": SUMBER_KEMENLU,
             }
         )
     return rows

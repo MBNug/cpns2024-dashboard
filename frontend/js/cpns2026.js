@@ -34,7 +34,7 @@
     viewMode: window.innerWidth < 768 ? 'cards' : 'table',
     hasApplicantData: false,
     hasSalaryData: false,
-    distinctInstansi: 14,
+    distinctInstansi: 15,
     bookmarks: [],
     currentItems: [],
     compareItems: [],

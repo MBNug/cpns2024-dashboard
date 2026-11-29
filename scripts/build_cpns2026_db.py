@@ -53,6 +53,7 @@ from extra_sources_2026 import (  # noqa: E402
     get_kemenhut_rows,
     get_kemenkes_str_rows,
     get_kemenkum_rows,
+    get_kemenlu_rows,
     get_ma_rows,
     get_polri_rows,
     get_sscasn_live_rows,
@@ -550,6 +551,7 @@ def main():
     kemenham_rows = get_kemenham_rows(extract_jenjang_tier, DATA_DIR / "kemenham_2026_verified.json")
     polri_rows = get_polri_rows(extract_jenjang_tier, DATA_DIR / "polri_2026_verified.json")
     kemenhut_rows = get_kemenhut_rows(extract_jenjang_tier, DATA_DIR / "kemenhut_2026_verified.json")
+    kemenlu_rows = get_kemenlu_rows(extract_jenjang_tier, DATA_DIR / "kemenlu_2026_verified.json")
     live_agencies = {r["instansi_nm"].strip().lower() for r in sscasn_rows}
     live_agency_ids = {r["instansi_id"] for r in sscasn_rows}
 
@@ -558,7 +560,7 @@ def main():
     decree_rows = [
         r for r in (
             rows + bssn_rows + kejagung_rows + kemenkes_rows + bpkp_rows
-            + kemenkum_rows + ma_rows + kemenham_rows + polri_rows + kemenhut_rows
+            + kemenkum_rows + ma_rows + kemenham_rows + polri_rows + kemenhut_rows + kemenlu_rows
         )
         if r["instansi_id"] not in live_agency_ids and r["instansi_nm"].strip().lower() not in live_agencies
     ]
@@ -593,8 +595,9 @@ def main():
     assert len(kemenham_rows) == 15 and sum(r["jumlah_formasi"] for r in kemenham_rows) == 1000
     assert len(polri_rows) == 633 and sum(r["jumlah_formasi"] for r in polri_rows) == 750
     assert len(kemenhut_rows) == 3782 and sum(r["jumlah_formasi"] for r in kemenhut_rows) == 70000
-    assert len(rows) == 6471, f"Expected 6471 combined verified rows, got {len(rows)}"
-    assert sum(r["jumlah_formasi"] or 0 for r in rows) == 88947, "Total combined alokasi must be 88947!"
+    assert len(kemenlu_rows) == 24 and sum(r["jumlah_formasi"] for r in kemenlu_rows) == 285
+    assert len(rows) == 6495, f"Expected 6495 combined verified rows, got {len(rows)}"
+    assert sum(r["jumlah_formasi"] or 0 for r in rows) == 89232, "Total combined alokasi must be 89232!"
 
     # Enrich each 2026 row with verified CPNS 2024 historical benchmark & exam scores
     cmp_2024 = compute_2024_comparison_map(rows, DATA_DIR / "cpns2024.db")

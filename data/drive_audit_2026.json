@@ -117,6 +117,15 @@
     "catatan": "Data resmi SSCASN BKN Live lengkap nasional 1.660 kursi (1.510 Umum, 86 Lulusan Terbaik, 34 Disabilitas, 30 Putra/Putri Papua; Gaji Resmi BKN Rp 7,0–11,2 jt). Menggantikan sepenuhnya lampiran PDF parsial 6/69 halaman (94 baris / 175 kursi) tanpa duplikasi."
   },
   {
+    "file_name": "Kemenlu.pdf (PENGUMUMAN/00006/KP/11/2026/03)",
+    "status": "ingested_official_pdf",
+    "instansi": "Kementerian Luar Negeri",
+    "referensi": "Pengumuman Kemenlu No. PENGUMUMAN/00006/KP/11/2026/03 (KepmenPANRB No. 652/2026, 28 Nov 2026)",
+    "rows_ingested": 24,
+    "kuota_ingested": 285,
+    "catatan": "Data resmi 26 hal. Kemenlu.pdf lengkap 14 jabatan / 24 baris / 285 kursi (273 Umum, 6 Putra/Putri Papua, 6 Penyandang Disabilitas — termasuk 120 Diplomat, 40 Penata Kanselerai, 40 Pranata Informasi Diplomatik, 25 Pengolah Data, 16 Auditor), lengkap uraian jabatan & estimasi penghasilan Lampiran I (Perpres 124/2018), syarat IPK >= 2,80 & bahasa asing Lampiran II. Akan digantikan otomatis oleh SSCASN Live begitu terbit tanpa duplikasi."
+  },
+  {
     "file_name": "CPNS_Kemenkes_Info_STR_.pdf",
     "status": "ingested_no_quota",
     "instansi": "Kementerian Kesehatan",

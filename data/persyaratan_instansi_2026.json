@@ -759,6 +759,76 @@
       }
     ]
   },
+  "KEMENLU": {
+    "status_pengumuman": "lengkap",
+    "nomor_pengumuman": "Pengumuman Kemenlu No. PENGUMUMAN/00006/KP/11/2026/03 (28 November 2026 • KepmenPANRB No. 652/2026)",
+    "portal_resmi": "https://e-casn.kemlu.go.id",
+    "jadwal_pendaftaran": "27 November s.d. 21 Desember 2026 (pukul 23.59 WIB)",
+    "jadwal_ringkas": [
+      {
+        "tahap": "Pendaftaran SSCASN",
+        "tanggal": "27 Nov – 21 Des 2026"
+      },
+      {
+        "tahap": "Pengumuman Administrasi",
+        "tanggal": "5 – 8 Jan 2027"
+      },
+      {
+        "tahap": "Pelaksanaan SKD CAT",
+        "tanggal": "2 – 21 Feb 2027"
+      },
+      {
+        "tahap": "Pelaksanaan SKB CAT",
+        "tanggal": "30 Mar – 6 Apr 2027"
+      },
+      {
+        "tahap": "Pelaksanaan SKB Tambahan non-CAT",
+        "tanggal": "3 – 12 Apr 2027"
+      },
+      {
+        "tahap": "Pengumuman Hasil Akhir",
+        "tanggal": "15 – 20 Apr 2027"
+      }
+    ],
+    "usia_ringkas": "18 – 35 tahun pada saat melamar",
+    "ipk_minimal": "Minimal 2,80 (skala 4,00) untuk semua jenis kebutuhan dan seluruh jabatan (Diplomat, JF lainnya, & Pelaksana).",
+    "akreditasi": "Perguruan tinggi dan/atau program studi terakreditasi BAN-PT / LAM pada saat kelulusan (dibuktikan tanggal kelulusan di ijazah; lulusan PTLN wajib penyetaraan ijazah & konversi IPK Kemendiktisaintek/Kemenag).",
+    "syarat_bahasa": "Wajib sertifikat bahasa masih berlaku — Diplomat Umum: TOEFL PBT/Prediction/ITP/EPT ≥ 550 / IBT ≥ 80 / CBT ≥ 214 / TOEIC ≥ 690 / IELTS ≥ 6.5; Diplomat Papua: TOEFL ≥ 500 / IBT ≥ 61 / CBT ≥ 173 / TOEIC ≥ 575 / IELTS ≥ 5.5; Diplomat Prodi Bahasa Asing (Mandarin/Rusia/Arab/Prancis): Bahasa Inggris TOEFL ≥ 525 / IBT ≥ 70 / IELTS ≥ 6.0 + bahasa prodi (HSK 5 / TOCFL 4, TORFL II/B2, TOAFL 501–600, atau TCF/DELF B2); JF Lainnya & Pelaksana: TOEFL ≥ 475 / IBT ≥ 53 / CBT ≥ 153 / TOEIC ≥ 510 / IELTS ≥ 4.5.",
+    "syarat_fisik_khusus": "Sehat jasmani dan rohani (termasuk Pemeriksaan Kesehatan Fisik & Psikis / screening kejiwaan bersistem gugur pada tahap SKB); bersedia ditempatkan di seluruh unit Kemenlu maupun Perwakilan RI di luar negeri termasuk negara/wilayah berisiko tertentu.",
+    "ikatan_dinas": "Bersedia mengabdi dan tidak mengajukan pindah ke instansi lain dengan alasan pribadi paling singkat 5 (lima) tahun sejak diangkat CPNS; sanksi tidak boleh melamar ASN 2 tahun anggaran berikutnya jika mengundurkan diri setelah lulus akhir / mendapat NIP.",
+    "berkas_wajib": [
+      "Scan berwarna dokumen asli Surat Lamaran dan Pernyataan bermeterai/e-meterai Rp10.000 yang ditandatangani (sesuai format SSCASN BKN)",
+      "Scan berwarna dokumen asli Transkrip Nilai lengkap & tidak terpotong (bukan legalisir; lulusan PTLN wajib lampirkan Penyetaraan Ijazah & Konversi IPK)",
+      "Bukti tangkapan layar akreditasi PT dan/atau Prodi dari PDDIKTI atau BAN-PT pada saat tanggal kelulusan (PTLN: Hasil Penilaian Kesetaraan Ijazah)",
+      "Scan asli Daftar Riwayat Hidup (DRH) terakhir diketik komputer & ditandatangani sesuai format dari e-casn.kemlu.go.id",
+      "Scan berwarna dokumen asli Sertifikat Kemampuan Bahasa Inggris (TOEFL/EPT/TOEIC/IELTS) dan/atau Bahasa Asing lain (HSK/TOCFL/DELF/TCF/TOAFL/TORFL) yang masih berlaku sesuai jabatan"
+    ],
+    "berkas_khusus_jalur": {
+      "PUTRA/PUTRI PAPUA": [
+        "Akta Kelahiran atau Surat Keterangan Lahir",
+        "Surat Keterangan dari Kepala Desa / Kepala Suku"
+      ],
+      "PENYANDANG DISABILITAS": [
+        "Surat Keterangan dari dokter RS Pemerintah / Puskesmas yang menerangkan jenis & derajat kedisabilitasannya",
+        "Tautan video singkat (1–3 menit) menunjukkan kegiatan sehari-hari dalam menjalankan aktivitas sesuai jabatan yang dilamar"
+      ],
+      "TENAGA KESEHATAN": [
+        "Surat Tanda Registrasi (STR) bukan internship yang masih berlaku pada saat pelamaran (khusus Dokter Ahli Pertama, Terapis Gigi dan Mulut Ahli Pertama, dan Asisten Apoteker Terampil)"
+      ]
+    },
+    "tahapan_skb": "SKB (60% nilai akhir) — Diplomat, Penata Kanselerai & Pranata Informasi Diplomatik: SKB CAT BKN (50%) + Pemeriksaan Kesehatan Fisik & Psikis (Sistem Gugur) + Tes Kemampuan Bahasa Asing (40%) + Tes Esai & Wawancara Substansi (10%). JF Lainnya & Pelaksana: SKB CAT BKN (50%) + Pemeriksaan Kesehatan Fisik & Psikis (Sistem Gugur) + Tes Esai (40%) + Wawancara Substansi (10%).",
+    "catatan_penting": "Total 285 kursi / 14 jabatan (273 Umum, 6 Putra/Putri Papua, 6 Disabilitas) sesuai Pengumuman 00006/KP/11/2026/03 & KepmenPANRB 652/2026. Penugasan reguler ke Perwakilan RI luar negeri berlaku untuk Diplomat, Penata Kanselerai, dan Pranata Informasi Diplomatik. Lampiran I memuat rincian estimasi penghasilan CPNS 80% (Tukin Perpres 124/2018). Nilai SKD 2024 dapat digunakan kembali. Helpdesk resmi: e-casn.kemlu.go.id & pengadaan.asn@kemlu.go.id.",
+    "dokumen_pdf": [
+      {
+        "label": "Pengumuman Kemenlu 2026 (PDF)",
+        "url": "https://drive.google.com/file/d/16HVzPNfuB8F8xe8K_m6WfyxIteR2atFC/view"
+      },
+      {
+        "label": "Folder Dokumen Kemenlu",
+        "url": "https://drive.google.com/drive/folders/1tzHo1gb3PqVvIfOOQ08jTcYImpBTPY9p"
+      }
+    ]
+  },
   "KEMENKEU": {
     "status_pengumuman": "menunggu_pengumuman",
     "nomor_pengumuman": "Baru terbit KepmenPANRB No. 675 Tahun 2026 (Penetapan Kebutuhan 1.915 kursi)",

@@ -1,8 +1,8 @@
 """FastAPI router and read-only SQLite layer for CPNS 2026 verified decrees & live SSCASN data.
 
-Sources currently ingested (14 agencies):
+Sources currently ingested (15 agencies):
 - SSCASN BKN Live (12 agencies): Kemenhut, MA RI, KKP, BPKP, Kejaksaan Agung, BGN, Kemenkum, Kemenham, Kemenkop, BPK, Polri, BSSN
-- Official PDF (1 agency): Kementerian Keuangan (KepmenPANRB 675/2026)
+- Official PDF (2 agencies): Kementerian Keuangan (KepmenPANRB 675/2026), Kementerian Luar Negeri (PENGUMUMAN/00006/KP/11/2026/03)
 - Official SE STR (1 agency): Kementerian Kesehatan (SE HK.02.02/F/4023/2026, quota NULL)
 
 Strictly enforces the no-hallucination rule: fields absent from published 2026 decrees
