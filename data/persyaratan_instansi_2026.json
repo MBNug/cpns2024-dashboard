@@ -691,7 +691,7 @@
   },
   "BGN": {
     "status_pengumuman": "lengkap",
-    "nomor_pengumuman": "Pengumuman Seleksi CPNS Badan Gizi Nasional TA 2026 No. 001/PANSELNAS.BGN/XI/2026 (28 Nov 2026)",
+    "nomor_pengumuman": "Pengumuman Seleksi CPNS Badan Gizi Nasional TA 2026 No. 001/PANSELNAS.BGN/XI/2026 (KepmenPANRB No. 651/2026, 27 Nov 2026)",
     "portal_resmi": "https://www.bgn.go.id/news/pengumuman/pengumuman-seleksi-cpns-badan-gizi-nasional-tahun-anggaran-2026",
     "jadwal_pendaftaran": "27 November s.d. 21 Desember 2026",
     "jadwal_ringkas": [
@@ -720,33 +720,44 @@
         "tanggal": "15 – 20 Apr 2027"
       }
     ],
-    "usia_ringkas": "18 – 35 tahun saat menyelesaikan pendaftaran di SSCASN",
-    "ipk_minimal": "Umum min. 3,00; Penyandang Disabilitas & Putra/Putri Papua min. 2,75 (sesuai Pengumuman No. 001/PANSELNAS.BGN/XI/2026)",
-    "akreditasi": "Ijazah S-1/D-IV sesuai formasi; perguruan tinggi dan program studi minimal terakreditasi B/Baik Sekali (SKL atau ijazah sementara tidak berlaku; jalur Lulusan Terbaik wajib bukti predikat Cum Laude + akreditasi PT & Prodi A/Unggul).",
+    "usia_ringkas": "18 – 35 tahun 0 bulan 0 hari saat menyelesaikan pendaftaran daring di SSCASN (berdasarkan tanggal lahir di ijazah)",
+    "ipk_minimal": "Umum min. 3,00 (skala 4,00); Penyandang Disabilitas & Putra/Putri Papua min. 2,75; Cum Laude berpredikat Dengan Pujian.",
+    "akreditasi": "Ijazah asli S-1/D-IV sesuai formasi (SKL/ijazah sementara tidak berlaku); PT dan Prodi minimal terakreditasi B/Baik Sekali (Cum Laude wajib PT & Prodi A/Unggul saat kelulusan).",
     "syarat_bahasa": null,
-    "syarat_fisik_khusus": null,
-    "ikatan_dinas": "Bersedia ditempatkan sesuai formasi dan tidak mengajukan pindah minimal 5 tahun.",
+    "syarat_fisik_khusus": "Sehat jasmani dan rohani sesuai persyaratan jabatan; pelamar Disabilitas mampu mengoperasikan sarana kerja & komputer sesuai tugas jabatan.",
+    "ikatan_dinas": "Tidak mengajukan pindah antarsatuan kerja di lingkungan BGN maupun pindah instansi dengan alasan pribadi paling singkat 5 tahun sejak diangkat CPNS.",
     "berkas_wajib": [
-      "Scan berwarna Surat Lamaran dan Pernyataan yang dihasilkan & diunduh dari SSCASN (ditandatangani & bermeterai/e-meterai Rp10.000)",
-      "Scan berwarna Ijazah asli S-1/D-IV (SKL atau ijazah sementara tidak berlaku) dan Transkrip Nilai asli memuat IPK + bukti akreditasi PT/Prodi minimal B/Baik Sekali (lulusan LN sertakan penyetaraan ijazah & konversi IPK)",
-      "Surat Pernyataan Kesediaan Penempatan di seluruh unit kerja KPPG / Pusat Badan Gizi Nasional dan tidak pindah minimal 5 tahun"
+      "Scan berwarna asli Surat Pernyataan Diri dari SSCASN (telah memuat surat lamaran), tanda tangan pena tinta hitam + meterai tempel atau e-meterai Rp10.000",
+      "Scan berwarna asli Surat Pernyataan Kesediaan Penempatan (diketik komputer sesuai format resmi BGN, tanda tangan + meterai tempel/e-meterai Rp10.000)",
+      "Scan berwarna Transkrip Nilai asli seluruh halaman (bukan draf/sementara/legalisir; lulusan LN wajib penyetaraan ijazah & konversi IPK)",
+      "Bukti akreditasi PT & Prodi dari BAN-PT/LAM saat kelulusan (bila tidak terverifikasi otomatis oleh SSCASN) & KTP/Suket Dukcapil bila diperlukan verifikasi alternatif",
+      "Catatan DRH: Ijazah asli, pasfoto, SKCK, surat sehat jasmani/rohani & bebas NAPZA diunggah pada tahap pengisian DRH setelah lulus akhir"
     ],
     "berkas_khusus_jalur": {
       "LULUSAN TERBAIK": [
-        "Bukti predikat lulusan terbaik (Cum Laude) dan bukti akreditasi perguruan tinggi serta program studi pada saat kelulusan"
+        "Bukti predikat kelulusan Dengan Pujian (cum laude) dan akreditasi A/Unggul PT & Prodi saat kelulusan (PTLN: surat penyetaraan ijazah & kesetaraan cum laude)"
       ],
       "PENYANDANG DISABILITAS": [
-        "Surat keterangan dokter RS Pemerintah/Puskesmas yang menerangkan jenis dan derajat kedisabilitasan",
+        "Surat keterangan dokter RS milik pemerintah yang menerangkan jenis dan derajat kedisabilitasan",
         "Tautan video singkat kegiatan sehari-hari dalam menjalankan aktivitas sesuai jabatan yang dilamar"
       ],
       "PUTRA/PUTRI PAPUA": [
         "Scan berwarna Akta Kelahiran atau Surat Keterangan Lahir",
-        "Scan berwarna Surat Keterangan dari Kepala Desa/Kepala Suku yang menyatakan Pelamar asli Papua"
+        "Scan berwarna Surat Keterangan dari Kepala Desa/Kepala Suku"
       ]
     },
-    "tahapan_skb": "Seleksi Administrasi → SKD → SKB menggunakan CAT BKN (sesuai Pengumuman No. 001/PANSELNAS.BGN/XI/2026).",
-    "catatan_penting": "Data 552 baris / 1.618 kursi (15 jabatan pada 4 jalur: Umum, Disabilitas, Lulusan Terbaik, Putra/Putri Papua) diambil langsung dari SSCASN Live BKN 2026 dan dilengkapi persyaratan resmi Pengumuman Biro SDMO BGN No. 001/PANSELNAS.BGN/XI/2026 (28 Nov 2026). Layanan informasi resmi: halo@bgn.go.id / 127 / WA 0811-1000-8008.",
-    "dokumen_pdf": []
+    "tahapan_skb": "SKB 100% menggunakan CAT BKN (durasi 90 menit; 120 menit disabilitas sensorik netra; 80 soal materi dominan hitungan / 100 soal non-hitungan; benar +5, salah/kosong 0) — tanpa SKB Non-CAT tambahan.",
+    "catatan_penting": "Data 552 baris / 1.618 kursi (15 jabatan; 1.563 Umum, 33 Disabilitas, 16 Cum Laude, 6 Putra/Putri Papua) diambil dari SSCASN Live 2026 & terverifikasi 100% identik dengan Pengumuman No. 001/PANSELNAS.BGN/XI/2026 (KepmenPANRB No. 651/2026, 167 hal.). Helpdesk resmi: WA +62 888-0894-6045 & email cpns@bgn.go.id.",
+    "dokumen_pdf": [
+      {
+        "label": "Pengumuman BGN 001/2026 (PDF)",
+        "url": "https://drive.google.com/file/d/1kA5KjCXSooqqQ-gfafmwCRslCJ-wyrkX/view"
+      },
+      {
+        "label": "Folder Dokumen BGN",
+        "url": "https://drive.google.com/drive/folders/1dVWs38J8jiix25QiEnXYwpZ2Udtb2QiY"
+      }
+    ]
   },
   "KEMENKEU": {
     "status_pengumuman": "menunggu_pengumuman",

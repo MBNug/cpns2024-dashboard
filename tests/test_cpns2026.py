@@ -614,7 +614,8 @@ class Cpns2026DashboardTests(unittest.TestCase):
         self.assertTrue(pbgn["jobdesc"])
         self.assertGreaterEqual(len(pbgn["berkas_formasi_sscasn"]), 3)
         self.assertIn("bgn.go.id", pbgn["portal_resmi"])
-        self.assertEqual(pbgn["dokumen_pdf"], [])
+        self.assertGreaterEqual(len(pbgn["dokumen_pdf"]), 1)
+        self.assertTrue(any("1kA5KjCXSooqqQ-gfafmwCRslCJ-wyrkX" in d["url"] for d in pbgn["dokumen_pdf"]))
         self.assertGreaterEqual(len(pkkp["dokumen_pdf"]), 1)
         self.assertTrue(all(d["url"].startswith("https://") for d in pkkp["dokumen_pdf"]))
 
