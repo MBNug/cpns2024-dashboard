@@ -37,8 +37,11 @@
     distinctInstansi: 14,
     bookmarks: [],
     currentItems: [],
+    compareItems: [],
     activeDetail: null,
     detailCache: new Map(),
+    tableCache: new Map(),
+    analyticsCache: new Map(),
     detailAbortController: null,
     tableAbortController: null,
     analyticsAbortController: null,
@@ -248,6 +251,162 @@
     };
   }
 
+  function cacheSetLru(map, key, val, maxSize) {
+    if (map.has(key)) map.delete(key);
+    while (map.size >= maxSize) {
+      const oldestKey = map.keys().next().value;
+      map.delete(oldestKey);
+    }
+    map.set(key, val);
+  }
+
+  function serializeQueryKey(params) {
+    const sp = new URLSearchParams();
+    Object.keys(params || {})
+      .sort()
+      .forEach((k) => {
+        const v = params[k];
+        if (v !== undefined && v !== null && String(v).trim() !== '') {
+          sp.set(k, String(v).trim());
+        }
+      });
+    return sp.toString();
+  }
+
+  async function copyTextToClipboard(text) {
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      try {
+        await navigator.clipboard.writeText(text);
+        return true;
+      } catch (e) {}
+    }
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.top = '-9999px';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      const ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+      return !!ok;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function buildShareableFilterUrl(detailId) {
+    const url = new URL(window.location.origin + window.location.pathname);
+    if (detailId) {
+      url.searchParams.set('detail', detailId);
+      return url.toString();
+    }
+    const params = buildActiveQueryParams();
+    Object.entries(params).forEach(([k, v]) => {
+      if (v === undefined || v === null) return;
+      const s = String(v).trim();
+      if (!s) return;
+      if (k === 'sort_by' && s === 'no_urut') return;
+      url.searchParams.set(k, s);
+    });
+    if (state.page > 1) {
+      url.searchParams.set('page', String(state.page));
+    }
+    return url.toString();
+  }
+
+  function syncStateToUrl() {
+    try {
+      const url = new URL(buildShareableFilterUrl());
+      const curDetail = new URLSearchParams(window.location.search).get('detail');
+      if (curDetail && $('modal-detail') && !$('modal-detail').classList.contains('hidden')) {
+        url.searchParams.set('detail', curDetail);
+      }
+      const next = url.pathname + (url.search ? url.search : '');
+      const current = window.location.pathname + window.location.search;
+      if (next !== current) {
+        window.history.replaceState(null, '', next);
+      }
+    } catch (e) {}
+  }
+
+  function restoreStateFromUrl() {
+    let initialDetailId = '';
+    try {
+      const sp = new URLSearchParams(window.location.search);
+      const strKeys = ['q', 'instansi', 'jurusan', 'eselon1', 'jabatan', 'lokasi', 'jenjang', 'jenis_formasi', 'min_kuota', 'keketatan_2024', 'sort_by'];
+      strKeys.forEach((k) => {
+        const val = sp.get(k);
+        if (val !== null && val.trim() !== '') {
+          state[k] = val.trim();
+        }
+      });
+      const pageRaw = parseInt(sp.get('page') || '', 10);
+      if (Number.isFinite(pageRaw) && pageRaw > 0) {
+        state.page = pageRaw;
+      }
+      initialDetailId = (sp.get('detail') || '').trim();
+
+      if ($('filter-q')) $('filter-q').value = state.q;
+      if ($('filter-jurusan')) $('filter-jurusan').value = state.jurusan;
+      if ($('filter-lokasi')) $('filter-lokasi').value = state.lokasi;
+      if ($('filter-min-kuota')) $('filter-min-kuota').value = state.min_kuota;
+      if ($('filter-keketatan-2024')) $('filter-keketatan-2024').value = state.keketatan_2024;
+      if ($('filter-sort') && state.sort_by) $('filter-sort').value = state.sort_by;
+    } catch (e) {}
+    return initialDetailId;
+  }
+
+  function buildSavedSummaryText(items) {
+    const lines = [
+      'Daftar Formasi Tersimpan — CPNS 2026 (cpns.eurekaa.my.id)',
+      'Total: ' + items.length + ' formasi',
+      '',
+    ];
+    items.forEach((it, idx) => {
+      const p = it.persyaratan_daftar || {};
+      const gaji = it.gaji_min > 0 ? formatSalaryRange(it.gaji_min, it.gaji_max) : 'Belum rilis';
+      lines.push((idx + 1) + '. ' + it.jabatan_nm + ' — ' + it.instansi_nm);
+      lines.push('   Unit: ' + (it.unit_eselon1 || '—') + ' | Penempatan: ' + (it.lokasi_nm || '—'));
+      lines.push('   Alokasi: ' + formatQuota(it.jumlah_formasi) + ' | Jenjang: ' + (it.jenjang || '—') + (it.jenis_formasi ? ' | Jalur: ' + it.jenis_formasi : ''));
+      lines.push('   Gaji Resmi: ' + gaji);
+      if (p.usia_formasi || p.usia_ringkas || p.ipk_minimal) {
+        const reqParts = [];
+        if (p.usia_formasi || p.usia_ringkas) reqParts.push('Usia: ' + (p.usia_formasi || p.usia_ringkas));
+        if (p.ipk_minimal) reqParts.push('IPK: ' + p.ipk_minimal);
+        lines.push('   Syarat: ' + reqParts.join(' | '));
+      }
+      const groups = buildChecklistGroups(p);
+      if (groups.length) {
+        const savedMap = getFormasiChecklist(it.formasi_id);
+        let total = 0;
+        let done = 0;
+        const missing = [];
+        groups.forEach((g) => {
+          g.items.forEach((chk) => {
+            total += 1;
+            if (savedMap[chk.key]) done += 1;
+            else missing.push(chk.text);
+          });
+        });
+        lines.push('   Checklist Berkas: ' + done + '/' + total + ' siap');
+        if (missing.length) {
+          const shown = missing.slice(0, 4).join('; ');
+          lines.push('   Belum siap: ' + shown + (missing.length > 4 ? ' (+' + (missing.length - 4) + ' lainnya)' : ''));
+        }
+      }
+      const docs = Array.isArray(p.dokumen_pdf) ? p.dokumen_pdf.filter((d) => d && isSafeHttpUrl(d.url)) : [];
+      if (docs.length) {
+        lines.push('   PDF Resmi: ' + docs[0].url.trim());
+      }
+      lines.push('   Detail: ' + buildShareableFilterUrl(it.formasi_id));
+      lines.push('');
+    });
+    return lines.join('\n').trim();
+  }
+
   async function loadStats() {
     try {
       const d = await apiGet('/stats');
@@ -298,7 +457,7 @@
           }
           instSel.appendChild(opt);
         });
-        instSel.value = curInst;
+        instSel.value = state.instansi || curInst;
         if ($('badge-instansi-count')) {
           $('badge-instansi-count').textContent = instList.length + ' instansi';
         }
@@ -316,7 +475,7 @@
             : item.unit_eselon1 + ' (' + formatInt(item.total_kuota) + ' kursi)';
           eselSel.appendChild(opt);
         });
-        eselSel.value = cur;
+        eselSel.value = state.eselon1 || cur;
         if ($('badge-eselon1-count')) {
           $('badge-eselon1-count').textContent = f.unit_eselon1.length + ' unit';
         }
@@ -334,7 +493,7 @@
             : item.jabatan_nm + ' (' + formatInt(item.total_kuota) + ')';
           jabSel.appendChild(opt);
         });
-        jabSel.value = cur;
+        jabSel.value = state.jabatan || cur;
         if ($('badge-jabatan-count')) {
           $('badge-jabatan-count').textContent = f.jabatan.length + ' jabatan';
         }
@@ -350,7 +509,7 @@
           opt.textContent = j;
           jenjSel.appendChild(opt);
         });
-        jenjSel.value = cur;
+        jenjSel.value = state.jenjang || cur;
       }
 
       const jenisSel = $('filter-jenis-formasi');
@@ -368,7 +527,7 @@
             opt.textContent = jf;
             jenisSel.appendChild(opt);
           });
-          jenisSel.value = curJenis;
+          jenisSel.value = state.jenis_formasi || curJenis;
         } else {
           jenisSel.disabled = true;
           jenisSel.style.opacity = '0.58';
@@ -564,10 +723,22 @@
     state.tableAbortController = controller;
 
     const loader = $('table-loading-indicator');
-    if (loader) loader.classList.remove('hidden');
     updateClearButtons();
     syncPresetHighlight();
     renderActiveChips();
+    syncStateToUrl();
+
+    const queryParams = state.only_saved
+      ? null
+      : {
+          ...buildActiveQueryParams(),
+          page: state.page,
+          limit: state.limit,
+        };
+    const cacheKey = queryParams ? serializeQueryKey(queryParams) : null;
+    const cachedRes = cacheKey ? state.tableCache.get(cacheKey) : null;
+
+    if (loader && !cachedRes) loader.classList.remove('hidden');
 
     try {
       if (state.only_saved) {
@@ -588,16 +759,11 @@
           renderActiveChips();
         }
       } else {
-        const res = await apiGet(
-          '/formasi',
-          {
-            ...buildActiveQueryParams(),
-            page: state.page,
-            limit: state.limit,
-          },
-          { signal: controller.signal }
-        );
+        const res = cachedRes || (await apiGet('/formasi', queryParams, { signal: controller.signal }));
         if (state.tableAbortController !== controller) return;
+        if (!cachedRes && cacheKey) {
+          cacheSetLru(state.tableCache, cacheKey, res, 60);
+        }
         state.currentItems = res.items || [];
         state.total = res.total || 0;
         state.totalKuotaFiltered = res.total_kuota_filtered || 0;
@@ -921,8 +1087,14 @@
     const controller = new AbortController();
     state.analyticsAbortController = controller;
     try {
-      const d = await apiGet('/analytics/top', buildActiveQueryParams(), { signal: controller.signal });
+      const anaParams = buildActiveQueryParams();
+      const anaKey = serializeQueryKey(anaParams);
+      const cachedAna = state.analyticsCache.get(anaKey);
+      const d = cachedAna || (await apiGet('/analytics/top', anaParams, { signal: controller.signal }));
       if (state.analyticsAbortController !== controller) return;
+      if (!cachedAna) {
+        cacheSetLru(state.analyticsCache, anaKey, d, 24);
+      }
       const topJur = d.top_jurusan || [];
       const topEs1 = d.top_eselon1 || [];
       const topJab = d.top_jabatan || [];
@@ -1837,6 +2009,8 @@
     }
 
     if (!state.bookmarks.length) {
+      state.compareItems = [];
+      if ($('btn-copy-saved-summary')) $('btn-copy-saved-summary').disabled = true;
       body.innerHTML =
         '<div class="empty-state" style="padding:28px;"><p class="empty-desc">Belum ada formasi yang disimpan. Klik ikon ★ di daftar tabel untuk menyimpan hingga 4 formasi.</p></div>';
       if ($('btn-close-compare')) $('btn-close-compare').focus();
@@ -1845,6 +2019,7 @@
 
     const controller = new AbortController();
     state.compareAbortController = controller;
+    if ($('btn-copy-saved-summary')) $('btn-copy-saved-summary').disabled = true;
     body.innerHTML = '<div style="padding:24px;text-align:center;">Memuat perbandingan...</div>';
     try {
       const items = await apiGet(
@@ -1854,6 +2029,8 @@
       );
       if (state.compareAbortController !== controller) return;
       pruneOrphanedBookmarks(items);
+      state.compareItems = items || [];
+      if ($('btn-copy-saved-summary')) $('btn-copy-saved-summary').disabled = !state.compareItems.length;
       if (!items.length) {
         body.innerHTML = '<div class="empty-state"><p class="empty-desc">Formasi tersimpan tidak ditemukan.</p></div>';
         return;
@@ -2074,6 +2251,16 @@
     if (id === 'modal-detail' && $('modal-detail-loading')) {
       $('modal-detail-loading').classList.add('hidden');
     }
+    if (id === 'modal-detail' && wasVisible) {
+      try {
+        const sp = new URLSearchParams(window.location.search);
+        if (sp.has('detail')) {
+          sp.delete('detail');
+          const next = window.location.pathname + (sp.toString() ? '?' + sp.toString() : '');
+          window.history.replaceState(null, '', next);
+        }
+      } catch (e) {}
+    }
     if ($('modal-detail').classList.contains('hidden') && $('modal-compare').classList.contains('hidden')) {
       document.body.classList.remove('overflow-hidden');
       if (wasVisible && state.lastFocusedEl && typeof state.lastFocusedEl.focus === 'function') {
@@ -2151,6 +2338,18 @@
 
     $('btn-reset-filters').addEventListener('click', () => resetAllFilters(false));
     $('btn-empty-reset').addEventListener('click', () => resetAllFilters(false));
+
+    if ($('btn-copy-filter-link')) {
+      $('btn-copy-filter-link').addEventListener('click', async () => {
+        const link = buildShareableFilterUrl();
+        const ok = await copyTextToClipboard(link);
+        if (ok) {
+          showToast('Tautan filter berhasil disalin! Siap dibagikan.', 'success');
+        } else {
+          showToast('Gagal menyalin otomatis. Salin dari address bar browser.', 'warn');
+        }
+      });
+    }
 
     $('filter-q').addEventListener('input', (e) => {
       state.q = e.target.value;
@@ -2538,11 +2737,40 @@
       }
     });
 
+    if ($('btn-share-detail')) {
+      $('btn-share-detail').addEventListener('click', async () => {
+        if (!state.activeDetail || !state.activeDetail.formasi_id) return;
+        const link = buildShareableFilterUrl(state.activeDetail.formasi_id);
+        const ok = await copyTextToClipboard(link);
+        if (ok) {
+          showToast('Tautan langsung formasi berhasil disalin!', 'success');
+        } else {
+          showToast('Gagal menyalin otomatis.', 'warn');
+        }
+      });
+    }
+
+    if ($('btn-copy-saved-summary')) {
+      $('btn-copy-saved-summary').addEventListener('click', async () => {
+        if (!state.compareItems || !state.compareItems.length) {
+          showToast('Belum ada formasi tersimpan untuk disalin.', 'warn');
+          return;
+        }
+        const summary = buildSavedSummaryText(state.compareItems);
+        const ok = await copyTextToClipboard(summary);
+        if (ok) {
+          showToast('Ringkasan ' + state.compareItems.length + ' formasi & checklist disalin!', 'success');
+        } else {
+          showToast('Gagal menyalin ringkasan ke clipboard.', 'warn');
+        }
+      });
+    }
+
     $('btn-copy-nmid').addEventListener('click', async () => {
-      try {
-        await navigator.clipboard.writeText('ID1025421073475');
+      const ok = await copyTextToClipboard('ID1025421073475');
+      if (ok) {
         showToast('NMID QRIS berhasil disalin.', 'success');
-      } catch (e) {
+      } else {
         showToast('Salin manual NMID: ID1025421073475', 'warn');
       }
     });
@@ -2550,9 +2778,13 @@
 
   document.addEventListener('DOMContentLoaded', () => {
     loadBookmarks();
+    const initialDetailId = restoreStateFromUrl();
     bindEvents();
     loadStats();
     loadFilters();
     loadFormasiTable();
+    if (initialDetailId) {
+      openDetailModal(initialDetailId);
+    }
   });
 })();

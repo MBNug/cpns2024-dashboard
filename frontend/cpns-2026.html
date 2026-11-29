@@ -6,7 +6,7 @@
   <title>CPNS 2026 Explorer — Data Awal &amp; Live SSCASN (14 Instansi Terverifikasi)</title>
   <meta name="description" content="Eksplorasi formasi CPNS 2026 terverifikasi dari portal live SSCASN BKN (Kemenhut, MA RI, KKP, BPKP, Kejaksaan Agung, BGN, Kemenkum, Kemenham, Kemenkop, BPK, Polri, BSSN), KepmenPANRB Kemenkeu, dan acuan STR Kemenkes (6.471 baris, 88.947 kursi teralokasi)." />
   <link rel="icon" type="image/png" href="/static/favicon.png?v=20261127" />
-  <link rel="stylesheet" href="/static/css/app.css?v=20261128l" />
+  <link rel="stylesheet" href="/static/css/app.css?v=20261128m" />
   <script>
     (function () {
       try {
@@ -150,6 +150,14 @@
               <path d="M3 3v18h18" /><path d="m19 9-5 5-4-4-3 3" />
             </svg>
             <span>Analitik</span>
+          </button>
+
+          <button type="button" id="btn-copy-filter-link" class="btn btn-secondary btn-sm" title="Salin tautan filter saat ini untuk dibagikan">
+            <svg class="icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+              <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+            </svg>
+            <span>Salin Link</span>
           </button>
 
           <button type="button" id="btn-reset-filters" class="btn btn-ghost btn-sm" title="Reset semua filter">
@@ -748,6 +756,7 @@
 
       <div class="modal-footer">
         <button type="button" id="btn-detail-bookmark" class="btn btn-secondary btn-sm">Simpan Formasi</button>
+        <button type="button" id="btn-share-detail" class="btn btn-secondary btn-sm" title="Salin tautan langsung ke formasi ini">Bagikan Formasi</button>
         <button type="button" id="btn-detail-close-footer" class="btn btn-primary btn-sm">Tutup</button>
       </div>
     </div>
@@ -766,6 +775,7 @@
       <div class="modal-body" id="compare-body"></div>
       <div class="modal-footer">
         <button type="button" id="btn-clear-bookmarks" class="btn btn-danger-soft btn-sm">Hapus Semua Tersimpan</button>
+        <button type="button" id="btn-copy-saved-summary" class="btn btn-secondary btn-sm" title="Salin ringkasan formasi tersimpan &amp; checklist ke clipboard">Salin Ringkasan</button>
         <button type="button" id="btn-compare-close-footer" class="btn btn-primary btn-sm">Tutup</button>
       </div>
     </div>
@@ -776,6 +786,6 @@
     <span id="toast-message"></span>
   </div>
 
-  <script src="/static/js/cpns2026.js?v=20261128l"></script>
+  <script src="/static/js/cpns2026.js?v=20261128m"></script>
 </body>
 </html>

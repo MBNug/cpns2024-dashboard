@@ -15,7 +15,7 @@ from collections import OrderedDict
 from pathlib import Path
 from typing import Optional, List, Dict, Any, Tuple
 
-from fastapi import FastAPI, Query, HTTPException, Response
+from fastapi import FastAPI, Query, HTTPException, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import StreamingResponse, FileResponse
@@ -60,6 +60,28 @@ app.add_middleware(
 )
 # Compress HTML and JSON responses (>500B) by ~85% over the network (especially on Render)
 app.add_middleware(GZipMiddleware, minimum_size=500)
+
+_HTML_CACHE_HEADER = "public, max-age=60, s-maxage=300, stale-while-revalidate=3600"
+_API_2024_CACHE_HEADER = "public, max-age=300, s-maxage=3600, stale-while-revalidate=86400"
+_HTML_CACHE_PATHS = frozenset({"/", "/cpns-2026", "/cpns-2024", "/sumber-data"})
+
+
+@app.middleware("http")
+async def add_cache_control_headers(request: Request, call_next):
+    response = await call_next(request)
+    if request.method not in ("GET", "HEAD") or response.status_code != 200:
+        return response
+    path = request.url.path
+    if path == "/health":
+        response.headers["Cache-Control"] = "no-store"
+        return response
+    if "cache-control" in response.headers:
+        return response
+    if path in _HTML_CACHE_PATHS:
+        response.headers["Cache-Control"] = _HTML_CACHE_HEADER
+    elif path.startswith("/api/"):
+        response.headers["Cache-Control"] = _API_2024_CACHE_HEADER
+    return response
 
 
 _db_lock = threading.Lock()
