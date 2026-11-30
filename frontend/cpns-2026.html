@@ -6,7 +6,7 @@
   <title>CPNS 2026 Explorer — Data Awal &amp; Live SSCASN (18 Instansi Terverifikasi)</title>
   <meta name="description" content="Eksplorasi formasi CPNS 2026 terverifikasi dari portal live SSCASN BKN (15 instansi termasuk Kemenhut, MA RI, KKP, BPKP, Kemenkeu, Kejaksaan Agung, BGN, Kemenkum, BKKBN, Kemenham, Kemenkop, BPK, Polri, Kemenlu, BSSN), Pengumuman Kemenimipas &amp; Kementan, serta acuan STR Kemenkes (7.547 baris, 103.274 kursi teralokasi)." />
   <link rel="icon" type="image/png" href="/static/favicon.png?v=20261127" />
-  <link rel="stylesheet" href="/static/css/app.css?v=20261130e" />
+  <link rel="stylesheet" href="/static/css/app.css?v=20261201a" />
   <script>
     (function () {
       try {
@@ -680,16 +680,21 @@
             <div id="detail-req-links" class="req-links-row"></div>
           </div>
 
+          <details id="detail-req-jobdesc-wrap" class="req-jobdesc-box hidden" open>
+            <summary class="req-jobdesc-summary">Uraian Tugas Jabatan (Deskripsi Pekerjaan Resmi)</summary>
+            <p id="detail-req-jobdesc-text" class="req-jobdesc-text"></p>
+          </details>
+
+          <div id="detail-stages-wrap" class="stage-flow-wrap hidden" aria-label="Alur dan Tahapan Tes Seleksi">
+            <div class="metric-pair-label" style="margin-bottom: 6px;">Alur &amp; Tahapan Tes Seleksi CPNS 2026</div>
+            <div id="detail-stages-grid" class="stage-flow-grid"></div>
+          </div>
+
           <div id="detail-req-pending-notice" class="req-pending-box hidden"></div>
 
           <div id="detail-req-schedule-strip" class="req-schedule-strip hidden"></div>
 
           <div id="detail-req-rules-grid" class="req-rules-grid hidden"></div>
-
-          <details id="detail-req-jobdesc-wrap" class="req-jobdesc-box hidden">
-            <summary class="req-jobdesc-summary">Uraian Tugas Jabatan (Resmi SSCASN)</summary>
-            <p id="detail-req-jobdesc-text" class="req-jobdesc-text"></p>
-          </details>
 
           <div id="detail-req-checklist-wrap" class="req-checklist-wrap hidden">
             <div class="req-checklist-head">
@@ -793,7 +798,7 @@
     <span id="toast-message"></span>
   </div>
 
-  <script src="/static/js/cpns2026.js?v=20261130e"></script>
-  <script src="/static/js/support-modal.js?v=20261130e"></script>
+  <script src="/static/js/cpns2026.js?v=20261201a"></script>
+  <script src="/static/js/support-modal.js?v=20261201a"></script>
 </body>
 </html>

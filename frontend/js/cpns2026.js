@@ -1727,15 +1727,75 @@
       }
     }
 
+    const stagesWrap = $('detail-stages-wrap');
+    const stagesGrid = $('detail-stages-grid');
+    if (stagesWrap && stagesGrid) {
+      const schedList = Array.isArray(p.jadwal_ringkas) ? p.jadwal_ringkas : [];
+      const findDate = (rx) => {
+        const hit = schedList.find((s) => rx.test(String(s.tahap || '')));
+        return hit ? hit.tanggal : '';
+      };
+      const regDate = findDate(/pendaftaran/i) || (p.jadwal_pendaftaran ? String(p.jadwal_pendaftaran) : '');
+      const admDate = findDate(/hasil\s+(?:seleksi\s+)?administrasi|^pengumuman\s+administrasi/i);
+      const skdDate = findDate(/pelaksanaan\s+skd/i);
+      const skbDate = findDate(/pelaksanaan\s+skb/i);
+
+      const stageCards = [
+        {
+          step: 'Tahap 1 • Administrasi',
+          title: 'Verifikasi Berkas SSCASN',
+          desc:
+            (p.ipk_minimal ? 'Syarat IPK: ' + p.ipk_minimal + '. ' : '') +
+            'Unggah dokumen sesuai checklist instansi pada portal SSCASN BKN.',
+          date: regDate ? 'Daftar: ' + regDate + (admDate ? ' • Hasil: ' + admDate : '') : admDate || '',
+        },
+        {
+          step: 'Tahap 2 • SKD (Bobot 40%)',
+          title: 'CAT BKN (TWK • TIU • TKP)',
+          desc:
+            'Passing grade KepmenPANRB 674/2026 (Umum 65/80/166; Cum Laude ≥ 311; Disabilitas/Papua ≥ 286). Nilai SKD 2024 dapat digunakan kembali bila memenuhi syarat.',
+          date: skdDate ? 'Jadwal SKD: ' + skdDate : '',
+        },
+        {
+          step: 'Tahap 3 • SKB (Bobot 60%)',
+          title: p.tahapan_skb ? 'Sesuai Ketentuan Instansi' : 'CAT BKN / Sesuai Pengumuman',
+          desc:
+            p.tahapan_skb ||
+            'Peserta maks. 3× jumlah kebutuhan berdasarkan peringkat SKD; detail subtes mengikuti pengumuman instansi.',
+          date: skbDate ? 'Jadwal SKB: ' + skbDate : '',
+        },
+      ];
+
+      stagesWrap.classList.remove('hidden');
+      stagesGrid.innerHTML = stageCards
+        .map(
+          (st) =>
+            '<div class="stage-flow-card">' +
+            '<div class="stage-flow-step">' +
+            escapeHtml(st.step) +
+            '</div>' +
+            '<div class="stage-flow-title">' +
+            escapeHtml(st.title) +
+            '</div>' +
+            '<div class="stage-flow-desc">' +
+            escapeHtml(st.desc) +
+            '</div>' +
+            (st.date ? '<div class="stage-flow-date">' + escapeHtml(st.date) + '</div>' : '') +
+            '</div>'
+        )
+        .join('');
+    }
+
     const jdWrap = $('detail-req-jobdesc-wrap');
     const jdText = $('detail-req-jobdesc-text');
     if (jdWrap && jdText) {
       if (p.jobdesc) {
         jdWrap.classList.remove('hidden');
-        jdWrap.open = false;
+        jdWrap.open = true;
         jdText.textContent = p.jobdesc;
       } else {
         jdWrap.classList.add('hidden');
+        jdWrap.open = false;
         jdText.textContent = '';
       }
     }
@@ -2090,6 +2150,9 @@
             if (p.tahapan_skb) {
               skbParts.push('<div><strong>SKB:</strong> ' + escapeHtml(p.tahapan_skb) + '</div>');
             }
+            if (p.jobdesc) {
+              skbParts.push('<div style="margin-top:3px;"><strong>Tugas:</strong> ' + escapeHtml(p.jobdesc) + '</div>');
+            }
             if (p.ikatan_dinas) {
               skbParts.push('<div style="margin-top:3px;"><strong>Ikatan Dinas:</strong> ' + escapeHtml(p.ikatan_dinas) + '</div>');
             }
@@ -2225,11 +2288,14 @@
           }
           return parts.length ? parts.join('') : '<span class="muted-note">— (Menunggu pengumuman resmi)</span>';
         }) +
-        rowHtml('SKB & Ikatan Dinas', (it) => {
+        rowHtml('Uraian Tugas & SKB', (it) => {
           const p = it.persyaratan_daftar || {};
           const parts = [];
+          if (p.jobdesc) {
+            parts.push('<div><strong>Uraian Tugas:</strong> ' + escapeHtml(p.jobdesc) + '</div>');
+          }
           if (p.tahapan_skb) {
-            parts.push('<div><strong>SKB:</strong> ' + escapeHtml(p.tahapan_skb) + '</div>');
+            parts.push('<div style="margin-top:4px;"><strong>SKB:</strong> ' + escapeHtml(p.tahapan_skb) + '</div>');
           }
           if (p.ikatan_dinas) {
             parts.push('<div style="margin-top:4px;"><strong>Ikatan Dinas:</strong> ' + escapeHtml(p.ikatan_dinas) + '</div>');
