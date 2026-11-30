@@ -160,6 +160,14 @@ EXTRA_INSTANSI = [
         26320000,
         "Standar Tunjangan Kinerja K/L (Badan Pusat Statistik — Acuan cpns2024.db)",
     ),
+    (
+        "KEMENAG",
+        "Kementerian Agama",
+        "Pusat",
+        1968000,
+        29085000,
+        "Standar Tunjangan Kinerja K/L (Kementerian Agama — Acuan cpns2024.db)",
+    ),
 ]
 
 DRIVE_AUDIT_SUMMARY = [
@@ -326,13 +334,22 @@ DRIVE_AUDIT_SUMMARY = [
         "catatan": "Data resmi SSCASN BKN Live lengkap 1.013 baris / 2.364 kursi beserta Gaji Resmi BKN di seluruh 1.013 baris, uraian tugas, berkas SSCASN, dan aturan Pengumuman B-3728/KP.110/A2/11/2026. Menggantikan otomatis snapshot portal casn.pertanian.go.id & Rekap_Formasi_CPNS_KEMENTAN.pdf tanpa duplikasi.",
     },
     {
-        "file_name": "BPS.pdf + Lampiran-Rincian-Alokasi-Kebutuhan-CPNS-BPS-TA-2026.pdf (B-2/02000/KP.100/2026)",
-        "status": "ingested_official_pdf",
+        "file_name": "api-rekrutmen.bkn.go.id/portal/api/spf + BPS.pdf (B-2/02000/KP.100/2026)",
+        "status": "ingested_sscasn_live",
         "instansi": "Badan Pusat Statistik",
-        "referensi": "Pengumuman Ketua Pansel CASN BPS No. B-2/02000/KP.100/2026 & Lampiran 1 casn.bps.go.id (KepmenPANRB No. 644/2026, 29 Nov 2026)",
-        "rows_ingested": 948,
+        "referensi": "SSCASN BKN Live + Pengumuman Ketua Pansel CASN BPS No. B-2/02000/KP.100/2026 (KepmenPANRB No. 644/2026)",
+        "rows_ingested": 135,
         "kuota_ingested": 7285,
-        "catatan": "Data resmi 184 hal. Lampiran 1 BPS lengkap 799 titik penempatan / 7.285 kursi (283 Pranata Komputer Ahli Pertama + 7.002 Statistisi Ahli Pertama; 6.610 Umum, 148 Disabilitas, 527 Putra/Putri Papua) beserta Gaji Resmi Pengumuman Rp 6,79–9,41 jt, IPK >= 2,75, SKB 60% CAT BKN, dan aturan lengkap.",
+        "catatan": "Data resmi SSCASN BKN Live lengkap 135 baris tingkat Provinsi/Pusat & 7.285 kursi (283 Pranata Komputer Ahli Pertama + 7.002 Statistisi Ahli Pertama; 6.610 Umum, 148 Disabilitas, 527 Putra/Putri Papua) beserta Gaji Resmi BKN Rp 6,79–9,41 jt, berkas SSCASN, dan aturan B-2/02000/KP.100/2026. Menggantikan ekstraksi 948 baris Lampiran 1 pra-rilis tanpa duplikasi.",
+    },
+    {
+        "file_name": "api-rekrutmen.bkn.go.id/portal/api/spf + Kemenag.pdf (1/SJ/KP.00.1/Peng/11/2026)",
+        "status": "ingested_sscasn_live",
+        "instansi": "Kementerian Agama",
+        "referensi": "SSCASN BKN Live + Pengumuman Sekjen Kemenag RI No. 1/SJ/KP.00.1/Peng/11/2026 (KepmenPANRB No. 642/2026, 30 Nov 2026)",
+        "rows_ingested": 2319,
+        "kuota_ingested": 5840,
+        "catatan": "Data resmi SSCASN BKN Live lengkap 2.319 baris / 5.840 kursi (5.711 Umum, 117 Disabilitas, 12 Putra/Putri Papua; identik 100% Lampiran II 171 hal.) beserta Gaji Resmi BKN Rp 7,98–9,01 jt, usia maks. 35 th (S-2) / 40 th (S-3), berkas SSCASN, syarat bahasa UIII, serta bobot SKB Moderasi Beragama.",
     },
     {
         "file_name": "Rekap Formasi CPNS KEMENTAN.pdf",
@@ -666,6 +683,8 @@ _INSTANSI_CODE_MAP = {
     "Kementerian Pertanian Republik Indonesia": "KEMENTAN",
     "Badan Pusat Statistik": "BPS",
     "Badan Pusat Statistik Republik Indonesia": "BPS",
+    "Kementerian Agama": "KEMENAG",
+    "Kementerian Agama Republik Indonesia": "KEMENAG",
 }
 
 _CANONICAL_INSTANSI_NM = {
@@ -693,6 +712,7 @@ _CANONICAL_INSTANSI_NM = {
     "Kementerian Imigrasi dan Pemasyarakatan Republik Indonesia": "Kementerian Imigrasi dan Pemasyarakatan",
     "Kementerian Pertanian Republik Indonesia": "Kementerian Pertanian",
     "Badan Pusat Statistik Republik Indonesia": "Badan Pusat Statistik",
+    "Kementerian Agama Republik Indonesia": "Kementerian Agama",
 }
 
 SUMBER_SSCASN = (

@@ -816,6 +816,7 @@ _DEFAULT_ORDER_SQL = (
     "WHEN 'KEMENIMIPAS' THEN 17 "
     "WHEN 'KEMENTAN' THEN 18 "
     "WHEN 'BPS' THEN 19 "
+    "WHEN 'KEMENAG' THEN 20 "
     "ELSE 99 END ASC, f.instansi_id ASC, f.no_urut ASC, f.formasi_id ASC"
 )
 

@@ -609,8 +609,8 @@ def main():
     assert len(kementan_rows) == 1013 and sum(r["jumlah_formasi"] for r in kementan_rows) == 2364
     assert len(bkkbn_rows) == 173 and sum(r["jumlah_formasi"] for r in bkkbn_rows) == 1049
     assert len(bps_rows) == 948 and sum(r["jumlah_formasi"] for r in bps_rows) == 7285
-    assert len(rows) == 8495, f"Expected 8495 combined verified rows, got {len(rows)}"
-    assert sum(r["jumlah_formasi"] or 0 for r in rows) == 110559, "Total combined alokasi must be 110559!"
+    assert len(rows) == 10001, f"Expected 10001 combined verified rows, got {len(rows)}"
+    assert sum(r["jumlah_formasi"] or 0 for r in rows) == 116399, "Total combined alokasi must be 116399!"
 
     # Enrich each 2026 row with verified CPNS 2024 historical benchmark & exam scores
     cmp_2024 = compute_2024_comparison_map(rows, DATA_DIR / "cpns2024.db")

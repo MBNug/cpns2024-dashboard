@@ -1180,6 +1180,54 @@
       {
         "label": "Lampiran 1 Rincian Formasi BPS (PDF)",
         "url": "https://casn.bps.go.id/assets/docs/2026/Lampiran-Rincian-Alokasi-Kebutuhan-CPNS-BPS-TA-2026.pdf"
+      },
+      {
+        "label": "Lampiran Rincian BPS (Drive)",
+        "url": "https://drive.google.com/file/d/19vFL-dY4k8mUOjdnZLMsiZfLA_vfUJkp/view"
+      }
+    ]
+  },
+  "KEMENAG": {
+    "status_pengumuman": "lengkap",
+    "nomor_pengumuman": "Pengumuman Sekjen Kemenag RI No. 1/SJ/KP.00.1/Peng/11/2026 (30 November 2026 • KepmenPANRB No. 642/2026)",
+    "portal_resmi": "https://kemenag.go.id/",
+    "jadwal_pendaftaran": "Mengikuti jadwal resmi SSCASN BKN (pendaftaran & cetak kartu melalui https://sscasn.bkn.go.id/)",
+    "jadwal_ringkas": [],
+    "usia_ringkas": "Minimal 18 tahun dan maksimal 35 tahun untuk kualifikasi pendidikan S-2, atau maksimal 40 tahun untuk kualifikasi pendidikan S-3 pada saat melamar",
+    "ipk_minimal": null,
+    "akreditasi": "Perguruan tinggi dalam negeri dan/atau program studi terakreditasi pada BAN-PT dan/atau LAM pada saat kelulusan yang dibuktikan dengan tanggal kelulusan di ijazah (screen capture banpt.or.id / PDDikti / surat akreditasi Kemendiktisaintek / LAM). PTLN wajib memiliki surat penyetaraan ijazah Kemendiktisaintek dan/atau Kemenag.",
+    "syarat_bahasa": "Khusus unit kerja Universitas Islam Internasional Indonesia (UIII): diutamakan lulusan PTLN dan wajib memiliki kemampuan bahasa Inggris minimal IELTS 7.0 / TOEFL iBT 94 / TOEFL ITP 600 / PTE Academic 65.",
+    "syarat_fisik_khusus": "Sehat jasmani dan rohani sesuai persyaratan jabatan; sertifikasi keahlian tertentu yang masih berlaku bagi jabatan yang mempersyaratkan; memiliki komitmen kebangsaan yang kuat dan paham keagamaan yang moderat. Disabilitas wajib melampirkan tautan video kegiatan sehari-hari (diunggah ke YouTube & diisi di Biodata Diri Profil SSCASN).",
+    "ikatan_dinas": "Bersedia ditempatkan di seluruh wilayah NKRI atau negara lain dan tidak mengajukan pindah antar unit kerja maupun instansi pemerintah lain dengan alasan pribadi paling singkat 5 (lima) tahun sejak diangkat menjadi CPNS.",
+    "berkas_wajib": [
+      "Scan berwarna Surat Lamaran dan Pernyataan yang diunduh dari daftar-sscasn.bkn.go.id, ditandatangani basah/elektronik + meterai tempel atau e-meterai Rp10.000 (PDF/JPG)",
+      "Scan berwarna Transkrip Nilai asli (khusus lulusan PTLN digabung dengan scan berwarna Surat Penyetaraan Ijazah asli Kemendiktisaintek dan/atau Kemenag)",
+      "Tangkapan layar (screen capture) Direktori Hasil Akreditasi Prodi dari https://banpt.or.id, PDDikti, LAM, atau surat akreditasi PT",
+      "Khusus formasi Universitas Islam Internasional Indonesia (UIII): scan Sertifikat Bahasa Asing Asli (IELTS ≥ 7.0 / TOEFL iBT ≥ 94 / ITP ≥ 600 / PTE ≥ 65)"
+    ],
+    "berkas_khusus_jalur": {
+      "PENYANDANG DISABILITAS": [
+        "Video singkat kegiatan sehari-hari menjalankan aktivitas sesuai jabatan (memperlihatkan kondisi fisik) diunggah ke akun YouTube pelamar & tautannya diisi pada sub-menu Biodata Diri di Profil SSCASN"
+      ],
+      "PUTRA/PUTRI PAPUA": [
+        "Asli Akta Kelahiran atau Surat Keterangan Lahir",
+        "Surat Keterangan dari Kepala Desa / Kepala Suku"
+      ]
+    },
+    "tahapan_skb": "SKD CAT BKN (40%) dan SKB (60%), terdiri atas: SKB CAT BKN (50%) + Praktik dan Sikap Kerja Berwawasan Moderasi Beragama (40%) + Wawancara Moderasi Beragama (10%). Peserta SKB paling banyak 3x jumlah kebutuhan.",
+    "catatan_penting": "Total 5.840 kursi (2.319 baris kebutuhan dosen PTKN/UIII/SETIAKIN: 5.711 Umum, 117 Disabilitas, 12 Putra/Putri Papua) sesuai Pengumuman 1/SJ/KP.00.1/Peng/11/2026 & Lampiran II (171 hal.). Seluruh 2.319 baris sudah tayang penuh di SSCASN BKN Live lengkap dengan Gaji Resmi BKN Rp 7,98–9,01 jt. Kanal resmi: https://kemenag.go.id & @casnkemenag26.",
+    "dokumen_pdf": [
+      {
+        "label": "Pengumuman Kemenag 1/SJ (PDF)",
+        "url": "https://drive.google.com/file/d/1B3AQwktjJQJMgrvStZuSaId-mOfzz_RL/view"
+      },
+      {
+        "label": "Lampiran II Rincian Kemenag (PDF)",
+        "url": "https://drive.google.com/file/d/1RHjgVf7xvKvOxmjLGlYn0wysx96Ds9So/view"
+      },
+      {
+        "label": "Folder Kemenag Drive",
+        "url": "https://drive.google.com/drive/folders/1jMqgUnh7MFCUXg0O9B9FnzUFYOnrW4jf"
       }
     ]
   },
