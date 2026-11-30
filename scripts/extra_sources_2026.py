@@ -168,6 +168,22 @@ EXTRA_INSTANSI = [
         29085000,
         "Standar Tunjangan Kinerja K/L (Kementerian Agama — Acuan cpns2024.db)",
     ),
+    (
+        "BIN",
+        "Badan Intelijen Negara",
+        "Pusat",
+        2531250,
+        33240000,
+        "Standar Tunjangan Kinerja K/L (Badan Intelijen Negara — Acuan cpns2024.db)",
+    ),
+    (
+        "KEMENDIKDASMEN",
+        "Kementerian Pendidikan Dasar dan Menengah",
+        "Pusat",
+        2531250,
+        33240000,
+        "Standar Tunjangan Kinerja K/L (Kemendikdasmen — Acuan Kemendikbudristek cpns2024.db)",
+    ),
 ]
 
 DRIVE_AUDIT_SUMMARY = [
@@ -316,13 +332,13 @@ DRIVE_AUDIT_SUMMARY = [
         "catatan": "Data resmi SSCASN BKN Live lengkap 173 baris / 1.049 kursi (966 Umum, 52 Cum Laude, 21 Disabilitas, 10 Putra/Putri Papua; 938 PKB/PLKB & 111 Pelaksana) beserta Gaji Resmi BKN, syarat TOEFL >= 450 / IELTS >= 5,0, IPK >= 3,00, dan SKB 100% CAT BKN. Berkas BKKBN_lampiran_1 & 2.pdf identik sehingga tidak digandakan.",
     },
     {
-        "file_name": "Kemenimipas.pdf (SDM/SA.02.01/19/2026)",
-        "status": "ingested_official_pdf",
+        "file_name": "api-rekrutmen.bkn.go.id/portal/api/spf + Kemenimipas.pdf (SDM/SA.02.01/19/2026)",
+        "status": "ingested_sscasn_live",
         "instansi": "Kementerian Imigrasi dan Pemasyarakatan",
-        "referensi": "Pengumuman Kepala BPSDM Kemenimipas No. SDM/SA.02.01/19/2026 (KepmenPANRB No. 648/2026, 27 Nov 2026)",
-        "rows_ingested": 82,
+        "referensi": "SSCASN BKN Live + Pengumuman Kepala BPSDM Kemenimipas No. SDM/SA.02.01/19/2026 (KepmenPANRB No. 648/2026)",
+        "rows_ingested": 206,
         "kuota_ingested": 10629,
-        "catatan": "Data resmi 28 hal. Kemenimipas.pdf lengkap 64 jabatan (82 baris per jalur) / 10.629 kursi (10.289 Umum, 55 Lulusan Terbaik, 72 Putra/Putri Papua, 213 Disabilitas), lengkap syarat IPK >= 2,75, tinggi badan (SLTA >= 168/160 cm; D-III–S-2 >= 160/155 cm), dan bobot SKB per rumpun. Akan digantikan otomatis oleh SSCASN Live begitu terbit.",
+        "catatan": "Data resmi SSCASN BKN Live lengkap 206 baris / 10.629 kursi (4 jalur: Umum, Lulusan Terbaik, Putra/Putri Papua, Disabilitas) beserta Gaji Resmi BKN Rp 4,94–8,12 jt, berkas SSCASN, tinggi badan, dan bobot SKB per rumpun. Menggantikan 82 baris ekstrak Kemenimipas.pdf pra-rilis tanpa duplikasi.",
     },
     {
         "file_name": "api-rekrutmen.bkn.go.id/portal/api/spf + Kementan.pdf (B-3728/KP.110/A2/11/2026)",
@@ -361,13 +377,31 @@ DRIVE_AUDIT_SUMMARY = [
         "catatan": "Dilewati karena 100% subset ringkasan dari 1.013 baris / 2.364 kursi Kementan yang sudah masuk penuh via SSCASN BKN Live.",
     },
     {
-        "file_name": "CPNS_Kemenkes_Info_STR_.pdf",
-        "status": "ingested_no_quota",
+        "file_name": "api-rekrutmen.bkn.go.id/portal/api/spf + Pengumuman_Pengadaan_CPNS_2026.pdf (KP.01.02/A/19423/2026) + SE HK.02.02",
+        "status": "ingested_sscasn_live",
         "instansi": "Kementerian Kesehatan",
-        "referensi": "SE Dirjen SDMK No. HK.02.02/F/4023/2026 (22 Okt 2026)",
-        "rows_ingested": 49,
-        "kuota_ingested": 0,
-        "catatan": "Persyaratan kualifikasi & STR bagi 30 Jabatan Fungsional Kesehatan (49 kelompok kategori/STR); kuota dibiarkan NULL/—. Berkas salinan identik SHA-256 dilewati.",
+        "referensi": "SSCASN BKN Live + Pengumuman Sekjen Kemenkes No. KP.01.02/A/19423/2026 & SE HK.02.02/F/4023/2026 (KepmenPANRB No. 638/2026)",
+        "rows_ingested": 9922,
+        "kuota_ingested": 12612,
+        "catatan": "Data resmi SSCASN BKN Live lengkap 9.922 baris / 12.612 kursi Tenaga Medis & Tenaga Kesehatan fasyankes seluruh Indonesia beserta Gaji Resmi BKN Rp 6,24–12,71 jt, berkas SSCASN, syarat STR, dan SKB Medis/Nakes KP.01.02/A/19423/2026. Menggantikan otomatis 49 baris acuan pra-rilis SE HK.02.02.",
+    },
+    {
+        "file_name": "api-rekrutmen.bkn.go.id/portal/api/spf + BIN PENGUMUMAN & LAMPIRAN.pdf (PENG-01/PANSEL CPNS/XI/2026)",
+        "status": "ingested_sscasn_live",
+        "instansi": "Badan Intelijen Negara",
+        "referensi": "SSCASN BKN Live + Pengumuman BIN No. PENG-01/PANSEL CPNS/XI/2026 (KepmenPANRB No. 677/2026)",
+        "rows_ingested": 202,
+        "kuota_ingested": 300,
+        "catatan": "Data resmi SSCASN BKN Live lengkap 202 baris / 300 kursi Umum (identik 100% total Lampiran 37 hal.) beserta Gaji Resmi BKN Rp 4,50–6,50 jt, berkas SSCASN, syarat belum menikah & IPK PTN/Unggul >= 3,30 (PTS lain >= 3,50; SLTA >= 90), serta SKB terpusat Jakarta.",
+    },
+    {
+        "file_name": "KEMENDIKDASMEN.pdf (26289/B/MDM.A/KP.01.01/2026)",
+        "status": "ingested_official_pdf",
+        "instansi": "Kementerian Pendidikan Dasar dan Menengah",
+        "referensi": "Pengumuman Sekjen Kemendikdasmen No. 26289/B/MDM.A/KP.01.01/2026 & Lampiran I 140 hal. (KepmenPANRB No. 635/2026, 30 Nov 2026)",
+        "rows_ingested": 1229,
+        "kuota_ingested": 3187,
+        "catatan": "Data resmi 157 hal. Pengumuman & Lampiran Kemendikdasmen lengkap 1.165 titik formasi / 3.187 kursi (1.460 SNT Regional I–IV + 1.727 Unit Utama Pusat & UPT) beserta rentang penghasilan resmi Bab IV, deskripsi tugas, IPK Guru >= 3,25 / Teknis >= 3,00, dan SKB Tambahan Guru.",
     },
     {
         "file_name": "CPNS_Kemenkeu.pdf",
@@ -685,6 +719,10 @@ _INSTANSI_CODE_MAP = {
     "Badan Pusat Statistik Republik Indonesia": "BPS",
     "Kementerian Agama": "KEMENAG",
     "Kementerian Agama Republik Indonesia": "KEMENAG",
+    "Badan Intelijen Negara": "BIN",
+    "Badan Intelijen Negara Republik Indonesia": "BIN",
+    "Kementerian Pendidikan Dasar dan Menengah": "KEMENDIKDASMEN",
+    "Kementerian Pendidikan Dasar dan Menengah Republik Indonesia": "KEMENDIKDASMEN",
 }
 
 _CANONICAL_INSTANSI_NM = {
@@ -713,6 +751,8 @@ _CANONICAL_INSTANSI_NM = {
     "Kementerian Pertanian Republik Indonesia": "Kementerian Pertanian",
     "Badan Pusat Statistik Republik Indonesia": "Badan Pusat Statistik",
     "Kementerian Agama Republik Indonesia": "Kementerian Agama",
+    "Badan Intelijen Negara Republik Indonesia": "Badan Intelijen Negara",
+    "Kementerian Pendidikan Dasar dan Menengah Republik Indonesia": "Kementerian Pendidikan Dasar dan Menengah",
 }
 
 SUMBER_SSCASN = (
@@ -1516,6 +1556,55 @@ def get_bps_rows(extract_jenjang_fn, json_path) -> list[dict]:
                 "usia_max": int(r["usia_max"]) if r.get("usia_max") is not None else None,
                 "jobdesc": str(r.get("jobdesc") or "").strip() or None,
                 "sumber_dokumen": SUMBER_BPS,
+            }
+        )
+    return rows
+
+
+SUMBER_KEMENDIKDASMEN = (
+    "Pengumuman Sekjen Kemendikdasmen No. 26289/B/MDM.A/KP.01.01/2026 & Lampiran I — "
+    "Seleksi Pengadaan CPNS Kemendikdasmen TA 2026 (KepmenPANRB No. 635/2026)"
+)
+
+
+def get_kemendikdasmen_rows(extract_jenjang_fn, json_path) -> list[dict]:
+    """Load 1,229 verified Kemendikdasmen CPNS 2026 rows (3,187 seats) from Pengumuman 26289/B/MDM.A/KP.01.01/2026."""
+    import json
+
+    if not json_path.exists():
+        return []
+    payload = json.loads(json_path.read_text(encoding="utf-8"))
+    rows = []
+    for r in payload:
+        jab = re.sub(r"\s+", " ", str(r["jabatan_nm"])).strip().upper()
+        lokasi = re.sub(r"\s+", " ", str(r["lokasi_nm"])).strip().upper()
+        eselon1 = _format_unit_eselon1(str(r["induk_unit"]))
+        jf = re.sub(r"\s+", " ", str(r["jenis_formasi"])).strip().upper()
+        pend_nm = " | ".join(re.sub(r"\s+", " ", p).strip() for p in str(r["pendidikan_nm"]).split("|") if p.strip())
+        rows.append(
+            {
+                "no_urut": int(r["no_urut"]),
+                "formasi_id": str(r["formasi_id"]).strip(),
+                "instansi_id": "KEMENDIKDASMEN",
+                "instansi_nm": "Kementerian Pendidikan Dasar dan Menengah",
+                "kategori_instansi": "Pusat",
+                "unit_eselon1": eselon1,
+                "jabatan_nm": jab,
+                "pendidikan_nm": pend_nm,
+                "jenjang": extract_jenjang_fn(pend_nm),
+                "jumlah_formasi": int(r["jumlah_formasi"]),
+                "lokasi_nm": lokasi,
+                "jenis_formasi": jf,
+                "jumlah_pelamar": None,
+                "rasio_kompetisi": None,
+                "peluang_lolos_pct": None,
+                "status_keketatan": None,
+                "gaji_min": int(r["gaji_min"]) if r.get("gaji_min") is not None else None,
+                "gaji_max": int(r["gaji_max"]) if r.get("gaji_max") is not None else None,
+                "usia_min": 18,
+                "usia_max": 35,
+                "jobdesc": str(r.get("jobdesc") or "").strip() or None,
+                "sumber_dokumen": SUMBER_KEMENDIKDASMEN,
             }
         )
     return rows

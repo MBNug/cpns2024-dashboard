@@ -37,8 +37,8 @@ class Cpns2026DashboardTests(unittest.TestCase):
             row_count, kuota_sum = cur.execute(
                 "SELECT COUNT(*), SUM(jumlah_formasi) FROM formasi"
             ).fetchone()
-            self.assertEqual(row_count, 10001)
-            self.assertEqual(kuota_sum, 116399)
+            self.assertEqual(row_count, 21429)
+            self.assertEqual(kuota_sum, 132498)
 
             inst_counts = dict(
                 cur.execute(
@@ -49,10 +49,12 @@ class Cpns2026DashboardTests(unittest.TestCase):
                 inst_counts,
                 {
                     "KEMENHUT": 70000,
+                    "KEMENKES": 12612,
                     "KEMENIMIPAS": 10629,
                     "BPS": 7285,
                     "KEMENAG": 5840,
                     "MA": 4430,
+                    "KEMENDIKDASMEN": 3187,
                     "KEMENTAN": 2364,
                     "KKP": 2132,
                     "BPKP": 2007,
@@ -65,9 +67,9 @@ class Cpns2026DashboardTests(unittest.TestCase):
                     "KEMENKOP": 986,
                     "BPK": 952,
                     "POLRI": 750,
+                    "BIN": 300,
                     "KEMENLU": 285,
                     "BSSN": 200,
-                    "KEMENKES": 0,
                 },
             )
 
@@ -102,7 +104,7 @@ class Cpns2026DashboardTests(unittest.TestCase):
                 FROM formasi
                 """
             ).fetchone()
-            self.assertEqual(non_nulls, (9952, 0, 0, 0, 0, 9868, 9868, 49))
+            self.assertEqual(non_nulls, (21429, 0, 0, 0, 0, 21427, 21427, 0))
 
             # Ensure jurusan catalog merges case-variants (e.g. S-1 Informatika + S-1 INFORMATIKA)
             dup_jurusan = cur.execute(
@@ -121,16 +123,16 @@ class Cpns2026DashboardTests(unittest.TestCase):
         r = self.client.get("/api/2026/stats")
         self.assertEqual(r.status_code, 200)
         d = r.json()
-        self.assertEqual(d["total_formasi_rows"], 10001)
-        self.assertEqual(d["total_kuota"], 116399)
-        self.assertEqual(d["pusat_rows"], 10001)
+        self.assertEqual(d["total_formasi_rows"], 21429)
+        self.assertEqual(d["total_kuota"], 132498)
+        self.assertEqual(d["pusat_rows"], 21429)
         self.assertEqual(d["daerah_rows"], 0)
-        self.assertEqual(d["distinct_instansi"], 20)
+        self.assertEqual(d["distinct_instansi"], 22)
         self.assertIsNone(d["total_pelamar"])
         self.assertIsNone(d["total_formasi_kosong"])
         self.assertIsNone(d["avg_rasio"])
-        self.assertEqual(d["median_gaji_min"], 2903600)
-        self.assertEqual(d["median_gaji_max"], 8500000)
+        self.assertEqual(d["median_gaji_min"], 6236300)
+        self.assertEqual(d["median_gaji_max"], 12714000)
         self.assertFalse(d["has_applicant_data"])
         self.assertTrue(d["has_salary_data"])
         self.assertTrue(d["has_jenis_formasi"])
@@ -139,10 +141,10 @@ class Cpns2026DashboardTests(unittest.TestCase):
         rf = self.client.get("/api/2026/filters")
         self.assertEqual(rf.status_code, 200)
         fd = rf.json()
-        self.assertEqual(len(fd["instansi"]), 20)
-        self.assertEqual(len(fd["unit_eselon1"]), 663)
+        self.assertEqual(len(fd["instansi"]), 22)
+        self.assertEqual(len(fd["unit_eselon1"]), 728)
         self.assertEqual(len({x["unit_eselon1"] for x in fd["unit_eselon1"]}), len(fd["unit_eselon1"]))
-        self.assertEqual(len(fd["jabatan"]), 258)
+        self.assertEqual(len(fd["jabatan"]), 309)
         self.assertEqual(
             sorted(fd["jenis_formasi"]),
             [
@@ -154,32 +156,32 @@ class Cpns2026DashboardTests(unittest.TestCase):
         )
         self.assertEqual(fd["status_keketatan"], [])
         k24_map = {x["status"]: x for x in fd["status_keketatan_2024"]}
-        self.assertEqual(k24_map["Sangat Ketat"]["formasi_count"], 536)
-        self.assertEqual(k24_map["Moderat"]["formasi_count"], 3072)
-        self.assertEqual(k24_map["Sangat Longgar"]["formasi_count"], 16)
-        self.assertEqual(k24_map["Tanpa Pelamar"]["formasi_count"], 13)
-        self.assertEqual(fd["unmatched_2024_count"], 6364)
+        self.assertEqual(k24_map["Sangat Ketat"]["formasi_count"], 567)
+        self.assertEqual(k24_map["Moderat"]["formasi_count"], 11087)
+        self.assertEqual(k24_map["Sangat Longgar"]["formasi_count"], 1985)
+        self.assertEqual(k24_map["Tanpa Pelamar"]["formasi_count"], 38)
+        self.assertEqual(fd["unmatched_2024_count"], 7752)
 
         r_k24_tight = self.client.get("/api/2026/formasi", params={"keketatan_2024": "Sangat Ketat"})
         self.assertEqual(r_k24_tight.status_code, 200)
-        self.assertEqual(r_k24_tight.json()["total"], 536)
-        self.assertEqual(r_k24_tight.json()["total_kuota_filtered"], 6629)
+        self.assertEqual(r_k24_tight.json()["total"], 567)
+        self.assertEqual(r_k24_tight.json()["total_kuota_filtered"], 6705)
         self.assertTrue(all(x["status_keketatan_2024"] == "Sangat Ketat" for x in r_k24_tight.json()["items"]))
 
         r_k24_mod = self.client.get("/api/2026/formasi", params={"keketatan_2024": "Moderat"})
         self.assertEqual(r_k24_mod.status_code, 200)
-        self.assertEqual(r_k24_mod.json()["total"], 3072)
-        self.assertEqual(r_k24_mod.json()["total_kuota_filtered"], 8979)
+        self.assertEqual(r_k24_mod.json()["total"], 11087)
+        self.assertEqual(r_k24_mod.json()["total_kuota_filtered"], 19328)
 
         r_k24_zero = self.client.get("/api/2026/formasi", params={"keketatan_2024": "Tanpa Pelamar"})
         self.assertEqual(r_k24_zero.status_code, 200)
-        self.assertEqual(r_k24_zero.json()["total"], 13)
-        self.assertEqual(r_k24_zero.json()["total_kuota_filtered"], 12)
+        self.assertEqual(r_k24_zero.json()["total"], 38)
+        self.assertEqual(r_k24_zero.json()["total_kuota_filtered"], 44)
 
         r_k24_none = self.client.get("/api/2026/formasi", params={"keketatan_2024": "__NONE__"})
         self.assertEqual(r_k24_none.status_code, 200)
-        self.assertEqual(r_k24_none.json()["total"], 6364)
-        self.assertEqual(r_k24_none.json()["total_kuota_filtered"], 100748)
+        self.assertEqual(r_k24_none.json()["total"], 7752)
+        self.assertEqual(r_k24_none.json()["total_kuota_filtered"], 103988)
         self.assertTrue(all(x["status_keketatan_2024"] is None for x in r_k24_none.json()["items"]))
 
         r_k24_sorted = self.client.get(
@@ -197,30 +199,30 @@ class Cpns2026DashboardTests(unittest.TestCase):
 
         r_jf = self.client.get("/api/2026/formasi", params={"jenis_formasi": "PENYANDANG DISABILITAS"})
         self.assertEqual(r_jf.status_code, 200)
-        self.assertEqual(r_jf.json()["total"], 352)
-        self.assertEqual(r_jf.json()["total_kuota_filtered"], 931)
+        self.assertEqual(r_jf.json()["total"], 421)
+        self.assertEqual(r_jf.json()["total_kuota_filtered"], 995)
 
         r_terbaik = self.client.get("/api/2026/formasi", params={"jenis_formasi": "LULUSAN TERBAIK"})
         self.assertEqual(r_terbaik.status_code, 200)
-        self.assertEqual(r_terbaik.json()["total"], 114)
+        self.assertEqual(r_terbaik.json()["total"], 115)
         self.assertEqual(r_terbaik.json()["total_kuota_filtered"], 336)
 
         r_papua = self.client.get("/api/2026/formasi", params={"jenis_formasi": "PUTRA/PUTRI PAPUA"})
         self.assertEqual(r_papua.status_code, 200)
-        self.assertEqual(r_papua.json()["total"], 586)
+        self.assertEqual(r_papua.json()["total"], 587)
         self.assertEqual(r_papua.json()["total_kuota_filtered"], 1594)
 
         r_jur = self.client.get("/api/2026/filters/jurusan", params={"q": "SLTA/SMA Sederajat"})
         self.assertEqual(r_jur.status_code, 200)
-        self.assertTrue(any(item["jurusan_nm"] == "SLTA/SMA Sederajat" for item in r_jur.json()))
+        self.assertTrue(any(item["jurusan_nm"].upper() == "SLTA/SMA SEDERAJAT" for item in r_jur.json()))
 
         r_inf = self.client.get("/api/2026/filters/jurusan", params={"q": "S-1 Informatika"})
         self.assertEqual(r_inf.status_code, 200)
         inf_exact = [x for x in r_inf.json() if x["jurusan_nm"].upper() == "S-1 INFORMATIKA"]
         self.assertEqual(len(inf_exact), 1)
         self.assertEqual(inf_exact[0]["jurusan_nm"].upper(), "S-1 INFORMATIKA")
-        self.assertEqual(inf_exact[0]["formasi_count"], 456)
-        self.assertEqual(inf_exact[0]["total_kuota"], 2234)
+        self.assertEqual(inf_exact[0]["formasi_count"], 483)
+        self.assertEqual(inf_exact[0]["total_kuota"], 2261)
 
         # Check Instansi filtering for BPKP (SSCASN live), BPK (SSCASN live), BSSN, Kejaksaan Agung, and Kemenkes
         r_bpkp = self.client.get("/api/2026/formasi", params={"instansi": "Badan Pengawasan Keuangan dan Pembangunan"})
@@ -253,10 +255,10 @@ class Cpns2026DashboardTests(unittest.TestCase):
 
         r_kemenkes = self.client.get("/api/2026/formasi", params={"instansi": "Kementerian Kesehatan"})
         self.assertEqual(r_kemenkes.status_code, 200)
-        self.assertEqual(r_kemenkes.json()["total"], 49)
-        self.assertEqual(r_kemenkes.json()["total_kuota_filtered"], 0)
-        self.assertIsNone(r_kemenkes.json()["items"][0]["jumlah_formasi"])
-        self.assertIsNone(r_kemenkes.json()["items"][0]["gaji_min"])
+        self.assertEqual(r_kemenkes.json()["total"], 9922)
+        self.assertEqual(r_kemenkes.json()["total_kuota_filtered"], 12612)
+        self.assertGreater(r_kemenkes.json()["items"][0]["gaji_min"], 0)
+        self.assertIsNone(r_kemenkes.json()["items"][0]["jumlah_pelamar"])
 
         r_kemenkum = self.client.get("/api/2026/formasi", params={"instansi": "Kementerian Hukum"})
         self.assertEqual(r_kemenkum.status_code, 200)
@@ -323,9 +325,21 @@ class Cpns2026DashboardTests(unittest.TestCase):
 
         r_imipas = self.client.get("/api/2026/formasi", params={"instansi": "Kementerian Imigrasi dan Pemasyarakatan"})
         self.assertEqual(r_imipas.status_code, 200)
-        self.assertEqual(r_imipas.json()["total"], 82)
+        self.assertEqual(r_imipas.json()["total"], 206)
         self.assertEqual(r_imipas.json()["total_kuota_filtered"], 10629)
-        self.assertIsNone(r_imipas.json()["items"][0]["gaji_min"])
+        self.assertGreater(r_imipas.json()["items"][0]["gaji_min"], 0)
+
+        r_bin = self.client.get("/api/2026/formasi", params={"instansi": "Badan Intelijen Negara"})
+        self.assertEqual(r_bin.status_code, 200)
+        self.assertEqual(r_bin.json()["total"], 202)
+        self.assertEqual(r_bin.json()["total_kuota_filtered"], 300)
+        self.assertEqual(r_bin.json()["items"][0]["gaji_min"], 4500000)
+
+        r_dik = self.client.get("/api/2026/formasi", params={"instansi": "Kementerian Pendidikan Dasar dan Menengah"})
+        self.assertEqual(r_dik.status_code, 200)
+        self.assertEqual(r_dik.json()["total"], 1229)
+        self.assertEqual(r_dik.json()["total_kuota_filtered"], 3187)
+        self.assertGreater(r_dik.json()["items"][0]["gaji_min"], 0)
 
         r_tan = self.client.get("/api/2026/formasi", params={"instansi": "Kementerian Pertanian"})
         self.assertEqual(r_tan.status_code, 200)
@@ -353,8 +367,8 @@ class Cpns2026DashboardTests(unittest.TestCase):
         r_jab = self.client.get("/api/2026/formasi", params={"jabatan": "PENELAAH TEKNIS KEBIJAKAN"})
         self.assertEqual(r_jab.status_code, 200)
         jd = r_jab.json()
-        self.assertEqual(jd["total"], 803)
-        self.assertEqual(jd["total_kuota_filtered"], 3689)
+        self.assertEqual(jd["total"], 968)
+        self.assertEqual(jd["total_kuota_filtered"], 4028)
 
         # Ensure SSCASN Live Kemenkeu populates official salary while pelamar remains NULL
         item = jd["items"][0]
@@ -414,17 +428,17 @@ class Cpns2026DashboardTests(unittest.TestCase):
         r_ana = self.client.get("/api/2026/analytics/top")
         self.assertEqual(r_ana.status_code, 200)
         ana = r_ana.json()
-        self.assertEqual(ana["total_rows"], 10001)
-        self.assertEqual(ana["total_kuota"], 116399)
-        self.assertEqual(len(ana["instansi_dist"]), 20)
+        self.assertEqual(ana["total_rows"], 21429)
+        self.assertEqual(ana["total_kuota"], 132498)
+        self.assertEqual(len(ana["instansi_dist"]), 22)
         self.assertEqual(ana["keketatan_dist"], [])
-        self.assertEqual(sum(x["formasi_count"] for x in ana["keketatan_2024_dist"]), 10001)
+        self.assertEqual(sum(x["formasi_count"] for x in ana["keketatan_2024_dist"]), 21429)
         self.assertFalse(ana["has_applicant_data"])
 
         r_ana_k24 = self.client.get("/api/2026/analytics/top", params={"keketatan_2024": "Sangat Ketat"})
         self.assertEqual(r_ana_k24.status_code, 200)
-        self.assertEqual(r_ana_k24.json()["total_rows"], 536)
-        self.assertEqual(r_ana_k24.json()["total_kuota"], 6629)
+        self.assertEqual(r_ana_k24.json()["total_rows"], 567)
+        self.assertEqual(r_ana_k24.json()["total_kuota"], 6705)
 
         # Bulk CSV export & raw DB/CSV download routes are intentionally disabled (404)
         for disabled_path in (
@@ -441,8 +455,8 @@ class Cpns2026DashboardTests(unittest.TestCase):
         r_root = self.client.get("/")
         self.assertEqual(r_root.status_code, 200)
         self.assertIn("CPNS 2026 Explorer", r_root.text)
-        self.assertIn("20 Instansi Resmi", r_root.text)
-        self.assertNotIn("19 Instansi Resmi", r_root.text)
+        self.assertIn("22 Instansi Resmi", r_root.text)
+        self.assertNotIn("20 Instansi Resmi", r_root.text)
         self.assertIn("?v=20261130e", r_root.text)
         self.assertIn("/static/js/support-modal.js", r_root.text)
         self.assertIn("Formasi Tersimpan (CPNS 2026)", r_root.text)
@@ -535,7 +549,7 @@ class Cpns2026DashboardTests(unittest.TestCase):
             "ee62f381-2517-4e80-b2cc-a39fdae404fc",  # BPKP Auditor Ahli Pertama (SSCASN Live)
             "04e087a2-d153-4b01-8653-41a599cf29a4",  # BPK Pemerintah / Regional Jawa
             "64d932f9-724e-453b-a1a1-4db7a5135848",  # Kejagung Apoteker Ahli Pertama (SSCASN Live)
-            "2026-KEMENKES-01-KEAH-TIDAK",
+            "00008380-96b0-4766-a5c1-2d5e5375af44",  # Kemenkes Dokter Ahli Pertama (SSCASN Live)
             "470dd802-2af2-46c3-b037-00627e98d58d",  # Kemenkeu Juru Mesin Kapal (SSCASN Live)
         )
         for fid in matched_ids:
@@ -710,9 +724,19 @@ class Cpns2026DashboardTests(unittest.TestCase):
         self.assertEqual(pbkkbn["status_pengumuman"], "lengkap")
         self.assertIn("450", pbkkbn["syarat_bahasa"])
 
-        pimipas = self.client.get("/api/2026/formasi/2026-KEMENIMIPAS-01-UMM").json()["persyaratan_daftar"]
+        pimipas = self.client.get("/api/2026/formasi/00cf6d37-a31b-49c0-91ab-6c4232c1e112").json()["persyaratan_daftar"]
         self.assertEqual(pimipas["status_pengumuman"], "lengkap")
         self.assertIn("168 cm", pimipas["syarat_fisik_khusus"])
+
+        pbin = self.client.get("/api/2026/formasi/00369b10-00ea-447e-bfa8-40992b929c57").json()["persyaratan_daftar"]
+        self.assertEqual(pbin["status_pengumuman"], "lengkap")
+        self.assertIn("PENG-01/PANSEL CPNS/XI/2026", pbin["nomor_pengumuman"])
+        self.assertIn("3,30", pbin["ipk_minimal"])
+
+        pdik = self.client.get("/api/2026/formasi/2026-KEMENDIKDASMEN-0001").json()["persyaratan_daftar"]
+        self.assertEqual(pdik["status_pengumuman"], "lengkap")
+        self.assertIn("26289/B/MDM.A/KP.01.01/2026", pdik["nomor_pengumuman"])
+        self.assertIn("3,25", pdik["ipk_minimal"])
 
         ktan_fid = self.client.get("/api/2026/formasi", params={"instansi": "Kementerian Pertanian", "limit": 1}).json()["items"][0]["formasi_id"]
         ptan = self.client.get(f"/api/2026/formasi/{ktan_fid}").json()["persyaratan_daftar"]
@@ -760,22 +784,15 @@ class Cpns2026DashboardTests(unittest.TestCase):
         self.assertGreaterEqual(len(bf[0]["persyaratan_daftar"]["dokumen_pdf"]), 1)
         self.assertIn("001/PANSELNAS.BGN/XI/2026", bf[1]["persyaratan_daftar"]["nomor_pengumuman"])
 
-        # Zero-hallucination pending agency (Kemenkes): no fabricated IPK/age/dates
-        pp = self.client.get("/api/2026/formasi/2026-KEMENKES-01-KEAH-TIDAK").json().get("persyaratan_daftar")
-        self.assertEqual(pp["status_pengumuman"], "menunggu_pengumuman")
-        self.assertIsNone(pp["usia_min"])
-        self.assertIsNone(pp["usia_max"])
-        self.assertIsNone(pp["ipk_minimal"])
-        self.assertIsNone(pp["jadwal_pendaftaran"])
-        self.assertEqual(pp["jadwal_ringkas"], [])
-
-        # Kemenkes non-STR row must NOT show STR checklist item; STR-required row must include STR
-        p_no_str = self.client.get("/api/2026/formasi/2026-KEMENKES-01-KEAH-TIDAK").json()["persyaratan_daftar"]
-        self.assertEqual(p_no_str["berkas_wajib_instansi"], [])
-        kkes_items = self.client.get("/api/2026/formasi", params={"instansi": "Kementerian Kesehatan", "limit": 50}).json()["items"]
-        yes_str_id = next(x["formasi_id"] for x in kkes_items if x["formasi_id"].endswith("-YA"))
-        p_yes_str = self.client.get(f"/api/2026/formasi/{yes_str_id}").json()["persyaratan_daftar"]
-        self.assertTrue(any("STR" in b for b in p_yes_str["berkas_wajib_instansi"]))
+        # Kemenkes upgraded to SSCASN Live + KP.01.02/A/19423/2026 (12,612 seats)
+        pkes = self.client.get("/api/2026/formasi/00008380-96b0-4766-a5c1-2d5e5375af44").json().get("persyaratan_daftar")
+        self.assertEqual(pkes["status_pengumuman"], "lengkap")
+        self.assertIn("KP.01.02/A/19423/2026", pkes["nomor_pengumuman"])
+        self.assertEqual(pkes["usia_min"], 18)
+        self.assertEqual(pkes["usia_max"], 35)
+        self.assertIn("rokok", pkes["syarat_fisik_khusus"].lower())
+        self.assertTrue(any("1MM_GvJPsfEcdrn_O3m_LtRpr1i_bjDqa" in d["url"] for d in pkes["dokumen_pdf"]))
+        self.assertTrue(any("STR" in b for b in pkes["berkas_wajib_instansi"]))
 
         # Special jalur matching (Disabilitas, Papua, Lulusan Terbaik) must populate berkas_khusus_jalur
         for jf in ("PENYANDANG DISABILITAS", "PUTRA/PUTRI PAPUA", "LULUSAN TERBAIK"):

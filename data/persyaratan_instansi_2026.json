@@ -1231,25 +1231,189 @@
       }
     ]
   },
-  "KEMENKES": {
-    "status_pengumuman": "menunggu_pengumuman",
-    "nomor_pengumuman": "Baru terbit SE Dirjen SDMK No. HK.02.02/F/4023/2026 (Acuan Kualifikasi & STR JF Kesehatan)",
-    "portal_resmi": "https://casn.kemkes.go.id/",
-    "jadwal_pendaftaran": null,
-    "jadwal_ringkas": [],
-    "usia_ringkas": null,
-    "ipk_minimal": null,
-    "akreditasi": null,
+  "BIN": {
+    "status_pengumuman": "lengkap",
+    "nomor_pengumuman": "Pengumuman BIN No. PENG-01/PANSEL CPNS/XI/2026 (27 November 2026 • KepmenPANRB No. 677/2026)",
+    "portal_resmi": "https://www.bin.go.id/",
+    "jadwal_pendaftaran": "27 November s.d. 21 Desember 2026",
+    "jadwal_ringkas": [
+      {
+        "tahap": "Pendaftaran SSCASN",
+        "tanggal": "27 Nov – 21 Des 2026"
+      },
+      {
+        "tahap": "Pengumuman Administrasi",
+        "tanggal": "5 – 8 Jan 2027"
+      },
+      {
+        "tahap": "Pelaksanaan SKD CAT",
+        "tanggal": "2 – 21 Feb 2027"
+      },
+      {
+        "tahap": "Pengumuman Hasil SKD",
+        "tanggal": "1 – 7 Mar 2027"
+      },
+      {
+        "tahap": "Pelaksanaan SKB (Terpusat Jakarta)",
+        "tanggal": "30 Mar – 6 Apr 2027"
+      },
+      {
+        "tahap": "Pengumuman Kelulusan",
+        "tanggal": "15 – 20 Apr 2027"
+      }
+    ],
+    "usia_ringkas": "Minimal 18 tahun dan maksimal 35 tahun 0 bulan 0 hari pada saat mendaftar; belum pernah menikah (suket Lurah/Kades) & bersedia tidak menikah selama berstatus CPNS",
+    "ipk_minimal": "PTN &/atau PTS Akreditasi Unggul: IPK min. 3,30 (skala 4,00); PTS selain Akreditasi Unggul: IPK min. 3,50; SLTA/sederajat: rata-rata ijazah min. 90 (bukan Paket C)",
+    "akreditasi": "PT dalam negeri &/atau prodi terakreditasi BAN-PT/Pusdiknakes/LAMPTKes pada tanggal kelulusan di ijazah; PTLN wajib penyetaraan ijazah & konversi IPK Kemendiktisaintek.",
     "syarat_bahasa": null,
-    "syarat_fisik_khusus": null,
-    "ikatan_dinas": null,
+    "syarat_fisik_khusus": "Tinggi badan min. 160 cm (pria) / 155 cm (wanita) dengan berat badan ideal, tidak buta warna, berkacamata maks. ±1,0, bebas tato/bekas tato & tindik (selain telinga wanita), BPJS Kesehatan aktif, dan diutamakan berpengalaman organisasi.",
+    "ikatan_dinas": "Bersedia ditempatkan di seluruh wilayah NKRI/luar negeri; berdasarkan Perka BIN No. 2/2022 dikenai denda PNBP bila mengundurkan diri (Rp50 jt setelah lulus / Rp100 jt setelah CPNS / Rp200 jt setelah Diklat Intelijen Dasar).",
     "berkas_wajib": [
-      "Surat Tanda Registrasi (STR) masih berlaku — khusus JF Kesehatan yang berstatus 'YA (Wajib STR)' pada SE HK.02.02/F/4023/2026"
+      "Surat Lamaran ditujukan kepada Kepala BIN dari SSCASN (tanda tangan basah/elektronik + 1 meterai tempel/e-meterai Rp10.000)",
+      "e-KTP / Suket Disdukcapil, pas foto berwarna terbaru latar merah 4x6, Ijazah asli + dokumen syarat khusus lampiran (digabung dengan file ijazah bila dipersyaratkan)",
+      "Transkrip Nilai asli (SKL/transkrip sementara tidak berlaku; PTLN sertakan penyetaraan & konversi IPK)",
+      "Sertifikat/screen capture akreditasi PT dan/atau Prodi PDDikti/BAN-PT saat tanggal kelulusan (SLTA unggah ijazah)",
+      "Surat Keterangan Belum Pernah Menikah dari Lurah/Kepala Desa sesuai alamat KTP"
     ],
     "berkas_khusus_jalur": {},
-    "tahapan_skb": null,
-    "catatan_penting": "Pengumuman pendaftaran resmi & rincian kuota CPNS 2026 Kementerian Kesehatan belum diterbitkan. Baris saat ini bersumber dari Surat Edaran Dirjen SDMK No. HK.02.02/F/4023/2026 sebagai acuan kualifikasi pendidikan dan kewajiban STR. Pantau https://casn.kemkes.go.id/ dan https://sscasn.bkn.go.id.",
+    "tahapan_skb": "SKD CAT (40%) & SKB Terpusat di Jakarta (60%): Tes Psikologi (70%, gugur bila nilai <= 54) + Tes Kesehatan Fisik & Jiwa (25%, gugur bila Status Kesehatan 4) + Tes Kesegaran Jasmani A/B (5%, gugur bila <= 40) + Tes Mental Ideologi (MS/TMS) + Bakat Minat + Sidang Pantukhir.",
+    "catatan_penting": "Total 300 kursi (202 baris kebutuhan Umum) sesuai Pengumuman PENG-01/PANSEL CPNS/XI/2026 & KepmenPANRB No. 677/2026. Seluruh 202 baris tayang di SSCASN BKN Live lengkap dengan Gaji Resmi BKN Rp 4,50–6,50 jt. Call center: 0812-9267-9249 / seleksi.cpns@bin.go.id.",
     "dokumen_pdf": [
+      {
+        "label": "Pengumuman BIN PENG-01 (PDF)",
+        "url": "https://drive.google.com/file/d/1w_lcSryLWNDhe36kPOgWHBVIncdXWCEY/view"
+      },
+      {
+        "label": "Lampiran Rincian BIN (PDF)",
+        "url": "https://drive.google.com/file/d/1GDM6QraZrU69JPJt1EmR6Q6t02yXVNoO/view"
+      }
+    ]
+  },
+  "KEMENDIKDASMEN": {
+    "status_pengumuman": "lengkap",
+    "nomor_pengumuman": "Pengumuman Kemendikdasmen No. 26289/B/MDM.A/KP.01.01/2026 (30 November 2026 • KepmenPANRB No. 635/2026)",
+    "portal_resmi": "https://casn.kemendikdasmen.go.id/",
+    "jadwal_pendaftaran": "30 November s.d. 21 Desember 2026",
+    "jadwal_ringkas": [
+      {
+        "tahap": "Pendaftaran SSCASN",
+        "tanggal": "30 Nov – 21 Des 2026"
+      },
+      {
+        "tahap": "Pengumuman Administrasi",
+        "tanggal": "5 – 8 Jan 2027"
+      },
+      {
+        "tahap": "Pelaksanaan SKD CAT",
+        "tanggal": "2 – 21 Feb 2027"
+      },
+      {
+        "tahap": "Pengumuman Hasil SKD",
+        "tanggal": "1 – 7 Mar 2027"
+      },
+      {
+        "tahap": "Pelaksanaan SKB CAT",
+        "tanggal": "30 Mar – 6 Apr 2027"
+      },
+      {
+        "tahap": "SKB Tambahan (JF Guru)",
+        "tanggal": "3 – 12 Apr 2027"
+      },
+      {
+        "tahap": "Pengumuman Kelulusan",
+        "tanggal": "15 – 20 Apr 2027"
+      }
+    ],
+    "usia_ringkas": "Minimal 18 tahun 0 bulan 0 hari dan maksimal 35 tahun 0 bulan 0 hari per tanggal pendaftaran daring di SSCASN",
+    "ipk_minimal": "Kebutuhan JF Guru: IPK min. 3,25 (skala 4,00) + Sertifikat Pendidik linier Kepdirjen GTK 59/2026; Kebutuhan selain JF Guru (Teknis & Nakes): IPK min. 3,00",
+    "akreditasi": "PT dalam negeri dan/atau prodi terakreditasi BAN-PT dan/atau LAM pada tanggal kelulusan di ijazah. PTLN wajib penyetaraan ijazah & konversi IPK Kemendiktisaintek/Kemenag (atau suket by research).",
+    "syarat_bahasa": "Khusus JF Guru: memiliki kemampuan bahasa Inggris aktif (diujikan pada SKB Tambahan dengan skor skala 310–677, bobot 15% SKB, tidak menggugurkan).",
+    "syarat_fisik_khusus": "Khusus Disabilitas: mampu memanfaatkan TIK (tech-savvy) dan wajib tautan video singkat kegiatan sehari-hari. Guru non-ASN sekolah swasta wajib surat persetujuan tertulis Ketua Yayasan (Lampiran III). Asisten Apoteker wajib STR berlaku.",
+    "ikatan_dinas": "Bersedia mengabdi pada Kemendikdasmen dan tidak mengajukan pindah ke instansi pemerintah lain dengan alasan pribadi paling singkat 5 (lima) tahun sejak diangkat sebagai CPNS.",
+    "berkas_wajib": [
+      "Surat Lamaran dan Pernyataan dari SSCASN ditandatangani + meterai tempel atau e-meterai Rp10.000",
+      "Transkrip Nilai asli (PTLN + penyetaraan & konversi IPK) digabung 1 file PDF dengan salinan SK/sertifikat atau screen capture akreditasi PT/prodi saat kelulusan",
+      "Sertifikat Pendidik linier terdaftar di pangkalan data Kemendikdasmen (wajib bagi JF Guru) + Surat Persetujuan Ketua Yayasan bagi guru non-ASN swasta (Lampiran III)",
+      "STR aktif yang masih berlaku pada saat pelamaran (khusus JF Asisten Apoteker Terampil)"
+    ],
+    "berkas_khusus_jalur": {
+      "PENYANDANG DISABILITAS": [
+        "Surat keterangan dokter RS pemerintah/Puskesmas menerangkan jenis & derajat kedisabilitasan",
+        "Tautan (link) video singkat (YouTube/Drive/Dropbox) menunjukkan kegiatan sehari-hari menjalankan aktivitas jabatan"
+      ]
+    },
+    "tahapan_skb": "SKD (40%) & SKB (60%) — Kebutuhan JF Guru: SKB CAT BKN (50%) + Praktik Mengajar (35%) + Kemampuan Bahasa Inggris (15%). Kebutuhan Teknis & Nakes selain JF Guru: mengikuti ketetapan Panselnas.",
+    "catatan_penting": "Total 3.187 kursi dari 1.165 titik formasi (1.460 Sekolah Nasional Terintegrasi Regional I–IV [1.154 Guru + 306 Teknis] dan 1.727 Unit Utama Pusat & UPT [2 Nakes + 1.725 Teknis]), lengkap dengan rentang penghasilan resmi & deskripsi tugas per jabatan dari Pengumuman 26289/B/MDM.A/KP.01.01/2026. Helpdesk: 177 / pengaduan@kemendikdasmen.go.id.",
+    "dokumen_pdf": [
+      {
+        "label": "Pengumuman & Lampiran Kemendikdasmen (PDF)",
+        "url": "https://drive.google.com/file/d/1d77uGxBOEf1jrfDd0dK9hzmqX_iHovGH/view"
+      },
+      {
+        "label": "Portal CASN Kemendikdasmen",
+        "url": "https://casn.kemendikdasmen.go.id/"
+      }
+    ]
+  },
+  "KEMENKES": {
+    "status_pengumuman": "lengkap",
+    "nomor_pengumuman": "Pengumuman Sekjen Kemenkes No. KP.01.02/A/19423/2026 (30 November 2026 • KepmenPANRB No. 638/2026)",
+    "portal_resmi": "https://casn.kemkes.go.id/",
+    "jadwal_pendaftaran": "30 November s.d. 21 Desember 2026",
+    "jadwal_ringkas": [
+      {
+        "tahap": "Pendaftaran Seleksi SSCASN",
+        "tanggal": "30 Nov – 21 Des 2026"
+      },
+      {
+        "tahap": "Pengumuman Administrasi",
+        "tanggal": "5 – 8 Jan 2027"
+      },
+      {
+        "tahap": "Pelaksanaan SKD CAT",
+        "tanggal": "2 – 21 Feb 2027"
+      },
+      {
+        "tahap": "Pengumuman Hasil SKD",
+        "tanggal": "1 – 7 Mar 2027"
+      },
+      {
+        "tahap": "Pelaksanaan SKB CAT",
+        "tanggal": "30 Mar – 6 Apr 2027"
+      },
+      {
+        "tahap": "Pelaksanaan SKB Non-CAT",
+        "tanggal": "3 – 12 Apr 2027"
+      },
+      {
+        "tahap": "Pengumuman Hasil Akhir",
+        "tanggal": "15 – 20 Apr 2027"
+      }
+    ],
+    "usia_ringkas": "Minimal 18 tahun dan maksimal 35 tahun; dikecualikan maksimal 40 tahun khusus Dokter Spesialis, Dokter Gigi Spesialis, dan Dokter Pendidik Klinis",
+    "ipk_minimal": null,
+    "akreditasi": "PT dan/atau prodi terakreditasi BAN-PT/Pusdiknakes/LAMPTKes pada tanggal kelulusan di ijazah (SKL tidak berlaku). PTLN wajib memiliki penyetaraan ijazah Kemendiktisaintek/Kemenag.",
+    "syarat_bahasa": null,
+    "syarat_fisik_khusus": "Bebas narkotika, tidak merokok (konvensional maupun elektrik/vape), bersedia mengaktifkan mode publik (tidak private) seluruh akun media sosial selama seleksi, serta wajib memiliki STR aktif (bukan internsip) bagi jabatan yang mensyaratkan sesuai SE HK.02.02/F/4023/2026.",
+    "ikatan_dinas": "Dilarang mengajukan pindah ke unit kerja lain maupun instansi lain karena alasan pribadi selama 5 (lima) tahun sejak diangkat sebagai CPNS; pengunduran diri pasca-NIP dikenai sanksi 2 tahun tidak boleh melamar ASN.",
+    "berkas_wajib": [
+      "Asli Transkrip Nilai scan berwarna (PTLN lampirkan penyetaraan & konversi IPK; bila peminatan tidak tercantum di transkrip wajib suket resmi prodi/fakultas)",
+      "Scan asli Surat Lamaran dari SSCASN ditandatangani basah/elektronik + meterai tempel/e-meterai Rp10.000",
+      "Scan asli Surat Tanda Registrasi (STR) aktif (bukan internsip) bagi jabatan yang berstatus Wajib STR sesuai SE HK.02.02/F/4023/2026"
+    ],
+    "berkas_khusus_jalur": {
+      "PENYANDANG DISABILITAS": [
+        "Scan asli Surat Keterangan dokter RS Pemerintah/Puskesmas menerangkan jenis & derajat disabilitas sesuai format Lampiran I (maks. 15 hari kalender sebelum selesai daftar online)",
+        "Video perkenalan, aktivitas harian jabatan & mobilisasi (maks. 20 MB dikirim ke email casn@kemkes.go.id dan tautannya dicantumkan pada SSCASN)"
+      ]
+    },
+    "tahapan_skb": "SKD (40%) & SKB (60%) — Tenaga Medis: CAT BKN (65%) + SKB Tambahan Portofolio (25%, tidak menggugurkan) + Wawancara (10%, tidak menggugurkan). Tenaga Kesehatan: 100% SKB CAT BKN. Nilai SKD 2024 dapat digunakan kembali.",
+    "catatan_penting": "Total 12.612 kursi (9.922 baris formasi Tenaga Medis & Tenaga Kesehatan fasyankes seluruh Indonesia) telah tayang penuh di SSCASN BKN Live lengkap dengan Gaji Resmi BKN Rp 6,24–12,71 jt, sesuai Pengumuman KP.01.02/A/19423/2026 & KepmenPANRB 638/2026. Helpdesk WA: 0811-8858-593 / casn@kemkes.go.id.",
+    "dokumen_pdf": [
+      {
+        "label": "Pengumuman Kemenkes KP.01.02 (PDF)",
+        "url": "https://drive.google.com/file/d/1MM_GvJPsfEcdrn_O3m_LtRpr1i_bjDqa/view"
+      },
       {
         "label": "SE STR JF Kesehatan HK.02.02 (PDF)",
         "url": "https://drive.google.com/file/d/1h3489pBLpMOVEcQiC6DUa6-TpB14bDVG/view"

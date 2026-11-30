@@ -51,6 +51,7 @@ from extra_sources_2026 import (  # noqa: E402
     get_bps_rows,
     get_bssn_rows,
     get_kejagung_rows,
+    get_kemendikdasmen_rows,
     get_kemenham_rows,
     get_kemenhut_rows,
     get_kemenimipas_rows,
@@ -560,6 +561,7 @@ def main():
     kementan_rows = get_kementan_rows(extract_jenjang_tier, DATA_DIR / "kementan_2026_verified.json")
     bkkbn_rows = get_bkkbn_rows(extract_jenjang_tier, DATA_DIR / "bkkbn_2026_verified.json")
     bps_rows = get_bps_rows(extract_jenjang_tier, DATA_DIR / "bps_2026_verified.json")
+    kemendikdasmen_rows = get_kemendikdasmen_rows(extract_jenjang_tier, DATA_DIR / "kemendikdasmen_2026_verified.json")
     live_agencies = {r["instansi_nm"].strip().lower() for r in sscasn_rows}
     live_agency_ids = {r["instansi_id"] for r in sscasn_rows}
 
@@ -569,7 +571,7 @@ def main():
         r for r in (
             rows + bssn_rows + kejagung_rows + kemenkes_rows + bpkp_rows
             + kemenkum_rows + ma_rows + kemenham_rows + polri_rows + kemenhut_rows + kemenlu_rows
-            + kemenimipas_rows + kementan_rows + bkkbn_rows + bps_rows
+            + kemenimipas_rows + kementan_rows + bkkbn_rows + bps_rows + kemendikdasmen_rows
         )
         if r["instansi_id"] not in live_agency_ids and r["instansi_nm"].strip().lower() not in live_agencies
     ]
@@ -609,8 +611,9 @@ def main():
     assert len(kementan_rows) == 1013 and sum(r["jumlah_formasi"] for r in kementan_rows) == 2364
     assert len(bkkbn_rows) == 173 and sum(r["jumlah_formasi"] for r in bkkbn_rows) == 1049
     assert len(bps_rows) == 948 and sum(r["jumlah_formasi"] for r in bps_rows) == 7285
-    assert len(rows) == 10001, f"Expected 10001 combined verified rows, got {len(rows)}"
-    assert sum(r["jumlah_formasi"] or 0 for r in rows) == 116399, "Total combined alokasi must be 116399!"
+    assert len(kemendikdasmen_rows) == 1229 and sum(r["jumlah_formasi"] for r in kemendikdasmen_rows) == 3187
+    assert len(rows) == 21429, f"Expected 21429 combined verified rows, got {len(rows)}"
+    assert sum(r["jumlah_formasi"] or 0 for r in rows) == 132498, "Total combined alokasi must be 132498!"
 
     # Enrich each 2026 row with verified CPNS 2024 historical benchmark & exam scores
     cmp_2024 = compute_2024_comparison_map(rows, DATA_DIR / "cpns2024.db")

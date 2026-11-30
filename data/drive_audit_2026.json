@@ -144,13 +144,13 @@
     "catatan": "Data resmi SSCASN BKN Live lengkap 173 baris / 1.049 kursi (966 Umum, 52 Cum Laude, 21 Disabilitas, 10 Putra/Putri Papua; 938 PKB/PLKB & 111 Pelaksana) beserta Gaji Resmi BKN, syarat TOEFL >= 450 / IELTS >= 5,0, IPK >= 3,00, dan SKB 100% CAT BKN. Berkas BKKBN_lampiran_1 & 2.pdf identik sehingga tidak digandakan."
   },
   {
-    "file_name": "Kemenimipas.pdf (SDM/SA.02.01/19/2026)",
-    "status": "ingested_official_pdf",
+    "file_name": "api-rekrutmen.bkn.go.id/portal/api/spf + Kemenimipas.pdf (SDM/SA.02.01/19/2026)",
+    "status": "ingested_sscasn_live",
     "instansi": "Kementerian Imigrasi dan Pemasyarakatan",
-    "referensi": "Pengumuman Kepala BPSDM Kemenimipas No. SDM/SA.02.01/19/2026 (KepmenPANRB No. 648/2026, 27 Nov 2026)",
-    "rows_ingested": 82,
+    "referensi": "SSCASN BKN Live + Pengumuman Kepala BPSDM Kemenimipas No. SDM/SA.02.01/19/2026 (KepmenPANRB No. 648/2026)",
+    "rows_ingested": 206,
     "kuota_ingested": 10629,
-    "catatan": "Data resmi 28 hal. Kemenimipas.pdf lengkap 64 jabatan (82 baris per jalur) / 10.629 kursi (10.289 Umum, 55 Lulusan Terbaik, 72 Putra/Putri Papua, 213 Disabilitas), lengkap syarat IPK >= 2,75, tinggi badan (SLTA >= 168/160 cm; D-III–S-2 >= 160/155 cm), dan bobot SKB per rumpun. Akan digantikan otomatis oleh SSCASN Live begitu terbit."
+    "catatan": "Data resmi SSCASN BKN Live lengkap 206 baris / 10.629 kursi (4 jalur: Umum, Lulusan Terbaik, Putra/Putri Papua, Disabilitas) beserta Gaji Resmi BKN Rp 4,94–8,12 jt, berkas SSCASN, tinggi badan, dan bobot SKB per rumpun. Menggantikan 82 baris ekstrak Kemenimipas.pdf pra-rilis tanpa duplikasi."
   },
   {
     "file_name": "api-rekrutmen.bkn.go.id/portal/api/spf + Kementan.pdf (B-3728/KP.110/A2/11/2026)",
@@ -189,13 +189,31 @@
     "catatan": "Dilewati karena 100% subset ringkasan dari 1.013 baris / 2.364 kursi Kementan yang sudah masuk penuh via SSCASN BKN Live."
   },
   {
-    "file_name": "CPNS_Kemenkes_Info_STR_.pdf",
-    "status": "ingested_no_quota",
+    "file_name": "api-rekrutmen.bkn.go.id/portal/api/spf + Pengumuman_Pengadaan_CPNS_2026.pdf (KP.01.02/A/19423/2026) + SE HK.02.02",
+    "status": "ingested_sscasn_live",
     "instansi": "Kementerian Kesehatan",
-    "referensi": "SE Dirjen SDMK No. HK.02.02/F/4023/2026 (22 Okt 2026)",
-    "rows_ingested": 49,
-    "kuota_ingested": 0,
-    "catatan": "Persyaratan kualifikasi & STR bagi 30 Jabatan Fungsional Kesehatan (49 kelompok kategori/STR); kuota dibiarkan NULL/—. Berkas salinan identik SHA-256 dilewati."
+    "referensi": "SSCASN BKN Live + Pengumuman Sekjen Kemenkes No. KP.01.02/A/19423/2026 & SE HK.02.02/F/4023/2026 (KepmenPANRB No. 638/2026)",
+    "rows_ingested": 9922,
+    "kuota_ingested": 12612,
+    "catatan": "Data resmi SSCASN BKN Live lengkap 9.922 baris / 12.612 kursi Tenaga Medis & Tenaga Kesehatan fasyankes seluruh Indonesia beserta Gaji Resmi BKN Rp 6,24–12,71 jt, berkas SSCASN, syarat STR, dan SKB Medis/Nakes KP.01.02/A/19423/2026. Menggantikan otomatis 49 baris acuan pra-rilis SE HK.02.02."
+  },
+  {
+    "file_name": "api-rekrutmen.bkn.go.id/portal/api/spf + BIN PENGUMUMAN & LAMPIRAN.pdf (PENG-01/PANSEL CPNS/XI/2026)",
+    "status": "ingested_sscasn_live",
+    "instansi": "Badan Intelijen Negara",
+    "referensi": "SSCASN BKN Live + Pengumuman BIN No. PENG-01/PANSEL CPNS/XI/2026 (KepmenPANRB No. 677/2026)",
+    "rows_ingested": 202,
+    "kuota_ingested": 300,
+    "catatan": "Data resmi SSCASN BKN Live lengkap 202 baris / 300 kursi Umum (identik 100% total Lampiran 37 hal.) beserta Gaji Resmi BKN Rp 4,50–6,50 jt, berkas SSCASN, syarat belum menikah & IPK PTN/Unggul >= 3,30 (PTS lain >= 3,50; SLTA >= 90), serta SKB terpusat Jakarta."
+  },
+  {
+    "file_name": "KEMENDIKDASMEN.pdf (26289/B/MDM.A/KP.01.01/2026)",
+    "status": "ingested_official_pdf",
+    "instansi": "Kementerian Pendidikan Dasar dan Menengah",
+    "referensi": "Pengumuman Sekjen Kemendikdasmen No. 26289/B/MDM.A/KP.01.01/2026 & Lampiran I 140 hal. (KepmenPANRB No. 635/2026, 30 Nov 2026)",
+    "rows_ingested": 1229,
+    "kuota_ingested": 3187,
+    "catatan": "Data resmi 157 hal. Pengumuman & Lampiran Kemendikdasmen lengkap 1.165 titik formasi / 3.187 kursi (1.460 SNT Regional I–IV + 1.727 Unit Utama Pusat & UPT) beserta rentang penghasilan resmi Bab IV, deskripsi tugas, IPK Guru >= 3,25 / Teknis >= 3,00, dan SKB Tambahan Guru."
   },
   {
     "file_name": "CPNS_Kemenkeu.pdf",
