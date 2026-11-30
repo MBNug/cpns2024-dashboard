@@ -51,9 +51,11 @@ from extra_sources_2026 import (  # noqa: E402
     get_kejagung_rows,
     get_kemenham_rows,
     get_kemenhut_rows,
+    get_kemenimipas_rows,
     get_kemenkes_str_rows,
     get_kemenkum_rows,
     get_kemenlu_rows,
+    get_kementan_rows,
     get_ma_rows,
     get_polri_rows,
     get_sscasn_live_rows,
@@ -552,6 +554,8 @@ def main():
     polri_rows = get_polri_rows(extract_jenjang_tier, DATA_DIR / "polri_2026_verified.json")
     kemenhut_rows = get_kemenhut_rows(extract_jenjang_tier, DATA_DIR / "kemenhut_2026_verified.json")
     kemenlu_rows = get_kemenlu_rows(extract_jenjang_tier, DATA_DIR / "kemenlu_2026_verified.json")
+    kemenimipas_rows = get_kemenimipas_rows(extract_jenjang_tier, DATA_DIR / "kemenimipas_2026_verified.json")
+    kementan_rows = get_kementan_rows(extract_jenjang_tier, DATA_DIR / "kementan_2026_verified.json")
     live_agencies = {r["instansi_nm"].strip().lower() for r in sscasn_rows}
     live_agency_ids = {r["instansi_id"] for r in sscasn_rows}
 
@@ -561,6 +565,7 @@ def main():
         r for r in (
             rows + bssn_rows + kejagung_rows + kemenkes_rows + bpkp_rows
             + kemenkum_rows + ma_rows + kemenham_rows + polri_rows + kemenhut_rows + kemenlu_rows
+            + kemenimipas_rows + kementan_rows
         )
         if r["instansi_id"] not in live_agency_ids and r["instansi_nm"].strip().lower() not in live_agencies
     ]
@@ -596,8 +601,10 @@ def main():
     assert len(polri_rows) == 633 and sum(r["jumlah_formasi"] for r in polri_rows) == 750
     assert len(kemenhut_rows) == 3782 and sum(r["jumlah_formasi"] for r in kemenhut_rows) == 70000
     assert len(kemenlu_rows) == 24 and sum(r["jumlah_formasi"] for r in kemenlu_rows) == 285
-    assert len(rows) == 6495, f"Expected 6495 combined verified rows, got {len(rows)}"
-    assert sum(r["jumlah_formasi"] or 0 for r in rows) == 89232, "Total combined alokasi must be 89232!"
+    assert len(kemenimipas_rows) == 82 and sum(r["jumlah_formasi"] for r in kemenimipas_rows) == 10629
+    assert len(kementan_rows) == 1013 and sum(r["jumlah_formasi"] for r in kementan_rows) == 2364
+    assert len(rows) == 7547, f"Expected 7547 combined verified rows, got {len(rows)}"
+    assert sum(r["jumlah_formasi"] or 0 for r in rows) == 103274, "Total combined alokasi must be 103274!"
 
     # Enrich each 2026 row with verified CPNS 2024 historical benchmark & exam scores
     cmp_2024 = compute_2024_comparison_map(rows, DATA_DIR / "cpns2024.db")

@@ -117,13 +117,49 @@
     "catatan": "Data resmi SSCASN BKN Live lengkap nasional 1.660 kursi (1.510 Umum, 86 Lulusan Terbaik, 34 Disabilitas, 30 Putra/Putri Papua; Gaji Resmi BKN Rp 7,0–11,2 jt). Menggantikan sepenuhnya lampiran PDF parsial 6/69 halaman (94 baris / 175 kursi) tanpa duplikasi."
   },
   {
-    "file_name": "Kemenlu.pdf (PENGUMUMAN/00006/KP/11/2026/03)",
-    "status": "ingested_official_pdf",
+    "file_name": "api-rekrutmen.bkn.go.id/portal/api/spf + Kemenlu.pdf (PENGUMUMAN/00006/KP/11/2026/03)",
+    "status": "ingested_sscasn_live",
     "instansi": "Kementerian Luar Negeri",
-    "referensi": "Pengumuman Kemenlu No. PENGUMUMAN/00006/KP/11/2026/03 (KepmenPANRB No. 652/2026, 28 Nov 2026)",
+    "referensi": "SSCASN BKN Live + Pengumuman Kemenlu No. PENGUMUMAN/00006/KP/11/2026/03 (KepmenPANRB No. 652/2026)",
     "rows_ingested": 24,
     "kuota_ingested": 285,
-    "catatan": "Data resmi 26 hal. Kemenlu.pdf lengkap 14 jabatan / 24 baris / 285 kursi (273 Umum, 6 Putra/Putri Papua, 6 Penyandang Disabilitas — termasuk 120 Diplomat, 40 Penata Kanselerai, 40 Pranata Informasi Diplomatik, 25 Pengolah Data, 16 Auditor), lengkap uraian jabatan & estimasi penghasilan Lampiran I (Perpres 124/2018), syarat IPK >= 2,80 & bahasa asing Lampiran II. Akan digantikan otomatis oleh SSCASN Live begitu terbit tanpa duplikasi."
+    "catatan": "Data resmi SSCASN BKN Live lengkap 14 jabatan / 24 baris / 285 kursi (273 Umum, 6 Putra/Putri Papua, 6 Disabilitas) beserta Gaji Resmi BKN Rp 7,5–9,5 jt, uraian tugas, berkas unggah SSCASN, dan syarat bahasa Pengumuman 00006/KP/11/2026/03. Menggantikan ekstraksi Kemenlu.pdf pra-rilis tanpa duplikasi."
+  },
+  {
+    "file_name": "api-rekrutmen.bkn.go.id/portal/api/spf + Kemenkeu_fix.pdf (PENG-1/PANREK/2026)",
+    "status": "ingested_sscasn_live",
+    "instansi": "Kementerian Keuangan",
+    "referensi": "SSCASN BKN Live + Pengumuman Kemenkeu No. PENG-1/PANREK/2026 (KepmenPANRB No. 675/2026)",
+    "rows_ingested": 158,
+    "kuota_ingested": 1915,
+    "catatan": "Data resmi SSCASN BKN Live lengkap 158 baris / 1.915 kursi di 13 unit Eselon I (1.802 Umum, 41 Lulusan Terbaik, 39 Disabilitas, 33 Putra/Putri Papua) beserta Gaji Resmi BKN, batas usia spesifik jenjang (S-1/D-IV maks. 28 th; D-III 25 th; SLTA 22 th), dan bobot SKB PENG-1/PANREK/2026. Menggantikan 374 baris KepmenPANRB 675 pra-rilis tanpa duplikasi."
+  },
+  {
+    "file_name": "api-rekrutmen.bkn.go.id/portal/api/spf + BKKBN_pengumuman.pdf (7608/KP.02.02/B4/2026)",
+    "status": "ingested_sscasn_live",
+    "instansi": "Kemendukbangga / BKKBN",
+    "referensi": "SSCASN BKN Live + Pengumuman Kemendukbangga/BKKBN No. 7608/KP.02.02/B4/2026 (KepmenPANRB No. 650/2026)",
+    "rows_ingested": 173,
+    "kuota_ingested": 1049,
+    "catatan": "Data resmi SSCASN BKN Live lengkap 173 baris / 1.049 kursi (966 Umum, 52 Cum Laude, 21 Disabilitas, 10 Putra/Putri Papua; 938 PKB/PLKB & 111 Pelaksana) beserta Gaji Resmi BKN, syarat TOEFL >= 450 / IELTS >= 5,0, IPK >= 3,00, dan SKB 100% CAT BKN. Berkas BKKBN_lampiran_1 & 2.pdf identik sehingga tidak digandakan."
+  },
+  {
+    "file_name": "Kemenimipas.pdf (SDM/SA.02.01/19/2026)",
+    "status": "ingested_official_pdf",
+    "instansi": "Kementerian Imigrasi dan Pemasyarakatan",
+    "referensi": "Pengumuman Kepala BPSDM Kemenimipas No. SDM/SA.02.01/19/2026 (KepmenPANRB No. 648/2026, 27 Nov 2026)",
+    "rows_ingested": 82,
+    "kuota_ingested": 10629,
+    "catatan": "Data resmi 28 hal. Kemenimipas.pdf lengkap 64 jabatan (82 baris per jalur) / 10.629 kursi (10.289 Umum, 55 Lulusan Terbaik, 72 Putra/Putri Papua, 213 Disabilitas), lengkap syarat IPK >= 2,75, tinggi badan (SLTA >= 168/160 cm; D-III–S-2 >= 160/155 cm), dan bobot SKB per rumpun. Akan digantikan otomatis oleh SSCASN Live begitu terbit."
+  },
+  {
+    "file_name": "Kementan.pdf (B-3728/KP.110/A2/11/2026) + casn.pertanian.go.id",
+    "status": "ingested_official_portal",
+    "instansi": "Kementerian Pertanian",
+    "referensi": "Pengumuman Kementan No. B-3728/KP.110/A2/11/2026 & Portal Resmi casn.pertanian.go.id/2026/formasi (KepmenPANRB No. 656/2026)",
+    "rows_ingested": 1013,
+    "kuota_ingested": 2364,
+    "catatan": "Data resmi Portal CASN Kementan lengkap 1.013 baris / 2.364 kursi di 169 unit kerja & 73 jabatan (2.274 Umum, 90 Khusus) beserta uraian tugas & aturan Pengumuman B-3728/KP.110/A2/11/2026 (IPK S-2 >= 3,25; S-1/D-IV/D-III >= 3,00; SLTA >= 7,50). Akan digantikan otomatis oleh SSCASN Live begitu terbit."
   },
   {
     "file_name": "CPNS_Kemenkes_Info_STR_.pdf",

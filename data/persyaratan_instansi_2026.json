@@ -830,25 +830,291 @@
     ]
   },
   "KEMENKEU": {
-    "status_pengumuman": "menunggu_pengumuman",
-    "nomor_pengumuman": "Baru terbit KepmenPANRB No. 675 Tahun 2026 (Penetapan Kebutuhan 1.915 kursi)",
+    "status_pengumuman": "lengkap",
+    "nomor_pengumuman": "Pengumuman Panpus Rekrutmen CPNS Kemenkeu No. PENG-1/PANREK/2026 (29 November 2026 • KepmenPANRB No. 675/2026)",
     "portal_resmi": "https://rekrutmen.kemenkeu.go.id/",
-    "jadwal_pendaftaran": null,
-    "jadwal_ringkas": [],
-    "usia_ringkas": null,
-    "ipk_minimal": null,
-    "akreditasi": null,
+    "jadwal_pendaftaran": "29 November s.d. 21 Desember 2026",
+    "jadwal_ringkas": [
+      {
+        "tahap": "Pendaftaran SSCASN",
+        "tanggal": "29 Nov – 21 Des 2026"
+      },
+      {
+        "tahap": "Pengumuman Administrasi",
+        "tanggal": "5 – 8 Jan 2027"
+      },
+      {
+        "tahap": "Pelaksanaan SKD CAT",
+        "tanggal": "2 – 21 Feb 2027"
+      },
+      {
+        "tahap": "Pengumuman Hasil SKD",
+        "tanggal": "1 – 7 Mar 2027"
+      },
+      {
+        "tahap": "Pelaksanaan SKB CAT",
+        "tanggal": "30 Mar – 6 Apr 2027"
+      },
+      {
+        "tahap": "Pelaksanaan SKB Non-CAT",
+        "tanggal": "3 – 12 Apr 2027"
+      },
+      {
+        "tahap": "Pengumuman Hasil Akhir",
+        "tanggal": "15 – 20 Apr 2027"
+      }
+    ],
+    "usia_ringkas": "Saat mendaftar: S-1/D-IV 18–28 th; D-III 18–25 th (Masinis/Mualim II Kapal 18–30 th); SLTA 18–22 th (Juru Mesin/Kelasi Kapal 18–28 th); Disabilitas & Putra/Putri Papua 18–35 th (S-1 & SLTA)",
+    "ipk_minimal": "S-1/D-IV & D-III Umum/Cum Laude min. 3,00 (skala 4,00); Disabilitas/Papua & D-III Kapal DJBC min. 2,65; SLTA rata-rata Ujian Tertulis min. 7,00/10 (Juru Mesin/Kelasi Kapal & Papua Petugas Lalu Lintas min. 6,50)",
+    "akreditasi": "PT dalam negeri &/atau prodi terakreditasi BAN-PT/LAM pada tanggal kelulusan di ijazah (Cum Laude wajib PT A/Unggul DAN prodi A/Unggul); PTLN wajib penyetaraan ijazah & konversi IPK Kemendiktisaintek/Kemenag; SLTA terdaftar di Kemendikdasmen/Kemenag.",
     "syarat_bahasa": null,
-    "syarat_fisik_khusus": null,
-    "ikatan_dinas": null,
-    "berkas_wajib": [],
-    "berkas_khusus_jalur": {},
-    "tahapan_skb": null,
-    "catatan_penting": "Pengumuman pendaftaran resmi CPNS 2026 Kementerian Keuangan (batas usia, IPK minimal, syarat TOEFL, daftar berkas unggah, dan jadwal SKB) belum diterbitkan. Data yang tampil saat ini bersumber dari KepmenPANRB No. 675/2026 (rincian alokasi 1.915 kursi). Pantau https://rekrutmen.kemenkeu.go.id/ dan https://sscasn.bkn.go.id.",
+    "syarat_fisik_khusus": "Khusus DJBC (Petugas Lalu Lintas & Awak Kapal): tinggi min. 165 cm (P) / 157 cm (W), Awak Kapal min. 163 cm (khusus laki-laki), IMT 17–29,9, tidak buta warna, kacamata/lensa maks. 2 dioptri, bebas tato/tindik di luar telinga maks. 1 pasang (W), lulus EKG jantung & observasi kusta (+ penyakit kelamin & sertifikat BST aktif untuk Awak Kapal). Disabilitas tidak melamar di DJBC.",
+    "ikatan_dinas": "Bersedia ditempatkan di seluruh wilayah NKRI atau negara lain sesuai kebutuhan, dan tidak mengajukan pindah ke instansi lain dengan alasan pribadi paling singkat 5 tahun sejak diangkat CPNS.",
+    "berkas_wajib": [
+      "Transkrip nilai asli (bukan legalisir) + sertifikat/tangkapan layar akreditasi PT dan/atau prodi saat kelulusan dari PDDikti/BAN-PT digabung 1 PDF scan berwarna (PTLN: penyetaraan ijazah & konversi IPK)",
+      "Scan berwarna Surat Lamaran & Pernyataan ditujukan kepada Menteri Keuangan dari SSCASN, tanda tangan basah/elektronik + meterai tempel atau e-meterai Rp10.000",
+      "Sertifikat keterampilan Basic Safety Training (BST) yang masih berlaku saat pendaftaran — khusus pelamar Masinis II, Mualim II, Juru Mesin, & Kelasi Kapal Kelas I"
+    ],
+    "berkas_khusus_jalur": {
+      "LULUSAN TERBAIK": [
+        "Sertifikat/tangkapan layar PDDikti atau BAN-PT yang membuktikan PT terakreditasi A/Unggul DAN program studi terakreditasi A/Unggul pada saat kelulusan (PTLN: penyetaraan ijazah & kesetaraan cum laude), digabung 1 PDF"
+      ],
+      "PENYANDANG DISABILITAS": [
+        "Surat keterangan dokter RS pemerintah/Puskesmas yang menerangkan jenis dan derajat kedisabilitasan",
+        "Tautan video singkat kegiatan sehari-hari dalam menjalankan aktivitas sesuai jabatan yang dilamar (diisi di SSCASN)"
+      ],
+      "PUTRA/PUTRI PAPUA": [
+        "Akta kelahiran atau surat keterangan lahir",
+        "Surat keterangan dari Kepala Desa/Kepala Suku/Ketua Adat/Majelis Rakyat Papua"
+      ]
+    },
+    "tahapan_skb": "SKB (60% nilai akhir): SKB CAT BKN (50%, tidak menggugurkan) + Psikotes (30%, sistem gugur) + Tes Kesehatan dan Kebugaran / TKK (20%, sistem gugur). Penambahan atau pemeringkatan akhir mengikuti PermenPANRB No. 18/2026 & nilai SKD 2024 dapat digunakan.",
+    "catatan_penting": "Data 158 baris / 1.915 kursi (1.802 Umum, 41 Lulusan Terbaik, 39 Disabilitas, 33 Putra/Putri Papua) di 13 Unit Eselon I bersumber langsung dari SSCASN Live & PENG-1/PANREK/2026 (KepmenPANRB 675/2026). Kontak resmi Kemenkeu: Call Center 134 / surel kemenkeu.prime@kemenkeu.go.id.",
     "dokumen_pdf": [
+      {
+        "label": "Pengumuman PENG-1/PANREK/2026 (PDF)",
+        "url": "https://drive.google.com/file/d/1ma5W2WfQR01Px5XWDvIh_p5hjUaiNUIO/view"
+      },
       {
         "label": "KepmenPANRB 675/2026 Kemenkeu (PDF)",
         "url": "https://drive.google.com/file/d/1khK5zOtryNUrw1iKvkwCs9Gs5Lo_6Do9/view"
+      }
+    ]
+  },
+  "BKKBN": {
+    "status_pengumuman": "lengkap",
+    "nomor_pengumuman": "Pengumuman Kemendukbangga/BKKBN No. 7608/KP.02.02/B4/2026 (28 November 2026 • KepmenPANRB No. 650/2026)",
+    "portal_resmi": "https://www.kemendukbangga.go.id",
+    "jadwal_pendaftaran": "27 November s.d. 21 Desember 2026",
+    "jadwal_ringkas": [
+      {
+        "tahap": "Pendaftaran SSCASN",
+        "tanggal": "27 Nov – 21 Des 2026"
+      },
+      {
+        "tahap": "Hasil Administrasi",
+        "tanggal": "5 – 8 Jan 2027"
+      },
+      {
+        "tahap": "Pelaksanaan SKD CAT",
+        "tanggal": "2 – 21 Feb 2027"
+      },
+      {
+        "tahap": "Pengumuman Hasil SKD",
+        "tanggal": "1 – 7 Mar 2027"
+      },
+      {
+        "tahap": "Pelaksanaan SKB CAT",
+        "tanggal": "30 Mar – 6 Apr 2027"
+      },
+      {
+        "tahap": "Pengumuman Hasil Akhir",
+        "tanggal": "15 – 20 Apr 2027"
+      }
+    ],
+    "usia_ringkas": "18 – 35 tahun pada saat melamar PNS",
+    "ipk_minimal": "S-2/S-1/D-IV/D-III Umum & Disabilitas min. 3,00 (skala 4,00); Putra/Putri Papua min. 2,75; Cum Laude berpredikat Dengan Pujian & IPK min. 3,51.",
+    "akreditasi": "PT dalam negeri &/atau prodi terakreditasi saat kelulusan pada tanggal ijazah (Cum Laude wajib PT A/Unggul DAN prodi A/Unggul); PTLN wajib penyetaraan ijazah & konversi IPK Kemendiktisaintek/Kemenag.",
+    "syarat_bahasa": "Wajib sertifikat TOEFL (ITP atau prediction) skor min. 450 atau IELTS min. 5,0 yang diperoleh dalam 2 tahun terakhir (dikecualikan bagi kebutuhan khusus Putra/Putri Papua).",
+    "syarat_fisik_khusus": "Sehat jasmani dan rohani sesuai persyaratan jabatan.",
+    "ikatan_dinas": "Tidak mengajukan pindah ke Instansi Pemerintah lain dengan alasan pribadi paling singkat 5 tahun sejak diangkat CPNS; sanksi mengundurkan diri setelah lulus/NIP: dilarang melamar ASN 2 tahun anggaran berikutnya.",
+    "berkas_wajib": [
+      "Scan berwarna asli Surat Lamaran dan Surat Pernyataan yang diunduh dari SSCASN, tanda tangan basah/elektronik + meterai tempel atau e-meterai Rp10.000",
+      "Scan berwarna asli Transkrip Nilai (lulusan LN: penyetaraan kualifikasi pendidikan & konversi nilai IPK)",
+      "Bukti akreditasi perguruan tinggi dari PDDikti atau BAN-PT / LAM saat kelulusan",
+      "Sertifikat TOEFL (ITP/prediction) min. 450 atau IELTS min. 5,0 terbit <= 2 tahun terakhir (dikecualikan Putra/Putri Papua)"
+    ],
+    "berkas_khusus_jalur": {
+      "LULUSAN TERBAIK": [
+        "Transkrip nilai berpredikat Dengan Pujian (cum laude) dengan IPK min. 3,51",
+        "Bukti akreditasi PT A/Unggul DAN Prodi A/Unggul saat kelulusan (PTLN: penyetaraan ijazah & kesetaraan cum laude)"
+      ],
+      "PENYANDANG DISABILITAS": [
+        "Surat keterangan resmi dokter RS Pemerintah/Puskesmas yang menerangkan jenis dan derajat kedisabilitasan",
+        "Tautan video singkat kegiatan sehari-hari sesuai jabatan yang dilamar (dapat diakses Panitia Seleksi)"
+      ],
+      "PUTRA/PUTRI PAPUA": [
+        "Akta kelahiran atau surat keterangan lahir yang bersangkutan",
+        "Surat keterangan dari Kepala Desa/Kepala Suku"
+      ]
+    },
+    "tahapan_skb": "SKB 100% menggunakan Computer Assisted Test (CAT) BKN (bobot akhir SKD 40% : SKB 60%); nilai SKD 2024 dapat digunakan kembali.",
+    "catatan_penting": "Data 173 baris / 1.049 kursi (938 PKB/PLKB + 111 Non-PKB/Pelaksana; 966 Umum, 52 Cum Laude, 21 Disabilitas, 10 Papua) diambil langsung dari SSCASN Live 2026 & 100% identik Pengumuman 7608/KP.02.02/B4/2026. Helpdesk Telegram resmi: 0878-9475-6585 (Senin–Jumat 09.00–15.00 WIB).",
+    "dokumen_pdf": [
+      {
+        "label": "Pengumuman BKKBN 7608/2026 (PDF)",
+        "url": "https://drive.google.com/file/d/1x7p-fBTnA1nRnZwB4JQ7AhpcYBoT82mS/view"
+      },
+      {
+        "label": "Lampiran I & Folder BKKBN",
+        "url": "https://drive.google.com/drive/folders/1qVFYYTbPVzv8j2GgMtFazqGsZ8K5Byf7"
+      }
+    ]
+  },
+  "KEMENIMIPAS": {
+    "status_pengumuman": "lengkap",
+    "nomor_pengumuman": "Pengumuman Kepala BPSDM Kemenimipas No. SDM/SA.02.01/19/2026 (27 November 2026 • KepmenPANRB No. 648/2026)",
+    "portal_resmi": "https://seleksicasn.kemenimipas.go.id/",
+    "jadwal_pendaftaran": "27 November s.d. 21 Desember 2026",
+    "jadwal_ringkas": [
+      {
+        "tahap": "Pendaftaran SSCASN",
+        "tanggal": "27 Nov – 21 Des 2026"
+      },
+      {
+        "tahap": "Pengumuman Administrasi",
+        "tanggal": "5 – 8 Jan 2027"
+      },
+      {
+        "tahap": "Pelaksanaan SKD CAT",
+        "tanggal": "2 – 21 Feb 2027"
+      },
+      {
+        "tahap": "Pengumuman Hasil SKD",
+        "tanggal": "1 – 7 Mar 2027"
+      },
+      {
+        "tahap": "Pelaksanaan SKB CAT",
+        "tanggal": "30 Mar – 6 Apr 2027"
+      },
+      {
+        "tahap": "Pelaksanaan SKB Non-CAT",
+        "tanggal": "3 – 12 Apr 2027"
+      },
+      {
+        "tahap": "Pengumuman Hasil Akhir",
+        "tanggal": "15 – 20 Apr 2027"
+      }
+    ],
+    "usia_ringkas": "18 – 35 tahun pada saat melamar (terhitung per 21 Desember 2026)",
+    "ipk_minimal": "S-2, Dokter, S-1, D-IV, & D-III min. IPK 2,75 (skala 4,00); SLTA/SMA/SMK/MA/MAK/Paket C memenuhi syarat ijazah terdaftar.",
+    "akreditasi": "PT dan/atau prodi terakreditasi saat kelulusan; Cum Laude wajib PT & Prodi A/Unggul pada tahun kelulusan (lulus >= 28 Aug 2025 wajib lampirkan dokumen kriteria cum laude PT sesuai Permendiktisaintek 39/2025).",
+    "syarat_bahasa": null,
+    "syarat_fisik_khusus": "Tinggi badan min.: SLTA 168 cm (P) / 160 cm (W); S-2/Dokter/S-1/D-IV/D-III 160 cm (P) / 155 cm (W) (dikecualikan Disabilitas derajat <= 1). Pemeriksa Keimigrasian, Analis Keimigrasian, Pengaman/Pembina Keamanan/Pembimbing Pemasyarakatan: tidak buta warna & tidak pernah patah tulang yang mengganggu tugas. Nakes: tidak buta warna total/parsial. Pria tidak bertato/bertindik; Wanita tidak bertato & maks. 1 tindik tiap telinga (kecuali adat).",
+    "ikatan_dinas": "Bersedia ditempatkan pada unit kerja Kemenimipas di seluruh wilayah Indonesia; mengundurkan diri setelah lulus akhir / mendapat NIP dikenai sanksi tidak boleh melamar ASN 2 tahun anggaran berikutnya.",
+    "berkas_wajib": [
+      "Scan berwarna e-KTP atau Surat Keterangan perekaman kependudukan asli",
+      "Transkrip Nilai/Daftar Nilai asli scan berwarna (PTLN/Sekolah LN wajib dokumen penyetaraan dari kementerian berwenang)",
+      "Surat Pernyataan format seleksicasn.kemenimipas.go.id (ketik komputer, tinta hitam + meterai tempel/e-meterai Rp10.000, scan berwarna)",
+      "Bukti akreditasi PT & Prodi pada tahun kelulusan (tangkapan layar BAN-PT Bianglala / surat akreditasi / penyetaraan LN) — khusus S-2/S-1/D-IV/D-III",
+      "Sertifikat profesi dan/atau STR wajib bagi pelamar jabatan fungsional Tenaga Kesehatan"
+    ],
+    "berkas_khusus_jalur": {
+      "LULUSAN TERBAIK": [
+        "Predikat cum laude di ijazah/transkrip + dokumen kriteria cum laude PT bila lulus mulai 28 Agustus 2025 (Permendiktisaintek 39/2025)",
+        "Dokumen bukti PT dan Prodi terakreditasi A/Unggul pada tahun kelulusan (tidak digabung dengan ijazah/transkrip)"
+      ],
+      "PENYANDANG DISABILITAS": [
+        "Surat keterangan dokter RS Pemerintah/Puskesmas/TNI/Polri menerangkan jenis & derajat disabilitas (maks. derajat 1)",
+        "Tautan video YouTube kegiatan sehari-hari sesuai jabatan dilamar (input di sub-menu Biodata Diri Profil SSCASN)"
+      ],
+      "PUTRA/PUTRI PAPUA": [
+        "Akta kelahiran atau surat keterangan lahir dari Disdukcapil",
+        "Surat keterangan Lurah/Kepala Desa/Kepala Suku/Ketua MRP menerangkan keturunan asli Papua"
+      ]
+    },
+    "tahapan_skb": "SKB (60% nilai akhir): (1) Umum & SLTA lain: CAT 70% + Kesehatan 20% (gugur) + Wawancara 10%; (2) Pranata Komputer & Widyaiswara: CAT 50% + Praktik Kerja 30% + Kesehatan 15% (gugur) + Wawancara 5%; (3) Pemeriksa Keimigrasian Pemula & Pengaman Pemasyarakatan Pemula: CAT 50% + Kesamaptaan 30% (gugur) + Kesehatan 10% (gugur) + Wawancara 10%.",
+    "catatan_penting": "Data 64 jabatan (82 baris per jalur) / 10.629 kursi (10.289 Umum, 55 Cum Laude, 72 Papua, 213 Disabilitas) diambil dari Pengumuman SDM/SA.02.01/19/2026. Menunggu integrasi ke portal live SSCASN. Helpdesk resmi: WA +62851-1765-0432 / seleksicasn@kemenimipas.go.id.",
+    "dokumen_pdf": [
+      {
+        "label": "Pengumuman Kemenimipas 2026 (PDF)",
+        "url": "https://drive.google.com/file/d/17e22hXh9kqEbEu6J7lcAzKTz7l-w_BjQ/view"
+      },
+      {
+        "label": "Folder Kemenimipas",
+        "url": "https://drive.google.com/drive/folders/1MPSSxi-O0WYwPwrU7e2UshrHszzZ5PcO"
+      }
+    ]
+  },
+  "KEMENTAN": {
+    "status_pengumuman": "lengkap",
+    "nomor_pengumuman": "Pengumuman Kementan No. B-3728/KP.110/A2/11/2026 (26 November 2026 • KepmenPANRB No. 656/2026)",
+    "portal_resmi": "https://casn.pertanian.go.id",
+    "jadwal_pendaftaran": "27 November s.d. 21 Desember 2026",
+    "jadwal_ringkas": [
+      {
+        "tahap": "Pendaftaran SSCASN",
+        "tanggal": "27 Nov – 21 Des 2026"
+      },
+      {
+        "tahap": "Pengumuman Administrasi",
+        "tanggal": "5 – 8 Jan 2027"
+      },
+      {
+        "tahap": "Pelaksanaan SKD CAT",
+        "tanggal": "2 – 21 Feb 2027"
+      },
+      {
+        "tahap": "Pengumuman Hasil SKD",
+        "tanggal": "1 – 7 Mar 2027"
+      },
+      {
+        "tahap": "Pelaksanaan SKB CAT",
+        "tanggal": "30 Mar – 6 Apr 2027"
+      },
+      {
+        "tahap": "Pelaksanaan SKB Non-CAT",
+        "tanggal": "3 – 12 Apr 2027"
+      },
+      {
+        "tahap": "Pengumuman Hasil Akhir",
+        "tanggal": "15 – 20 Apr 2027"
+      }
+    ],
+    "usia_ringkas": "18 – 35 tahun pada saat melamar",
+    "ipk_minimal": "S-2 min. 3,25; S-1/D-IV/D-III min. 3,00 (termasuk Disabilitas & Putra/Putri Papua); SLTA/sederajat rata-rata nilai ijazah min. 7,50 (skala 10) atau 75,00 (skala 100).",
+    "akreditasi": "PT dan/atau prodi terakreditasi BAN-PT/PDDikti saat kelulusan (Cum Laude wajib PT & Prodi A/Unggul saat kelulusan); PTLN wajib penyetaraan ijazah & konversi IPK Kemendiktisaintek/Kemenag.",
+    "syarat_bahasa": null,
+    "syarat_fisik_khusus": "Sehat jasmani & rohani serta bebas NAPZA (Surat Bebas NAPZA RS Pemerintah dilengkapi setelah lulus akhir). JF Tenaga Kesehatan wajib STR sesuai SE HK.02.02/F/4023/2026; JF Guru wajib Sertifikat Pendidik (Serdik) linier sesuai Kepdirjen GTK No. 59/2026.",
+    "ikatan_dinas": "Mengundurkan diri setelah lulus tahap akhir/NIP atau pindah ketentuan mengikuti PermenPANRB 18/2026.",
+    "berkas_wajib": [
+      "Surat Lamaran berisi pernyataan ditandatangani (tinta basah/elektronik) + meterai tempel atau e-meterai Rp10.000 (PDF)",
+      "Transkrip Nilai/Ijazah sesuai persyaratan & bukti akreditasi PT/prodi dari BAN-PT/PDDikti bila belum tercantum pada transkrip (PTLN: penyetaraan)",
+      "STR aktif (wajib bagi JF Kesehatan sesuai SE HK.02.02/F/4023/2026) atau Sertifikat Pendidik linier (wajib bagi JF Guru)"
+    ],
+    "berkas_khusus_jalur": {
+      "LULUSAN TERBAIK": [
+        "Transkrip nilai asli mencantumkan kata Dengan Pujian (cum laude) & bukti PT + Prodi A/Unggul (PTLN: kesetaraan cum laude)"
+      ],
+      "PENYANDANG DISABILITAS": [
+        "Surat keterangan asli dokter RS pemerintah/Puskesmas menerangkan jenis & derajat disabilitas",
+        "Tautan video singkat (3–5 menit) kegiatan sehari-hari menjalankan tugas jabatan di YouTube/Drive/Dropbox"
+      ],
+      "PUTRA/PUTRI PAPUA": [
+        "Akta kelahiran atau surat keterangan lahir asli",
+        "Surat keterangan asli dari Kepala Desa/Kepala Suku/Kepala Kelurahan"
+      ]
+    },
+    "tahapan_skb": "SKD 40% & SKB 60% (SKB CAT BKN dan SKB Non-CAT; rincian pembobotan per komponen mengikuti pengumuman lanjutan Kementan/Panselnas). Nilai SKD 2024 dapat digunakan kembali.",
+    "catatan_penting": "Data 1.013 baris / 2.364 kursi di 169 unit kerja & 73 jabatan (2.274 Umum, 90 Khusus) bersumber langsung dari portal resmi https://casn.pertanian.go.id/2026/formasi & Pengumuman B-3728/KP.110/A2/11/2026. Helpdesk: WA/HP 082123443490 / casn@pertanian.go.id.",
+    "dokumen_pdf": [
+      {
+        "label": "Pengumuman Kementan B-3728 (PDF)",
+        "url": "https://drive.google.com/file/d/1K9c-2cdpFoTxJjMlR6GS84aIk-XhwnN_/view"
+      },
+      {
+        "label": "Portal Formasi Kementan",
+        "url": "https://casn.pertanian.go.id/2026/formasi"
       }
     ]
   },

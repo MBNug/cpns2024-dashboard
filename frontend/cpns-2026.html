@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CPNS 2026 Explorer — Data Awal &amp; Live SSCASN (15 Instansi Terverifikasi)</title>
-  <meta name="description" content="Eksplorasi formasi CPNS 2026 terverifikasi dari portal live SSCASN BKN (Kemenhut, MA RI, KKP, BPKP, Kejaksaan Agung, BGN, Kemenkum, Kemenham, Kemenkop, BPK, Polri, BSSN), KepmenPANRB Kemenkeu, Pengumuman Kemenlu, dan acuan STR Kemenkes (6.495 baris, 89.232 kursi teralokasi)." />
+  <title>CPNS 2026 Explorer — Data Awal &amp; Live SSCASN (18 Instansi Terverifikasi)</title>
+  <meta name="description" content="Eksplorasi formasi CPNS 2026 terverifikasi dari portal live SSCASN BKN (15 instansi termasuk Kemenhut, MA RI, KKP, BPKP, Kemenkeu, Kejaksaan Agung, BGN, Kemenkum, BKKBN, Kemenham, Kemenkop, BPK, Polri, Kemenlu, BSSN), Pengumuman Kemenimipas &amp; Kementan, serta acuan STR Kemenkes (7.547 baris, 103.274 kursi teralokasi)." />
   <link rel="icon" type="image/png" href="/static/favicon.png?v=20261127" />
   <link rel="stylesheet" href="/static/css/app.css?v=20261128n" />
   <script>
@@ -105,7 +105,7 @@
         <span id="kpi-total-pelamar" class="ticker-value">—</span>
       </div>
       <div class="ticker-divider" aria-hidden="true"></div>
-      <div class="ticker-metric ticker-metric-desktop" title="Median kisaran gaji resmi yang sudah dipublikasikan (12 instansi SSCASN Live)">
+      <div class="ticker-metric ticker-metric-desktop" title="Median kisaran gaji resmi yang sudah dipublikasikan (15 instansi SSCASN Live)">
         <span class="ticker-label">Gaji Resmi</span>
         <span id="kpi-median-gaji" class="ticker-value">—</span>
       </div>
@@ -114,8 +114,8 @@
         <span class="ticker-label">Rasio</span>
         <span id="kpi-avg-rasio" class="ticker-value">—</span>
       </div>
-      <a href="#section-sumber-data" class="badge badge-accent" title="SSCASN Live (Kemenhut, MA RI, KKP, BPKP, Kejaksaan Agung, BGN, Kemenkum, Kemenham, Kemenkop, BPK, Polri, BSSN) • KepmenPANRB 675 (Kemenkeu) • Pengumuman 00006 (Kemenlu) • SE Kemenkes HK.02.02 — Klik untuk rincian sumber">
-        <span id="kpi-source-badge">15 Instansi Resmi • 2026</span>
+      <a href="#section-sumber-data" class="badge badge-accent" title="15 Instansi SSCASN Live + Kemenimipas (SDM/SA.02.01/19/2026) + Kementan (B-3728/KP.110/A2/11/2026) + SE Kemenkes HK.02.02 — Klik untuk rincian sumber">
+        <span id="kpi-source-badge">18 Instansi Resmi • 2026</span>
       </a>
     </section>
 
@@ -461,24 +461,27 @@
 
       <div class="reference-split">
         <div class="reference-col">
-          <h3>Sumber Data Masuk ke Database (6.495 Baris / 89.232 Kursi)</h3>
+          <h3>Sumber Data Masuk ke Database (7.547 Baris / 103.274 Kursi)</h3>
           <p class="prose-measure">
-            Seluruh entri diambil langsung dari API resmi SSCASN BKN dan dokumen pengumuman/penetapan resmi instansi tanpa duplikasi maupun angka estimasi fiktif.
+            Seluruh entri diambil langsung dari API resmi SSCASN BKN dan dokumen pengumuman/portal resmi instansi tanpa duplikasi maupun angka estimasi fiktif.
           </p>
           <ul class="spec-list">
             <li><span>Kementerian Kehutanan (SSCASN Live + Pengumuman PG.2/MENHUT/2026) <span class="source-pdf-links"><a class="source-pdf-chip" href="https://drive.google.com/file/d/1-S0GvSjtHez89uQAGJYVFHxFWDpkQk0S/view" target="_blank" rel="noopener noreferrer">PDF Pengumuman ↗</a><a class="source-pdf-chip" href="https://drive.google.com/file/d/1uoOGQ_PPwd9SmG_PU7eYTeKuuGQ2IAw9/view" target="_blank" rel="noopener noreferrer">PDF Lampiran ↗</a></span></span><strong>3.782 baris / 70.000 kursi (3 jalur • 32 jabatan • Gaji BKN Rp 2,18–8,50 jt • lengkap berkas SSCASN)</strong></li>
+            <li><span>Kementerian Imigrasi dan Pemasyarakatan (Pengumuman SDM/SA.02.01/19/2026) <span class="source-pdf-links"><a class="source-pdf-chip" href="https://drive.google.com/file/d/17e22hXh9kqEbEu6J7lcAzKTz7l-w_BjQ/view" target="_blank" rel="noopener noreferrer">PDF Pengumuman ↗</a></span></span><strong>82 baris (64 jabatan) / 10.629 kursi (4 jalur • IPK ≥ 2,75 • syarat tinggi badan &amp; bobot SKB per rumpun)</strong></li>
             <li><span>Mahkamah Agung RI (SSCASN Live + Pengumuman 34/SEK/2026) <span class="source-pdf-links"><a class="source-pdf-chip" href="https://drive.google.com/file/d/1BHGKLLqXtcqIOHDxQojkTUPUuhyz8L7H/view" target="_blank" rel="noopener noreferrer">PDF Pengumuman ↗</a></span></span><strong>22 baris / 4.430 kursi (3 jalur • Gaji BKN Rp 2,5–10,9 jt)</strong></li>
+            <li><span>Kementerian Pertanian (Portal CASN Kementan + B-3728/KP.110/A2/11/2026) <span class="source-pdf-links"><a class="source-pdf-chip" href="https://drive.google.com/file/d/1K9c-2cdpFoTxJjMlR6GS84aIk-XhwnN_/view" target="_blank" rel="noopener noreferrer">PDF Pengumuman ↗</a><a class="source-pdf-chip" href="https://casn.pertanian.go.id/2026/formasi" target="_blank" rel="noopener noreferrer">Portal Formasi ↗</a></span></span><strong>1.013 baris / 2.364 kursi (4 jalur • 169 unit kerja • IPK S-1 ≥ 3,00 / SLTA ≥ 7,50 • lengkap deskripsi tugas)</strong></li>
             <li><span>Kementerian Kelautan dan Perikanan (SSCASN Live + Pengumuman B.1389/SJ/KP.310/XI/2026) <span class="source-pdf-links"><a class="source-pdf-chip" href="https://drive.google.com/file/d/1btiAlkFoSraqFU4ZXgFuh9NtIpJ--64T/view" target="_blank" rel="noopener noreferrer">PDF Pengumuman ↗</a></span></span><strong>606 baris / 2.132 kursi (3 jalur • Gaji BKN Rp 5,0–8,8 jt • lengkap syarat &amp; bobot SKB)</strong></li>
             <li><span>BPKP (SSCASN Live + Pengumuman KP.00.01/PENG-2/SU/02/2026) <span class="source-pdf-links"><a class="source-pdf-chip" href="https://drive.google.com/file/d/1kMNvnHQoawYmtjMMbZz0bnz1-AUECk3C/view" target="_blank" rel="noopener noreferrer">PDF Pengumuman ↗</a><a class="source-pdf-chip" href="https://drive.google.com/file/d/1Kk0-ivuNoK6T8L_3PPtfCARZsOtbj1XG/view" target="_blank" rel="noopener noreferrer">PDF Rincian ↗</a></span></span><strong>27 baris / 2.007 kursi (Umum &amp; Disabilitas • Gaji BKN Rp 7,7–11,5 jt)</strong></li>
-            <li><span>Kementerian Keuangan (KepmenPANRB 675/2026) <span class="source-pdf-links"><a class="source-pdf-chip" href="https://drive.google.com/file/d/1khK5zOtryNUrw1iKvkwCs9Gs5Lo_6Do9/view" target="_blank" rel="noopener noreferrer">PDF KepmenPANRB ↗</a></span></span><strong>374 baris / 1.915 kursi (19 Nov 2026 • lengkap 35 hal. lampiran)</strong></li>
+            <li><span>Kementerian Keuangan (SSCASN Live + PENG-1/PANREK/2026) <span class="source-pdf-links"><a class="source-pdf-chip" href="https://drive.google.com/file/d/1ma5W2WfQR01Px5XWDvIh_p5hjUaiNUIO/view" target="_blank" rel="noopener noreferrer">PDF Pengumuman ↗</a><a class="source-pdf-chip" href="https://drive.google.com/file/d/1khK5zOtryNUrw1iKvkwCs9Gs5Lo_6Do9/view" target="_blank" rel="noopener noreferrer">PDF KepmenPANRB ↗</a></span></span><strong>158 baris / 1.915 kursi (4 jalur • 13 Eselon I • Gaji Resmi BKN • usia S-1 ≤ 28 th • SKB CAT/Psikotes/TKK)</strong></li>
             <li><span>Kejaksaan Agung (SSCASN Live • Kejaksaan RI) <span class="source-pdf-links"><a class="source-pdf-chip" href="https://drive.google.com/file/d/1q3_jjfENLYGiQO2mh4LHR_uJCXhKHJQZ/view" target="_blank" rel="noopener noreferrer">PDF Pengumuman ↗</a><a class="source-pdf-chip" href="https://drive.google.com/file/d/1fU_-yMknZRKFvKDS6p_f-rO1S9OF7-2R/view" target="_blank" rel="noopener noreferrer">PDF Lampiran ↗</a></span></span><strong>30 baris / 1.660 kursi lengkap nasional (4 jalur • Gaji BKN Rp 7,0–11,2 jt)</strong></li>
             <li><span>Badan Gizi Nasional / BGN (SSCASN Live + Pengumuman 001/PANSELNAS.BGN/XI/2026) <span class="source-pdf-links"><a class="source-pdf-chip" href="https://drive.google.com/file/d/1kA5KjCXSooqqQ-gfafmwCRslCJ-wyrkX/view" target="_blank" rel="noopener noreferrer">PDF Pengumuman ↗</a><a class="source-pdf-chip" href="https://www.bgn.go.id/news/pengumuman/pengumuman-seleksi-cpns-badan-gizi-nasional-tahun-anggaran-2026" target="_blank" rel="noopener noreferrer">Portal BGN ↗</a></span></span><strong>552 baris / 1.618 kursi (4 jalur • KPPG Kelas II &amp; Pusat • Gaji BKN Rp 6,36–8,73 jt • IPK ≥ 3,00 / 2,75)</strong></li>
             <li><span>Kementerian Hukum (SSCASN Live + Pengumuman SEK.2-KP.02.01-326) <span class="source-pdf-links"><a class="source-pdf-chip" href="https://drive.google.com/file/d/1TDsFzTa1hPysYuEUpjepMpf1fHeOd97M/view" target="_blank" rel="noopener noreferrer">PDF Pengumuman ↗</a></span></span><strong>53 baris / 1.297 kursi (4 jalur • Gaji BKN Rp 5,3–9,8 jt)</strong></li>
+            <li><span>Kemendukbangga / BKKBN (SSCASN Live + Pengumuman 7608/KP.02.02/B4/2026) <span class="source-pdf-links"><a class="source-pdf-chip" href="https://drive.google.com/file/d/1x7p-fBTnA1nRnZwB4JQ7AhpcYBoT82mS/view" target="_blank" rel="noopener noreferrer">PDF Pengumuman ↗</a><a class="source-pdf-chip" href="https://drive.google.com/drive/folders/1qVFYYTbPVzv8j2GgMtFazqGsZ8K5Byf7" target="_blank" rel="noopener noreferrer">Lampiran PDF ↗</a></span></span><strong>173 baris / 1.049 kursi (4 jalur • Gaji Resmi BKN • TOEFL ≥ 450 / IELTS ≥ 5,0 • SKB 100% CAT)</strong></li>
             <li><span>Kementerian Hak Asasi Manusia (SSCASN Live + Pengumuman SEK-1143/2026) <span class="source-pdf-links"><a class="source-pdf-chip" href="https://drive.google.com/file/d/1JrCTathhkMBSUOfRymFGKIV3fpez6H0e/view" target="_blank" rel="noopener noreferrer">PDF Pengumuman ↗</a></span></span><strong>16 baris / 1.000 kursi (4 jalur • Gaji BKN Rp 5,3–9,4 jt • lengkap berkas SSCASN)</strong></li>
             <li><span>Kementerian Koperasi (SSCASN Live) <span class="source-pdf-links"><a class="source-pdf-chip" href="https://drive.google.com/file/d/1c37Fr9rhwUwGVyX-PeS1ppmRO_MDvRmG/view" target="_blank" rel="noopener noreferrer">PDF Pengumuman ↗</a></span></span><strong>274 baris / 986 kursi (4 jalur • Gaji BKN Rp 5,0–8,3 jt)</strong></li>
             <li><span>Badan Pemeriksa Keuangan (SSCASN Live + Pengumuman 01/2026) <span class="source-pdf-links"><a class="source-pdf-chip" href="https://drive.google.com/file/d/15oGg5Z8TrJN2XaF3eq5t89kJ06GKZ5TD/view" target="_blank" rel="noopener noreferrer">PDF Pengumuman ↗</a><a class="source-pdf-chip" href="https://drive.google.com/drive/folders/1ZRhQlmyKExtTYMi10ROXwl2vOw_pSpzA" target="_blank" rel="noopener noreferrer">Format Surat ↗</a></span></span><strong>51 baris / 952 kursi (Umum, Disabilitas, Papua • Gaji BKN Rp 13–19 jt)</strong></li>
             <li><span>Kepolisian Negara RI / Polri (SSCASN Live + Peng/33/XI/KEP./2026) <span class="source-pdf-links"><a class="source-pdf-chip" href="https://drive.google.com/file/d/1qwWN16wWaKMJ-HgpoEut7TX3GJJDSjC4/view" target="_blank" rel="noopener noreferrer">PDF Pengumuman ↗</a><a class="source-pdf-chip" href="https://drive.google.com/drive/folders/1yAzAmppXB4_e5RJSfW8aWE8ih-iSUCFO?usp=sharing" target="_blank" rel="noopener noreferrer">Folder Resmi Polri ↗</a></span></span><strong>633 baris / 750 kursi (4 jalur • 605 satker Polda &amp; Mabes • Gaji BKN Rp 5,5–7,5 jt)</strong></li>
-            <li><span>Kementerian Luar Negeri / Kemenlu (Pengumuman 00006/KP/11/2026/03 • KepmenPANRB 652/2026) <span class="source-pdf-links"><a class="source-pdf-chip" href="https://drive.google.com/file/d/16HVzPNfuB8F8xe8K_m6WfyxIteR2atFC/view" target="_blank" rel="noopener noreferrer">PDF Pengumuman ↗</a><a class="source-pdf-chip" href="https://e-casn.kemlu.go.id" target="_blank" rel="noopener noreferrer">Portal e-CASN ↗</a></span></span><strong>24 baris / 285 kursi (14 jabatan • 273 Umum, 6 Papua, 6 Disabilitas • IPK ≥ 2,80 • syarat TOEFL/bahasa asing)</strong></li>
+            <li><span>Kementerian Luar Negeri / Kemenlu (SSCASN Live + Pengumuman 00006/KP/11/2026/03) <span class="source-pdf-links"><a class="source-pdf-chip" href="https://drive.google.com/file/d/16HVzPNfuB8F8xe8K_m6WfyxIteR2atFC/view" target="_blank" rel="noopener noreferrer">PDF Pengumuman ↗</a><a class="source-pdf-chip" href="https://e-casn.kemlu.go.id" target="_blank" rel="noopener noreferrer">Portal e-CASN ↗</a></span></span><strong>24 baris / 285 kursi (14 jabatan • Gaji BKN Rp 7,5–9,5 jt • IPK ≥ 2,80 • syarat TOEFL/bahasa asing)</strong></li>
             <li><span>Badan Siber &amp; Sandi Negara (SSCASN Live + PENG.102/2026) <span class="source-pdf-links"><a class="source-pdf-chip" href="https://drive.google.com/file/d/1jgNvcV9-GKtceKkh1jP2YSmYLyT_278A/view" target="_blank" rel="noopener noreferrer">PDF Pengumuman ↗</a><a class="source-pdf-chip" href="https://drive.google.com/drive/folders/15Ijvg8ioPIXvLzkqKQHeti8-X0nw_ckt" target="_blank" rel="noopener noreferrer">Format Surat ↗</a></span></span><strong>2 baris / 200 kursi (196 Umum + 4 Disabilitas • Gaji BKN Rp 5,1–5,8 jt)</strong></li>
             <li><span>Kementerian Kesehatan (SE HK.02.02/F/4023/2026) <span class="source-pdf-links"><a class="source-pdf-chip" href="https://drive.google.com/file/d/1h3489pBLpMOVEcQiC6DUa6-TpB14bDVG/view" target="_blank" rel="noopener noreferrer">PDF SE STR ↗</a></span></span><strong>49 kelompok JF Kesehatan (30 jabatan • syarat pendidikan &amp; STR, kuota <span class="inline-code">—</span>)</strong></li>
             <li><span>Folder Kompilasi Semua PDF &amp; Format Surat CPNS 2026 (Komunitas X <span class="inline-code">@wiraaaaa27</span>)</span><strong><a href="https://drive.google.com/drive/folders/1Wu1DypB_oDZpfHs_OSIb48GFvWizXehc" target="_blank" rel="noopener noreferrer" style="color: var(--color-accent-ink); text-decoration: underline; text-underline-offset: 2px;">Google Drive PDF CPNS 2026 ↗</a> • <a href="https://x.com/wiraaaaa27/status/2126201372244914343" target="_blank" rel="noopener noreferrer" style="color: var(--color-accent-ink); text-decoration: underline; text-underline-offset: 2px; overflow-wrap: anywhere;">Thread X @wiraaaaa27 ↗</a></strong></li>
@@ -491,10 +494,10 @@
             Setiap sumber diaudit silang SHA-256 dan kunci natural; field yang belum ada pada sumber tetap dibiarkan <span class="inline-code">NULL</span> (<span class="inline-code">—</span>).
           </p>
           <ul class="spec-list">
-            <li><span><span class="inline-code">Kemenhut</span>, <span class="inline-code">MA</span>, <span class="inline-code">BPKP</span>, <span class="inline-code">Kemenkum</span>, <span class="inline-code">Kemenham</span>, <span class="inline-code">Kemenkop</span>, <span class="inline-code">BPK</span>, <span class="inline-code">Polri</span>, <span class="inline-code">BSSN</span>, <span class="inline-code">Kejagung</span> (PDF pra-rilis)</span><strong>Digantikan otomatis oleh data SSCASN BKN Live — 0 baris ganda masuk ke database</strong></li>
+            <li><span><span class="inline-code">Kemenhut</span>, <span class="inline-code">MA</span>, <span class="inline-code">BPKP</span>, <span class="inline-code">Kemenkeu</span>, <span class="inline-code">Kemenkum</span>, <span class="inline-code">Kemenham</span>, <span class="inline-code">Kemenkop</span>, <span class="inline-code">BPK</span>, <span class="inline-code">Polri</span>, <span class="inline-code">Kemenlu</span>, <span class="inline-code">BSSN</span>, <span class="inline-code">Kejagung</span> (PDF pra-rilis)</span><strong>Digantikan otomatis oleh data SSCASN BKN Live — 0 baris ganda masuk ke database</strong></li>
             <li><span><span class="inline-code">Mekanisme CPNS &amp; Passing Grade.pdf</span> (KepmenPANRB 674/2026) <span class="source-pdf-links"><a class="source-pdf-chip" href="https://drive.google.com/file/d/12UKUHbdOdftJU7YKYKnKN72o5XuMm6DV/view" target="_blank" rel="noopener noreferrer">PDF ↗</a></span></span><strong>Acuan Ambang Batas SKD 2026 (Umum 65/80/166; Cum Laude 311; Disabilitas 286)</strong></li>
             <li><span>Kuota Kementerian Kesehatan (<span class="inline-code">SE HK.02.02</span>)</span><strong>Dikosongkan (<span class="inline-code">—</span>) sesuai sumber karena hanya mengatur syarat prodi &amp; STR</strong></li>
-            <li><span>Gaji Resmi (<span class="inline-code">gaji_min/max</span>)</span><strong>Terisi pada 12 instansi SSCASN Live (Kemenhut, MA RI, KKP, BPKP, Kejaksaan Agung, BGN, Kemenkum, Kemenham, Kemenkop, BPK, Polri, BSSN); <span class="inline-code">—</span> di Kemenkeu, Kemenlu &amp; Kemenkes</strong></li>
+            <li><span>Gaji Resmi (<span class="inline-code">gaji_min/max</span>)</span><strong>Terisi pada 15 instansi SSCASN Live; <span class="inline-code">—</span> di Kemenimipas, Kementan &amp; Kemenkes sebelum SSCASN Live</strong></li>
             <li><span>Pelamar, Rasio &amp; Data Nilai Minimal/Median 2024</span><strong>Pelamar 2026 <span class="inline-code">NULL</span> (<span class="inline-code">—</span>); data nilai SKD–SKB 2024 bersumber dari pengumuman resmi instansi</strong></li>
           </ul>
         </div>
@@ -555,7 +558,7 @@
 
   <footer class="site-footer">
     <div class="container-wide footer-inner">
-      <div>SSCASN Explorer • Portal Data CPNS 2026 (15 Instansi Resmi: Kemenhut, MA RI, KKP, BPKP, Kemenkeu, Kejaksaan Agung, BGN, Kemenkum, Kemenham, Kemenkop, BPK, Polri, Kemenlu, BSSN &amp; Kemenkes STR)</div>
+      <div>SSCASN Explorer • Portal Data CPNS 2026 (18 Instansi Resmi: Kemenhut, Kemenimipas, MA RI, Kementan, KKP, BPKP, Kemenkeu, Kejaksaan Agung, BGN, Kemenkum, BKKBN, Kemenham, Kemenkop, BPK, Polri, Kemenlu, BSSN &amp; Kemenkes STR)</div>
       <div class="footer-links">
         <a href="/cpns-2024">Arsip CPNS 2024</a>
         <a href="/sumber-data">Dokumentasi Metodologi</a>
@@ -787,6 +790,6 @@
     <span id="toast-message"></span>
   </div>
 
-  <script src="/static/js/cpns2026.js?v=20261128p"></script>
+  <script src="/static/js/cpns2026.js?v=20261130a"></script>
 </body>
 </html>

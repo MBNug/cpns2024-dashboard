@@ -811,6 +811,10 @@ _DEFAULT_ORDER_SQL = (
     "WHEN 'KEMENHUT' THEN 12 "
     "WHEN 'KKP' THEN 13 "
     "WHEN 'BGN' THEN 14 "
+    "WHEN 'KEMENLU' THEN 15 "
+    "WHEN 'BKKBN' THEN 16 "
+    "WHEN 'KEMENIMIPAS' THEN 17 "
+    "WHEN 'KEMENTAN' THEN 18 "
     "ELSE 99 END ASC, f.instansi_id ASC, f.no_urut ASC, f.formasi_id ASC"
 )
 

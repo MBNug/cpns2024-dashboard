@@ -128,6 +128,30 @@ EXTRA_INSTANSI = [
         33240000,
         "Perpres No. 124/2018 (Tukin Resmi Terverifikasi Kementerian Luar Negeri — Simulasi Acuan)",
     ),
+    (
+        "BKKBN",
+        "Kemendukbangga / BKKBN",
+        "Pusat",
+        1968000,
+        26320000,
+        "Standar Tunjangan Kinerja K/L (Kemendukbangga / BKKBN — Acuan cpns2024.db)",
+    ),
+    (
+        "KEMENIMIPAS",
+        "Kementerian Imigrasi dan Pemasyarakatan",
+        "Pusat",
+        2531250,
+        27577500,
+        "Perpres No. 130/2017 (Tukin Resmi Terverifikasi Kemenimipas / eks Kemenkumham — Simulasi Acuan)",
+    ),
+    (
+        "KEMENTAN",
+        "Kementerian Pertanian",
+        "Pusat",
+        2531250,
+        33240000,
+        "Standar Tunjangan Kinerja K/L (Kementerian Pertanian — Acuan cpns2024.db)",
+    ),
 ]
 
 DRIVE_AUDIT_SUMMARY = [
@@ -249,13 +273,49 @@ DRIVE_AUDIT_SUMMARY = [
         "catatan": "Data resmi SSCASN BKN Live lengkap nasional 1.660 kursi (1.510 Umum, 86 Lulusan Terbaik, 34 Disabilitas, 30 Putra/Putri Papua; Gaji Resmi BKN Rp 7,0–11,2 jt). Menggantikan sepenuhnya lampiran PDF parsial 6/69 halaman (94 baris / 175 kursi) tanpa duplikasi.",
     },
     {
-        "file_name": "Kemenlu.pdf (PENGUMUMAN/00006/KP/11/2026/03)",
-        "status": "ingested_official_pdf",
+        "file_name": "api-rekrutmen.bkn.go.id/portal/api/spf + Kemenlu.pdf (PENGUMUMAN/00006/KP/11/2026/03)",
+        "status": "ingested_sscasn_live",
         "instansi": "Kementerian Luar Negeri",
-        "referensi": "Pengumuman Kemenlu No. PENGUMUMAN/00006/KP/11/2026/03 (KepmenPANRB No. 652/2026, 28 Nov 2026)",
+        "referensi": "SSCASN BKN Live + Pengumuman Kemenlu No. PENGUMUMAN/00006/KP/11/2026/03 (KepmenPANRB No. 652/2026)",
         "rows_ingested": 24,
         "kuota_ingested": 285,
-        "catatan": "Data resmi 26 hal. Kemenlu.pdf lengkap 14 jabatan / 24 baris / 285 kursi (273 Umum, 6 Putra/Putri Papua, 6 Penyandang Disabilitas — termasuk 120 Diplomat, 40 Penata Kanselerai, 40 Pranata Informasi Diplomatik, 25 Pengolah Data, 16 Auditor), lengkap uraian jabatan & estimasi penghasilan Lampiran I (Perpres 124/2018), syarat IPK >= 2,80 & bahasa asing Lampiran II. Akan digantikan otomatis oleh SSCASN Live begitu terbit tanpa duplikasi.",
+        "catatan": "Data resmi SSCASN BKN Live lengkap 14 jabatan / 24 baris / 285 kursi (273 Umum, 6 Putra/Putri Papua, 6 Disabilitas) beserta Gaji Resmi BKN Rp 7,5–9,5 jt, uraian tugas, berkas unggah SSCASN, dan syarat bahasa Pengumuman 00006/KP/11/2026/03. Menggantikan ekstraksi Kemenlu.pdf pra-rilis tanpa duplikasi.",
+    },
+    {
+        "file_name": "api-rekrutmen.bkn.go.id/portal/api/spf + Kemenkeu_fix.pdf (PENG-1/PANREK/2026)",
+        "status": "ingested_sscasn_live",
+        "instansi": "Kementerian Keuangan",
+        "referensi": "SSCASN BKN Live + Pengumuman Kemenkeu No. PENG-1/PANREK/2026 (KepmenPANRB No. 675/2026)",
+        "rows_ingested": 158,
+        "kuota_ingested": 1915,
+        "catatan": "Data resmi SSCASN BKN Live lengkap 158 baris / 1.915 kursi di 13 unit Eselon I (1.802 Umum, 41 Lulusan Terbaik, 39 Disabilitas, 33 Putra/Putri Papua) beserta Gaji Resmi BKN, batas usia spesifik jenjang (S-1/D-IV maks. 28 th; D-III 25 th; SLTA 22 th), dan bobot SKB PENG-1/PANREK/2026. Menggantikan 374 baris KepmenPANRB 675 pra-rilis tanpa duplikasi.",
+    },
+    {
+        "file_name": "api-rekrutmen.bkn.go.id/portal/api/spf + BKKBN_pengumuman.pdf (7608/KP.02.02/B4/2026)",
+        "status": "ingested_sscasn_live",
+        "instansi": "Kemendukbangga / BKKBN",
+        "referensi": "SSCASN BKN Live + Pengumuman Kemendukbangga/BKKBN No. 7608/KP.02.02/B4/2026 (KepmenPANRB No. 650/2026)",
+        "rows_ingested": 173,
+        "kuota_ingested": 1049,
+        "catatan": "Data resmi SSCASN BKN Live lengkap 173 baris / 1.049 kursi (966 Umum, 52 Cum Laude, 21 Disabilitas, 10 Putra/Putri Papua; 938 PKB/PLKB & 111 Pelaksana) beserta Gaji Resmi BKN, syarat TOEFL >= 450 / IELTS >= 5,0, IPK >= 3,00, dan SKB 100% CAT BKN. Berkas BKKBN_lampiran_1 & 2.pdf identik sehingga tidak digandakan.",
+    },
+    {
+        "file_name": "Kemenimipas.pdf (SDM/SA.02.01/19/2026)",
+        "status": "ingested_official_pdf",
+        "instansi": "Kementerian Imigrasi dan Pemasyarakatan",
+        "referensi": "Pengumuman Kepala BPSDM Kemenimipas No. SDM/SA.02.01/19/2026 (KepmenPANRB No. 648/2026, 27 Nov 2026)",
+        "rows_ingested": 82,
+        "kuota_ingested": 10629,
+        "catatan": "Data resmi 28 hal. Kemenimipas.pdf lengkap 64 jabatan (82 baris per jalur) / 10.629 kursi (10.289 Umum, 55 Lulusan Terbaik, 72 Putra/Putri Papua, 213 Disabilitas), lengkap syarat IPK >= 2,75, tinggi badan (SLTA >= 168/160 cm; D-III–S-2 >= 160/155 cm), dan bobot SKB per rumpun. Akan digantikan otomatis oleh SSCASN Live begitu terbit.",
+    },
+    {
+        "file_name": "Kementan.pdf (B-3728/KP.110/A2/11/2026) + casn.pertanian.go.id",
+        "status": "ingested_official_portal",
+        "instansi": "Kementerian Pertanian",
+        "referensi": "Pengumuman Kementan No. B-3728/KP.110/A2/11/2026 & Portal Resmi casn.pertanian.go.id/2026/formasi (KepmenPANRB No. 656/2026)",
+        "rows_ingested": 1013,
+        "kuota_ingested": 2364,
+        "catatan": "Data resmi Portal CASN Kementan lengkap 1.013 baris / 2.364 kursi di 169 unit kerja & 73 jabatan (2.274 Umum, 90 Khusus) beserta uraian tugas & aturan Pengumuman B-3728/KP.110/A2/11/2026 (IPK S-2 >= 3,25; S-1/D-IV/D-III >= 3,00; SLTA >= 7,50). Akan digantikan otomatis oleh SSCASN Live begitu terbit.",
     },
     {
         "file_name": "CPNS_Kemenkes_Info_STR_.pdf",
@@ -570,6 +630,14 @@ _INSTANSI_CODE_MAP = {
     "Badan Gizi Nasional Republik Indonesia": "BGN",
     "Kementerian Luar Negeri": "KEMENLU",
     "Kementerian Luar Negeri Republik Indonesia": "KEMENLU",
+    "Kementerian Kependudukan Dan Pembangunan Keluarga/Badan Kependudukan Dan Keluarga Berencana Nasional": "BKKBN",
+    "Kementerian Kependudukan dan Pembangunan Keluarga / BKKBN": "BKKBN",
+    "Badan Kependudukan dan Keluarga Berencana Nasional": "BKKBN",
+    "Kemendukbangga / BKKBN": "BKKBN",
+    "Kementerian Imigrasi dan Pemasyarakatan": "KEMENIMIPAS",
+    "Kementerian Imigrasi dan Pemasyarakatan Republik Indonesia": "KEMENIMIPAS",
+    "Kementerian Pertanian": "KEMENTAN",
+    "Kementerian Pertanian Republik Indonesia": "KEMENTAN",
 }
 
 _CANONICAL_INSTANSI_NM = {
@@ -592,6 +660,10 @@ _CANONICAL_INSTANSI_NM = {
     "Badan Gizi Nasional Republik Indonesia": "Badan Gizi Nasional",
     "Kementerian Luar Negeri": "Kementerian Luar Negeri",
     "Kementerian Luar Negeri Republik Indonesia": "Kementerian Luar Negeri",
+    "Kementerian Kependudukan Dan Pembangunan Keluarga/Badan Kependudukan Dan Keluarga Berencana Nasional": "Kemendukbangga / BKKBN",
+    "Badan Kependudukan dan Keluarga Berencana Nasional": "Kemendukbangga / BKKBN",
+    "Kementerian Imigrasi dan Pemasyarakatan Republik Indonesia": "Kementerian Imigrasi dan Pemasyarakatan",
+    "Kementerian Pertanian Republik Indonesia": "Kementerian Pertanian",
 }
 
 SUMBER_SSCASN = (
@@ -1200,6 +1272,104 @@ def get_kemenlu_rows(extract_jenjang_fn, json_path) -> list[dict]:
     return rows
 
 
+SUMBER_KEMENIMIPAS = (
+    "Pengumuman BPSDM Kemenimipas No. SDM/SA.02.01/19/2026 — Seleksi Pengadaan CPNS "
+    "Kementerian Imigrasi dan Pemasyarakatan TA 2026 (KepmenPANRB No. 648/2026, 27 November 2026)"
+)
+
+
+def get_kemenimipas_rows(extract_jenjang_fn, json_path) -> list[dict]:
+    """Load 82 verified Kemenimipas CPNS 2026 rows (64 jabatan / 10,629 seats) from SDM/SA.02.01/19/2026."""
+    import json
+
+    if not json_path.exists():
+        return []
+    payload = json.loads(json_path.read_text(encoding="utf-8"))
+    rows = []
+    for r in payload:
+        jab = re.sub(r"\s+", " ", str(r["jabatan_nm"])).strip().upper()
+        lokasi = re.sub(r"\s+", " ", str(r["lokasi_nm"])).strip().upper()
+        eselon1 = re.sub(r"\s+", " ", str(r["unit_eselon1"])).strip()
+        jf = re.sub(r"\s+", " ", str(r["jenis_formasi"])).strip().upper()
+        pend_nm = " | ".join(re.sub(r"\s+", " ", p).strip() for p in str(r["pendidikan_nm"]).split("|") if p.strip())
+        rows.append(
+            {
+                "no_urut": int(r["no_urut"]),
+                "formasi_id": str(r["formasi_id"]).strip(),
+                "instansi_id": "KEMENIMIPAS",
+                "instansi_nm": "Kementerian Imigrasi dan Pemasyarakatan",
+                "kategori_instansi": "Pusat",
+                "unit_eselon1": eselon1,
+                "jabatan_nm": jab,
+                "pendidikan_nm": pend_nm,
+                "jenjang": extract_jenjang_fn(pend_nm),
+                "jumlah_formasi": int(r["jumlah_formasi"]),
+                "lokasi_nm": lokasi,
+                "jenis_formasi": jf,
+                "jumlah_pelamar": None,
+                "rasio_kompetisi": None,
+                "peluang_lolos_pct": None,
+                "status_keketatan": None,
+                "gaji_min": None,
+                "gaji_max": None,
+                "usia_min": 18,
+                "usia_max": 35,
+                "jobdesc": None,
+                "sumber_dokumen": SUMBER_KEMENIMIPAS,
+            }
+        )
+    return rows
+
+
+SUMBER_KEMENTAN = (
+    "Pengumuman Kementan No. B-3728/KP.110/A2/11/2026 & Portal Resmi casn.pertanian.go.id — "
+    "Seleksi Pengadaan CPNS Kementerian Pertanian TA 2026 (KepmenPANRB No. 656/2026)"
+)
+
+
+def get_kementan_rows(extract_jenjang_fn, json_path) -> list[dict]:
+    """Load 1,013 verified Kementan CPNS 2026 rows (2,364 seats across 169 units) from casn.pertanian.go.id."""
+    import json
+
+    if not json_path.exists():
+        return []
+    payload = json.loads(json_path.read_text(encoding="utf-8"))
+    rows = []
+    for r in payload:
+        jab = re.sub(r"\s+", " ", str(r["jabatan_nm"])).strip().upper()
+        lokasi = re.sub(r"\s+", " ", str(r["lokasi_nm"])).strip().upper()
+        eselon1 = _format_unit_eselon1(str(r["induk_unit"]))
+        jf = re.sub(r"\s+", " ", str(r["jenis_formasi"])).strip().upper()
+        pend_nm = " | ".join(re.sub(r"\s+", " ", p).strip() for p in str(r["pendidikan_nm"]).split("|") if p.strip())
+        rows.append(
+            {
+                "no_urut": int(r["no_urut"]),
+                "formasi_id": str(r["formasi_id"]).strip(),
+                "instansi_id": "KEMENTAN",
+                "instansi_nm": "Kementerian Pertanian",
+                "kategori_instansi": "Pusat",
+                "unit_eselon1": eselon1,
+                "jabatan_nm": jab,
+                "pendidikan_nm": pend_nm,
+                "jenjang": extract_jenjang_fn(pend_nm),
+                "jumlah_formasi": int(r["jumlah_formasi"]),
+                "lokasi_nm": lokasi,
+                "jenis_formasi": jf,
+                "jumlah_pelamar": None,
+                "rasio_kompetisi": None,
+                "peluang_lolos_pct": None,
+                "status_keketatan": None,
+                "gaji_min": None,
+                "gaji_max": None,
+                "usia_min": 18,
+                "usia_max": 35,
+                "jobdesc": str(r.get("jobdesc") or "").strip() or None,
+                "sumber_dokumen": SUMBER_KEMENTAN,
+            }
+        )
+    return rows
+
+
 def _classify_keketatan_2024(kursi: int, pelamar: int) -> tuple[float, float, str]:
     """Match cpns2024.db classification thresholds cleanly without rounding drift."""
     if not kursi or kursi <= 0:
@@ -1351,8 +1521,14 @@ def compute_2024_comparison_map(rows_2026: list[dict], cpns2024_db_path) -> dict
             r[1].strip().lower(): r[0]
             for r in c24.execute("SELECT instansi_id, nama_instansi FROM instansi").fetchall()
         }
+        legacy_2024_aliases = {
+            "kemendukbangga / bkkbn": "badan kependudukan dan keluarga berencana nasional",
+        }
         # Preload 2024 formasi rows only for agencies present in 2026
-        needed_iids = {inst_map.get(r["instansi_nm"].strip().lower()) for r in rows_2026}
+        def _resolve_iid24(nm_lower: str) -> int | None:
+            return inst_map.get(legacy_2024_aliases.get(nm_lower, nm_lower))
+
+        needed_iids = {_resolve_iid24(r["instansi_nm"].strip().lower()) for r in rows_2026}
         needed_iids.discard(None)
 
         by_inst_jab: dict[tuple[int, str], list[tuple[str, str, str, int, int]]] = {}
@@ -1374,7 +1550,7 @@ def compute_2024_comparison_map(rows_2026: list[dict], cpns2024_db_path) -> dict
 
         for r in rows_2026:
             fid = r["formasi_id"]
-            iid = inst_map.get(r["instansi_nm"].strip().lower())
+            iid = _resolve_iid24(r["instansi_nm"].strip().lower())
             jab26 = (r.get("jabatan_nm") or "").strip().upper()
             matched_rows: list[tuple[str, int, int]] = []
             match_level = None
