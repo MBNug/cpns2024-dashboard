@@ -3438,6 +3438,120 @@ select.page-size-select::-ms-expand {
   }
 }
 
+/* ==========================================================================
+   NON-INTRUSIVE SUPPORT MODAL & VALUE-MOMENT FLOATING NUDGE
+   ========================================================================== */
+.support-modal-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  align-items: start;
+}
+
+@media (min-width: 560px) {
+  .support-modal-grid {
+    grid-template-columns: 204px minmax(0, 1fr);
+    gap: 18px;
+  }
+}
+
+.support-modal-grid .qris-frame-wrap {
+  margin: 0 auto;
+}
+
+.support-modal-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.support-nudge {
+  position: fixed;
+  right: 14px;
+  left: 14px;
+  bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+  z-index: 45;
+  pointer-events: none;
+  display: flex;
+  justify-content: center;
+}
+
+.support-nudge-card {
+  pointer-events: auto;
+  width: 100%;
+  max-width: 344px;
+  padding: 13px 14px;
+  border-radius: var(--radius-md);
+  background: var(--color-support-spotlight-bg);
+  border: 1px solid var(--color-support-spotlight-border);
+  box-shadow: var(--shadow-dialog);
+  animation: supportNudgeEnter 240ms var(--ease-out-expo);
+}
+
+@media (min-width: 640px) {
+  .support-nudge {
+    left: auto;
+    right: 20px;
+    bottom: 20px;
+    justify-content: flex-end;
+  }
+}
+
+@keyframes supportNudgeEnter {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.support-nudge-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 5px;
+}
+
+.support-nudge-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--color-text-primary);
+}
+
+.support-nudge-title svg {
+  color: var(--color-support-icon);
+  flex-shrink: 0;
+}
+
+.support-nudge-x {
+  width: 28px;
+  height: 28px;
+  font-size: 1rem;
+}
+
+.support-nudge-copy {
+  margin: 0 0 10px;
+  font-size: 0.8rem;
+  line-height: 1.45;
+  color: var(--color-text-secondary);
+}
+
+.support-nudge-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

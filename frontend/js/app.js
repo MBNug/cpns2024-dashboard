@@ -1558,12 +1558,16 @@
   function closeDetailModal() {
     if (detailAbortController) detailAbortController.abort();
     const modal = document.getElementById('modal-detail');
+    const wasVisible = modal && !modal.classList.contains('is-hidden');
     if (modal) modal.classList.add('is-hidden');
     const loading = document.getElementById('modal-detail-loading');
     if (loading) loading.classList.add('is-hidden');
     activeDetailId = null;
     syncStateToUrl();
     syncBodyScrollLock();
+    if (wasVisible) {
+      window.dispatchEvent(new CustomEvent('sscasn:value-action', { detail: { type: 'detail_close' } }));
+    }
   }
 
   async function copyDetailShareLink() {
@@ -1575,6 +1579,7 @@
     try {
       await copyToClipboard(url);
       btn.innerHTML = `${ICONS.check}<span>Tautan Tersalin</span>`;
+      window.dispatchEvent(new CustomEvent('sscasn:value-action', { detail: { type: 'copy_link' } }));
       setTimeout(() => {
         btn.innerHTML = orig;
       }, 2200);
@@ -1631,6 +1636,7 @@
       list.push(item);
       saveBookmarks(list);
       showToast('Formasi disimpan ke daftar perbandingan.', 'success');
+      window.dispatchEvent(new CustomEvent('sscasn:value-action', { detail: { type: 'bookmark_add' } }));
     }
   }
 
@@ -2326,6 +2332,7 @@
       try {
         await copyToClipboard(url);
         btn.innerHTML = `${ICONS.check}<span>Tersalin</span>`;
+        window.dispatchEvent(new CustomEvent('sscasn:value-action', { detail: { type: 'copy_link' } }));
         setTimeout(() => {
           btn.innerHTML = orig;
         }, 2200);

@@ -202,6 +202,7 @@
       state.bookmarks.push(formasiId);
       saveBookmarks();
       showToast('Disimpan ke daftar Tersimpan (' + state.bookmarks.length + '/4).', 'success');
+      window.dispatchEvent(new CustomEvent('sscasn:value-action', { detail: { type: 'bookmark_add' } }));
     }
     renderCurrentView();
     updateDetailBookmarkBtn();
@@ -2335,6 +2336,9 @@
         state.lastFocusedEl = null;
       }
     }
+    if (id === 'modal-detail' && wasVisible) {
+      window.dispatchEvent(new CustomEvent('sscasn:value-action', { detail: { type: 'detail_close' } }));
+    }
   }
 
   function resetAllFilters(skipLoad) {
@@ -2421,6 +2425,7 @@
         const ok = await copyTextToClipboard(link);
         if (ok) {
           showToast('Tautan filter berhasil disalin! Siap dibagikan.', 'success');
+          window.dispatchEvent(new CustomEvent('sscasn:value-action', { detail: { type: 'copy_link' } }));
         } else {
           showToast('Gagal menyalin otomatis. Salin dari address bar browser.', 'warn');
         }
@@ -2833,6 +2838,7 @@
         const ok = await copyTextToClipboard(link);
         if (ok) {
           showToast('Tautan langsung formasi berhasil disalin!', 'success');
+          window.dispatchEvent(new CustomEvent('sscasn:value-action', { detail: { type: 'copy_link' } }));
         } else {
           showToast('Gagal menyalin otomatis.', 'warn');
         }
@@ -2849,6 +2855,7 @@
         const ok = await copyTextToClipboard(summary);
         if (ok) {
           showToast('Ringkasan ' + state.compareItems.length + ' formasi & checklist disalin!', 'success');
+          window.dispatchEvent(new CustomEvent('sscasn:value-action', { detail: { type: 'copy_summary' } }));
         } else {
           showToast('Gagal menyalin ringkasan ke clipboard.', 'warn');
         }
