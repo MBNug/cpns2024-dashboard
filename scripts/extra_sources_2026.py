@@ -152,6 +152,14 @@ EXTRA_INSTANSI = [
         33240000,
         "Standar Tunjangan Kinerja K/L (Kementerian Pertanian — Acuan cpns2024.db)",
     ),
+    (
+        "BPS",
+        "Badan Pusat Statistik",
+        "Pusat",
+        2531250,
+        26320000,
+        "Standar Tunjangan Kinerja K/L (Badan Pusat Statistik — Acuan cpns2024.db)",
+    ),
 ]
 
 DRIVE_AUDIT_SUMMARY = [
@@ -309,13 +317,31 @@ DRIVE_AUDIT_SUMMARY = [
         "catatan": "Data resmi 28 hal. Kemenimipas.pdf lengkap 64 jabatan (82 baris per jalur) / 10.629 kursi (10.289 Umum, 55 Lulusan Terbaik, 72 Putra/Putri Papua, 213 Disabilitas), lengkap syarat IPK >= 2,75, tinggi badan (SLTA >= 168/160 cm; D-III–S-2 >= 160/155 cm), dan bobot SKB per rumpun. Akan digantikan otomatis oleh SSCASN Live begitu terbit.",
     },
     {
-        "file_name": "Kementan.pdf (B-3728/KP.110/A2/11/2026) + casn.pertanian.go.id",
-        "status": "ingested_official_portal",
+        "file_name": "api-rekrutmen.bkn.go.id/portal/api/spf + Kementan.pdf (B-3728/KP.110/A2/11/2026)",
+        "status": "ingested_sscasn_live",
         "instansi": "Kementerian Pertanian",
-        "referensi": "Pengumuman Kementan No. B-3728/KP.110/A2/11/2026 & Portal Resmi casn.pertanian.go.id/2026/formasi (KepmenPANRB No. 656/2026)",
+        "referensi": "SSCASN BKN Live + Pengumuman Kementan No. B-3728/KP.110/A2/11/2026 (KepmenPANRB No. 656/2026)",
         "rows_ingested": 1013,
         "kuota_ingested": 2364,
-        "catatan": "Data resmi Portal CASN Kementan lengkap 1.013 baris / 2.364 kursi di 169 unit kerja & 73 jabatan (2.274 Umum, 90 Khusus) beserta uraian tugas & aturan Pengumuman B-3728/KP.110/A2/11/2026 (IPK S-2 >= 3,25; S-1/D-IV/D-III >= 3,00; SLTA >= 7,50). Akan digantikan otomatis oleh SSCASN Live begitu terbit.",
+        "catatan": "Data resmi SSCASN BKN Live lengkap 1.013 baris / 2.364 kursi beserta Gaji Resmi BKN di seluruh 1.013 baris, uraian tugas, berkas SSCASN, dan aturan Pengumuman B-3728/KP.110/A2/11/2026. Menggantikan otomatis snapshot portal casn.pertanian.go.id & Rekap_Formasi_CPNS_KEMENTAN.pdf tanpa duplikasi.",
+    },
+    {
+        "file_name": "BPS.pdf + Lampiran-Rincian-Alokasi-Kebutuhan-CPNS-BPS-TA-2026.pdf (B-2/02000/KP.100/2026)",
+        "status": "ingested_official_pdf",
+        "instansi": "Badan Pusat Statistik",
+        "referensi": "Pengumuman Ketua Pansel CASN BPS No. B-2/02000/KP.100/2026 & Lampiran 1 casn.bps.go.id (KepmenPANRB No. 644/2026, 29 Nov 2026)",
+        "rows_ingested": 948,
+        "kuota_ingested": 7285,
+        "catatan": "Data resmi 184 hal. Lampiran 1 BPS lengkap 799 titik penempatan / 7.285 kursi (283 Pranata Komputer Ahli Pertama + 7.002 Statistisi Ahli Pertama; 6.610 Umum, 148 Disabilitas, 527 Putra/Putri Papua) beserta Gaji Resmi Pengumuman Rp 6,79–9,41 jt, IPK >= 2,75, SKB 60% CAT BKN, dan aturan lengkap.",
+    },
+    {
+        "file_name": "Rekap Formasi CPNS KEMENTAN.pdf",
+        "status": "skipped_duplicate",
+        "instansi": "Kementerian Pertanian",
+        "referensi": "Ringkasan non-resmi rekrutmencpns.id atas KepmenPANRB No. 656/2026 (2.364 kursi)",
+        "rows_ingested": 0,
+        "kuota_ingested": 0,
+        "catatan": "Dilewati karena 100% subset ringkasan dari 1.013 baris / 2.364 kursi Kementan yang sudah masuk penuh via SSCASN BKN Live.",
     },
     {
         "file_name": "CPNS_Kemenkes_Info_STR_.pdf",
@@ -638,6 +664,8 @@ _INSTANSI_CODE_MAP = {
     "Kementerian Imigrasi dan Pemasyarakatan Republik Indonesia": "KEMENIMIPAS",
     "Kementerian Pertanian": "KEMENTAN",
     "Kementerian Pertanian Republik Indonesia": "KEMENTAN",
+    "Badan Pusat Statistik": "BPS",
+    "Badan Pusat Statistik Republik Indonesia": "BPS",
 }
 
 _CANONICAL_INSTANSI_NM = {
@@ -664,6 +692,7 @@ _CANONICAL_INSTANSI_NM = {
     "Badan Kependudukan dan Keluarga Berencana Nasional": "Kemendukbangga / BKKBN",
     "Kementerian Imigrasi dan Pemasyarakatan Republik Indonesia": "Kementerian Imigrasi dan Pemasyarakatan",
     "Kementerian Pertanian Republik Indonesia": "Kementerian Pertanian",
+    "Badan Pusat Statistik Republik Indonesia": "Badan Pusat Statistik",
 }
 
 SUMBER_SSCASN = (
@@ -1365,6 +1394,108 @@ def get_kementan_rows(extract_jenjang_fn, json_path) -> list[dict]:
                 "usia_max": 35,
                 "jobdesc": str(r.get("jobdesc") or "").strip() or None,
                 "sumber_dokumen": SUMBER_KEMENTAN,
+            }
+        )
+    return rows
+
+
+SUMBER_BKKBN_SNAPSHOT = (
+    "SSCASN BKN Resmi TA 2026 (Arsip Terverifikasi Kemendukbangga/BKKBN — "
+    "Pengumuman No. 7608/KP.02.02/B4/2026)"
+)
+
+
+def get_bkkbn_rows(extract_jenjang_fn, json_path) -> list[dict]:
+    """Load 173 verified SSCASN Live BKKBN rows (1,049 seats) as resilient fallback if /api/spf rotates."""
+    import json
+
+    if not json_path.exists():
+        return []
+    payload = json.loads(json_path.read_text(encoding="utf-8"))
+    rows = []
+    for r in payload:
+        pend_nm = " | ".join(re.sub(r"\s+", " ", p).strip() for p in str(r["pendidikan_nm"]).split("|") if p.strip())
+        rows.append(
+            {
+                "no_urut": int(r["no_urut"]),
+                "formasi_id": str(r["formasi_id"]).strip(),
+                "instansi_id": "BKKBN",
+                "instansi_nm": "Kemendukbangga / BKKBN",
+                "kategori_instansi": "Pusat",
+                "unit_eselon1": re.sub(r"\s+", " ", str(r["unit_eselon1"])).strip(),
+                "jabatan_nm": re.sub(r"\s+", " ", str(r["jabatan_nm"])).strip().upper(),
+                "pendidikan_nm": pend_nm,
+                "jenjang": extract_jenjang_fn(pend_nm),
+                "jumlah_formasi": int(r["jumlah_formasi"]),
+                "lokasi_nm": re.sub(r"\s+", " ", str(r["lokasi_nm"])).strip(),
+                "jenis_formasi": re.sub(r"\s+", " ", str(r["jenis_formasi"])).strip().upper(),
+                "jumlah_pelamar": None,
+                "rasio_kompetisi": None,
+                "peluang_lolos_pct": None,
+                "status_keketatan": None,
+                "gaji_min": int(r["gaji_min"]) if r.get("gaji_min") is not None else None,
+                "gaji_max": int(r["gaji_max"]) if r.get("gaji_max") is not None else None,
+                "usia_min": int(r["usia_min"]) if r.get("usia_min") is not None else None,
+                "usia_max": int(r["usia_max"]) if r.get("usia_max") is not None else None,
+                "jobdesc": str(r.get("jobdesc") or "").strip() or None,
+                "persyaratan_json": str(r.get("persyaratan_json") or "").strip() or None,
+                "sumber_dokumen": SUMBER_BKKBN_SNAPSHOT,
+            }
+        )
+    return rows
+
+
+SUMBER_BPS = (
+    "Pengumuman Pansel CASN BPS No. B-2/02000/KP.100/2026 & Lampiran 1 casn.bps.go.id — "
+    "Seleksi Pengadaan CPNS Badan Pusat Statistik TA 2026 (KepmenPANRB No. 644/2026)"
+)
+
+
+def _format_bps_eselon1(raw_unit: str) -> str:
+    formatted = _format_unit_eselon1(raw_unit)
+    formatted = re.sub(r"\bBps\b", "BPS", formatted)
+    formatted = re.sub(r"\bD I\b", "D.I.", formatted)
+    return formatted
+
+
+def get_bps_rows(extract_jenjang_fn, json_path) -> list[dict]:
+    """Load verified BPS CPNS 2026 rows (7,285 seats across 799 placement items) from Lampiran 1."""
+    import json
+
+    if not json_path.exists():
+        return []
+    payload = json.loads(json_path.read_text(encoding="utf-8"))
+    rows = []
+    for r in payload:
+        jab = re.sub(r"\s+", " ", str(r["jabatan_nm"])).strip().upper()
+        lokasi = re.sub(r"\s+", " ", str(r["lokasi_nm"])).strip().upper()
+        eselon1 = _format_bps_eselon1(str(r["induk_unit"]))
+        jf = re.sub(r"\s+", " ", str(r["jenis_formasi"])).strip().upper()
+        pend_nm = " | ".join(re.sub(r"\s+", " ", p).strip() for p in str(r["pendidikan_nm"]).split("|") if p.strip())
+        rows.append(
+            {
+                "no_urut": int(r["no_urut"]),
+                "formasi_id": str(r["formasi_id"]).strip(),
+                "instansi_id": "BPS",
+                "instansi_nm": "Badan Pusat Statistik",
+                "kategori_instansi": "Pusat",
+                "unit_eselon1": eselon1,
+                "jabatan_nm": jab,
+                "pendidikan_nm": pend_nm,
+                "jenjang": extract_jenjang_fn(pend_nm),
+                "jumlah_formasi": int(r["jumlah_formasi"]),
+                "lokasi_nm": lokasi,
+                "jenis_formasi": jf,
+                "jumlah_pelamar": None,
+                "rasio_kompetisi": None,
+                "peluang_lolos_pct": None,
+                "status_keketatan": None,
+                "gaji_min": int(r["gaji_min"]) if r.get("gaji_min") is not None else None,
+                "gaji_max": int(r["gaji_max"]) if r.get("gaji_max") is not None else None,
+                "usia_min": int(r["usia_min"]) if r.get("usia_min") is not None else None,
+                "usia_max": int(r["usia_max"]) if r.get("usia_max") is not None else None,
+                "jobdesc": str(r.get("jobdesc") or "").strip() or None,
+                "sumber_dokumen": SUMBER_BPS,
             }
         )
     return rows

@@ -1106,7 +1106,7 @@
       ]
     },
     "tahapan_skb": "SKD 40% & SKB 60% (SKB CAT BKN dan SKB Non-CAT; rincian pembobotan per komponen mengikuti pengumuman lanjutan Kementan/Panselnas). Nilai SKD 2024 dapat digunakan kembali.",
-    "catatan_penting": "Data 1.013 baris / 2.364 kursi di 169 unit kerja & 73 jabatan (2.274 Umum, 90 Khusus) bersumber langsung dari portal resmi https://casn.pertanian.go.id/2026/formasi & Pengumuman B-3728/KP.110/A2/11/2026. Helpdesk: WA/HP 082123443490 / casn@pertanian.go.id.",
+    "catatan_penting": "Data 1.013 baris / 2.364 kursi di 169 unit kerja & 73 jabatan (2.274 Umum, 90 Khusus) telah tayang pada SSCASN BKN Live lengkap dengan Gaji Resmi BKN & syarat per formasi, sesuai Pengumuman B-3728/KP.110/A2/11/2026 & casn.pertanian.go.id. Helpdesk: WA/HP 082123443490 / casn@pertanian.go.id.",
     "dokumen_pdf": [
       {
         "label": "Pengumuman Kementan B-3728 (PDF)",
@@ -1115,6 +1115,71 @@
       {
         "label": "Portal Formasi Kementan",
         "url": "https://casn.pertanian.go.id/2026/formasi"
+      }
+    ]
+  },
+  "BPS": {
+    "status_pengumuman": "lengkap",
+    "nomor_pengumuman": "Pengumuman Ketua Panitia Seleksi CASN BPS No. B-2/02000/KP.100/2026 (29 November 2026 • KepmenPANRB No. 644/2026)",
+    "portal_resmi": "https://casn.bps.go.id/",
+    "jadwal_pendaftaran": "27 November s.d. 21 Desember 2026",
+    "jadwal_ringkas": [
+      {
+        "tahap": "Pendaftaran SSCASN",
+        "tanggal": "27 Nov – 21 Des 2026"
+      },
+      {
+        "tahap": "Pengumuman Administrasi",
+        "tanggal": "5 – 8 Jan 2027"
+      },
+      {
+        "tahap": "Pelaksanaan SKD CAT",
+        "tanggal": "2 – 21 Feb 2027"
+      },
+      {
+        "tahap": "Pengumuman Hasil SKD",
+        "tanggal": "1 – 7 Mar 2027"
+      },
+      {
+        "tahap": "Pelaksanaan SKB CAT BKN",
+        "tanggal": "30 Mar – 6 Apr 2027"
+      },
+      {
+        "tahap": "Pengumuman Hasil Akhir",
+        "tanggal": "15 – 20 Apr 2027"
+      }
+    ],
+    "usia_ringkas": "Minimal 18 tahun dan maksimal 35 tahun pada saat menyelesaikan pendaftaran online di SSCASN (berdasarkan tanggal lahir pada ijazah)",
+    "ipk_minimal": "Minimal 2,75 pada skala 4,00 (berlaku untuk seluruh jalur: Umum, Disabilitas, dan Putra/Putri Papua, PTN/PTS maupun PTLN)",
+    "akreditasi": "Perguruan tinggi dan/atau program studi terakreditasi pada BAN-PT pada tanggal kelulusan di ijazah. Lulusan PTLN wajib memiliki surat penyetaraan ijazah dan konversi IPK dari kementerian bidang pendidikan tinggi.",
+    "syarat_bahasa": null,
+    "syarat_fisik_khusus": "Mampu mengoperasikan komputer, memiliki mobilitas tinggi, dan bersedia ditempatkan di seluruh wilayah NKRI. Pelamar Disabilitas wajib melampirkan tautan video singkat (maks. 10 menit) aktivitas menjalankan tugas jabatan (contoh: http://s.bps.go.id/disabilitasbps2026).",
+    "ikatan_dinas": "Bersedia mengabdi pada Badan Pusat Statistik dan tidak mengajukan pindah ke instansi lain dengan alasan pribadi paling singkat 5 (lima) tahun sejak diangkat menjadi PNS.",
+    "berkas_wajib": [
+      "Scan berwarna Surat Lamaran asli ditujukan kepada Kepala BPS c.q. Ketua Panitia Seleksi Pengadaan ASN BPS T.A. 2026 di Jakarta (format di SSCASN), ditandatangani basah/elektronik + meterai tempel atau e-meterai Rp10.000 (PDF)",
+      "Scan berwarna Transkrip Nilai asli (untuk PTLN digabung 1 PDF dengan surat penyetaraan ijazah & konversi IPK dari Kemendiktisaintek)",
+      "Scan/tangkapan layar bukti akreditasi program studi pada saat tanggal kelulusan sesuai ijazah (PDF)"
+    ],
+    "berkas_khusus_jalur": {
+      "PENYANDANG DISABILITAS": [
+        "Scan asli surat keterangan dokter dari rumah sakit pemerintah/Puskesmas yang menerangkan jenis dan derajat kedisabilitasannya",
+        "Tautan video singkat (maks. 10 menit) yang menunjukkan kemampuan kegiatan/mobilitas menjalankan tugas jabatan (contoh: http://s.bps.go.id/disabilitasbps2026)"
+      ],
+      "PUTRA/PUTRI PAPUA": [
+        "Akta kelahiran atau surat keterangan lahir asli",
+        "Surat keterangan dari Kepala Desa/Kepala Suku yang menerangkan garis keturunan Papua/Papua Barat asli"
+      ]
+    },
+    "tahapan_skb": "SKD 40% dan SKB 60% menggunakan sistem CAT BKN (Computer Assisted Test). Nilai SKD 2024 dapat digunakan kembali sesuai ketentuan KepmenPANRB.",
+    "catatan_penting": "Total 7.285 kursi di 2 jabatan (Pranata Komputer Ahli Pertama 283 kursi; Statistisi Ahli Pertama 7.002 kursi: 6.610 Umum, 148 Disabilitas, 527 Putra/Putri Papua) sesuai Pengumuman B-2/02000/KP.100/2026 & Lampiran 1 (799 titik penempatan). Estimasi gaji resmi Pengumuman Tabel 3: Rp 6.791.100 – Rp 9.414.528. Helpdesk: casn@bps.go.id / https://casn.bps.go.id.",
+    "dokumen_pdf": [
+      {
+        "label": "Pengumuman BPS B-2/02000 (PDF)",
+        "url": "https://drive.google.com/file/d/1yh7PBPeUC6PdOon-uS2-84ilgG6JOd49/view"
+      },
+      {
+        "label": "Lampiran 1 Rincian Formasi BPS (PDF)",
+        "url": "https://casn.bps.go.id/assets/docs/2026/Lampiran-Rincian-Alokasi-Kebutuhan-CPNS-BPS-TA-2026.pdf"
       }
     ]
   },

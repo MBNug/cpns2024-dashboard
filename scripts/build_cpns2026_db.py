@@ -46,7 +46,9 @@ from extra_sources_2026 import (  # noqa: E402
     DRIVE_AUDIT_SUMMARY,
     EXTRA_INSTANSI,
     compute_2024_comparison_map,
+    get_bkkbn_rows,
     get_bpkp_rows,
+    get_bps_rows,
     get_bssn_rows,
     get_kejagung_rows,
     get_kemenham_rows,
@@ -556,16 +558,18 @@ def main():
     kemenlu_rows = get_kemenlu_rows(extract_jenjang_tier, DATA_DIR / "kemenlu_2026_verified.json")
     kemenimipas_rows = get_kemenimipas_rows(extract_jenjang_tier, DATA_DIR / "kemenimipas_2026_verified.json")
     kementan_rows = get_kementan_rows(extract_jenjang_tier, DATA_DIR / "kementan_2026_verified.json")
+    bkkbn_rows = get_bkkbn_rows(extract_jenjang_tier, DATA_DIR / "bkkbn_2026_verified.json")
+    bps_rows = get_bps_rows(extract_jenjang_tier, DATA_DIR / "bps_2026_verified.json")
     live_agencies = {r["instansi_nm"].strip().lower() for r in sscasn_rows}
     live_agency_ids = {r["instansi_id"] for r in sscasn_rows}
 
-    # Precedence rule: live SSCASN rows automatically supersede pre-release decree/SE rows
+    # Precedence rule: live SSCASN rows automatically supersede pre-release decree/SE/snapshot rows
     # for the same agency (matched by instansi_id or canonical instansi_nm) so no agency is ever double-counted.
     decree_rows = [
         r for r in (
             rows + bssn_rows + kejagung_rows + kemenkes_rows + bpkp_rows
             + kemenkum_rows + ma_rows + kemenham_rows + polri_rows + kemenhut_rows + kemenlu_rows
-            + kemenimipas_rows + kementan_rows
+            + kemenimipas_rows + kementan_rows + bkkbn_rows + bps_rows
         )
         if r["instansi_id"] not in live_agency_ids and r["instansi_nm"].strip().lower() not in live_agencies
     ]
@@ -603,8 +607,10 @@ def main():
     assert len(kemenlu_rows) == 24 and sum(r["jumlah_formasi"] for r in kemenlu_rows) == 285
     assert len(kemenimipas_rows) == 82 and sum(r["jumlah_formasi"] for r in kemenimipas_rows) == 10629
     assert len(kementan_rows) == 1013 and sum(r["jumlah_formasi"] for r in kementan_rows) == 2364
-    assert len(rows) == 7547, f"Expected 7547 combined verified rows, got {len(rows)}"
-    assert sum(r["jumlah_formasi"] or 0 for r in rows) == 103274, "Total combined alokasi must be 103274!"
+    assert len(bkkbn_rows) == 173 and sum(r["jumlah_formasi"] for r in bkkbn_rows) == 1049
+    assert len(bps_rows) == 948 and sum(r["jumlah_formasi"] for r in bps_rows) == 7285
+    assert len(rows) == 8495, f"Expected 8495 combined verified rows, got {len(rows)}"
+    assert sum(r["jumlah_formasi"] or 0 for r in rows) == 110559, "Total combined alokasi must be 110559!"
 
     # Enrich each 2026 row with verified CPNS 2024 historical benchmark & exam scores
     cmp_2024 = compute_2024_comparison_map(rows, DATA_DIR / "cpns2024.db")
