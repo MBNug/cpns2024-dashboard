@@ -783,10 +783,12 @@ class Cpns2026DashboardTests(unittest.TestCase):
         self.assertIn("PENG-01/PANSEL CPNS/XI/2026", pbin["nomor_pengumuman"])
         self.assertIn("3,30", pbin["ipk_minimal"])
 
-        pdik = self.client.get("/api/2026/formasi/2026-KEMENDIKDASMEN-0001").json()["persyaratan_daftar"]
+        pdik = self.client.get("/api/2026/formasi/006cb70c-a8a3-4aab-8a19-32cb36c2178c").json()["persyaratan_daftar"]
         self.assertEqual(pdik["status_pengumuman"], "lengkap")
         self.assertIn("26289/B/MDM.A/KP.01.01/2026", pdik["nomor_pengumuman"])
         self.assertIn("3,25", pdik["ipk_minimal"])
+        self.assertTrue(pdik["jobdesc"])
+        self.assertGreater(len(pdik["berkas_formasi_sscasn"]), 0)
 
         ktan_fid = self.client.get("/api/2026/formasi", params={"instansi": "Kementerian Pertanian", "limit": 1}).json()["items"][0]["formasi_id"]
         ptan = self.client.get(f"/api/2026/formasi/{ktan_fid}").json()["persyaratan_daftar"]

@@ -208,12 +208,12 @@
   },
   {
     "file_name": "KEMENDIKDASMEN.pdf (26289/B/MDM.A/KP.01.01/2026)",
-    "status": "ingested_official_pdf",
+    "status": "ingested_sscasn_live",
     "instansi": "Kementerian Pendidikan Dasar dan Menengah",
-    "referensi": "Pengumuman Sekjen Kemendikdasmen No. 26289/B/MDM.A/KP.01.01/2026 & Lampiran I 140 hal. (KepmenPANRB No. 635/2026, 30 Nov 2026)",
+    "referensi": "SSCASN BKN Live (Seleksi CASN Nasional 2026) + Pengumuman Sekjen Kemendikdasmen No. 26289/B/MDM.A/KP.01.01/2026",
     "rows_ingested": 1229,
     "kuota_ingested": 3187,
-    "catatan": "Data resmi 157 hal. Pengumuman & Lampiran Kemendikdasmen lengkap 1.165 titik formasi / 3.187 kursi (1.460 SNT Regional I–IV + 1.727 Unit Utama Pusat & UPT) beserta rentang penghasilan resmi Bab IV, deskripsi tugas, IPK Guru >= 3,25 / Teknis >= 3,00, dan SKB Tambahan Guru."
+    "catatan": "Di-upgrade penuh dari PDF pra-rilis ke SSCASN Live (1.229 titik formasi / 3.187 kursi lengkap UUID SSCASN, gaji resmi BKN Rp 5,06–8,85 jt, deskripsi tugas, dan checklist berkas wajib per formasi)."
   },
   {
     "file_name": "CPNS_Kemenkeu.pdf",
