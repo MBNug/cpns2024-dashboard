@@ -45,6 +45,7 @@ if str(SCRIPT_DIR) not in sys.path:
 from extra_sources_2026 import (  # noqa: E402
     DRIVE_AUDIT_SUMMARY,
     EXTRA_INSTANSI,
+    classify_skb_2026,
     compute_2024_comparison_map,
     get_bkkbn_rows,
     get_bpkp_rows,
@@ -615,13 +616,14 @@ def main():
     assert len(rows) == 21429, f"Expected 21429 combined verified rows, got {len(rows)}"
     assert sum(r["jumlah_formasi"] or 0 for r in rows) == 132498, "Total combined alokasi must be 132498!"
 
-    # Enrich each 2026 row with verified CPNS 2024 historical benchmark & exam scores
+    # Enrich each 2026 row with verified CPNS 2024 historical benchmark & exam scores + official SKB taxonomy
     cmp_2024 = compute_2024_comparison_map(rows, DATA_DIR / "cpns2024.db")
     for r in rows:
         cinfo = cmp_2024[r["formasi_id"]]
         for k, v in cinfo.items():
             if k != "formasi_id":
                 r[k] = v
+        r["skb_mode"], r["skb_tags"] = classify_skb_2026(r["instansi_id"], r["jabatan_nm"])
 
     # Sanity audit prints
     uw = Counter(w.rstrip(",") for r in rows for w in r["lokasi_nm"].split() if w != "|")
@@ -696,6 +698,8 @@ def main():
             usia_max INTEGER,
             jobdesc TEXT,
             persyaratan_json TEXT,
+            skb_mode TEXT NOT NULL DEFAULT 'cat_plus',
+            skb_tags TEXT NOT NULL DEFAULT '',
             pendidikan_nm TEXT NOT NULL,
             jenjang TEXT NOT NULL,
             sumber_dokumen TEXT NOT NULL,
@@ -862,14 +866,16 @@ def main():
                 jenis_formasi, jumlah_formasi, jumlah_pelamar, rasio_kompetisi,
                 peluang_lolos_pct, status_keketatan, gaji_min, gaji_max,
                 usia_min, usia_max, jobdesc, persyaratan_json,
+                skb_mode, skb_tags,
                 pendidikan_nm, jenjang, sumber_dokumen
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """,
             (
                 r["formasi_id"], r["no_urut"], r["instansi_id"], r["unit_eselon1"],
                 r["jabatan_nm"], r["lokasi_nm"], r["jenis_formasi"], r["jumlah_formasi"],
                 None, None, None, None, r["gaji_min"], r["gaji_max"],
                 r.get("usia_min"), r.get("usia_max"), r.get("jobdesc"), r.get("persyaratan_json"),
+                r["skb_mode"], r["skb_tags"],
                 r["pendidikan_nm"], r["jenjang"], r["sumber_dokumen"],
             ),
         )

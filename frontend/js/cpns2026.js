@@ -28,6 +28,9 @@
     jenis_formasi: '',
     min_kuota: '',
     keketatan_2024: '',
+    skb_mode: '',
+    skb_tag_logic: 'has',
+    skb_tags: [],
     sort_by: 'no_urut',
     only_saved: false,
     analyticsOpen: false,
@@ -238,7 +241,60 @@
     return res.json();
   }
 
+  const SKB_MODE_LABELS = {
+    cat_only: 'SKB 100% CAT BKN',
+    cat_plus: 'CAT BKN + Tes Tambahan',
+    non_cat: 'Non-CAT Khusus (BIN)',
+  };
+
+  const SKB_TAG_LABELS = {
+    wawancara: 'Wawancara',
+    psikotes: 'Psikotes / Potensi',
+    kesehatan: 'Kesehatan / Fisik',
+    kesamaptaan: 'Kesamaptaan / Lari',
+    praktik: 'Praktik / Portofolio',
+    bahasa: 'Bahasa Asing',
+    mental: 'Mental / Litpers',
+    sertifikat: 'Sertifikat / Afirmasi',
+  };
+
+  function parseSkbTags(raw) {
+    return String(raw || '')
+      .split('|')
+      .map((s) => s.trim())
+      .filter(Boolean);
+  }
+
+  function renderSkbBadge(item) {
+    const mode = item && item.skb_mode ? String(item.skb_mode) : '';
+    const tags = parseSkbTags(item && item.skb_tags);
+    if (mode === 'cat_only') {
+      return ' <span class="badge badge-loose" title="SKB 100% CAT BKN tanpa tes tambahan Non-CAT">SKB: CAT Saja</span>';
+    }
+    if (mode === 'non_cat') {
+      const tip = tags.map((t) => SKB_TAG_LABELS[t] || t).join(', ');
+      return (
+        ' <span class="badge badge-tight" title="SKB Non-CAT Khusus: ' +
+        escapeHtml(tip || 'Terpusat') +
+        '">SKB: Non-CAT</span>'
+      );
+    }
+    if (mode === 'cat_plus') {
+      const labels = tags.map((t) => (SKB_TAG_LABELS[t] || t).split(' / ')[0]);
+      const shortTxt =
+        labels.length === 0
+          ? 'CAT + Non-CAT'
+          : labels.length <= 2
+            ? 'CAT + ' + labels.join(', ')
+            : 'CAT + ' + labels.slice(0, 2).join(', ') + ' +' + (labels.length - 2);
+      const fullTip = labels.length ? 'SKB CAT BKN + ' + tags.map((t) => SKB_TAG_LABELS[t] || t).join(', ') : 'SKB CAT BKN + Tes Tambahan';
+      return ' <span class="badge badge-mod" title="' + escapeHtml(fullTip) + '">SKB: ' + escapeHtml(shortTxt) + '</span>';
+    }
+    return '';
+  }
+
   function buildActiveQueryParams() {
+    const tagsStr = Array.isArray(state.skb_tags) && state.skb_tags.length ? state.skb_tags.join(',') : '';
     return {
       q: state.q,
       instansi: state.instansi,
@@ -250,6 +306,9 @@
       jenis_formasi: state.jenis_formasi,
       min_kuota: state.min_kuota,
       keketatan_2024: state.keketatan_2024,
+      skb_mode: state.skb_mode,
+      skb_has: state.skb_tag_logic === 'has' ? tagsStr : '',
+      skb_exclude: state.skb_tag_logic === 'exclude' ? tagsStr : '',
       sort_by: state.sort_by,
     };
   }
@@ -349,13 +408,23 @@
     let initialDetailId = '';
     try {
       const sp = new URLSearchParams(window.location.search);
-      const strKeys = ['q', 'instansi', 'jurusan', 'eselon1', 'jabatan', 'lokasi', 'jenjang', 'jenis_formasi', 'keketatan_2024'];
+      const strKeys = ['q', 'instansi', 'jurusan', 'eselon1', 'jabatan', 'lokasi', 'jenjang', 'jenis_formasi', 'keketatan_2024', 'skb_mode'];
       strKeys.forEach((k) => {
         const val = sp.get(k);
         if (val !== null && val.trim() !== '') {
           state[k] = val.trim();
         }
       });
+
+      const skbHasRaw = (sp.get('skb_has') || '').trim();
+      const skbExRaw = (sp.get('skb_exclude') || '').trim();
+      if (skbExRaw) {
+        state.skb_tag_logic = 'exclude';
+        state.skb_tags = skbExRaw.split(',').map((t) => t.trim().toLowerCase()).filter((t) => SKB_TAG_LABELS[t]);
+      } else if (skbHasRaw) {
+        state.skb_tag_logic = 'has';
+        state.skb_tags = skbHasRaw.split(',').map((t) => t.trim().toLowerCase()).filter((t) => SKB_TAG_LABELS[t]);
+      }
 
       const minKuotaRaw = (sp.get('min_kuota') || '').trim();
       if (/^\d+$/.test(minKuotaRaw)) {
@@ -394,6 +463,7 @@
       if ($('filter-lokasi')) $('filter-lokasi').value = state.lokasi;
       if ($('filter-min-kuota')) $('filter-min-kuota').value = state.min_kuota;
       if ($('filter-keketatan-2024')) $('filter-keketatan-2024').value = state.keketatan_2024;
+      if ($('filter-skb-mode')) $('filter-skb-mode').value = state.skb_mode;
       if ($('filter-sort') && state.sort_by) $('filter-sort').value = state.sort_by;
       if ($('page-size-select')) $('page-size-select').value = String(state.limit);
     } catch (e) {}
@@ -596,6 +666,46 @@
         }
         k24Sel.value = state.keketatan_2024 || curK24;
       }
+
+      const skbModeSel = $('filter-skb-mode');
+      if (skbModeSel && Array.isArray(f.skb_modes) && f.skb_modes.length) {
+        const curMode = state.skb_mode || skbModeSel.value;
+        skbModeSel.innerHTML = '<option value="">Semua Jenis SKB</option>';
+        f.skb_modes.forEach((m) => {
+          const opt = document.createElement('option');
+          opt.value = m.value;
+          opt.textContent = m.label + ' (' + formatInt(m.formasi_count) + ' baris)';
+          skbModeSel.appendChild(opt);
+        });
+        skbModeSel.value = curMode;
+      }
+
+      const skbTagsWrap = $('filter-skb-tags-list');
+      if (skbTagsWrap && Array.isArray(f.skb_tags)) {
+        skbTagsWrap.innerHTML = f.skb_tags
+          .map((t) => {
+            const checked = state.skb_tags.includes(t.value);
+            return (
+              '<label class="skb-check-pill' +
+              (checked ? ' is-checked' + (state.skb_tag_logic === 'exclude' ? ' is-exclude' : '') : '') +
+              '">' +
+              '<input type="checkbox" value="' +
+              escapeHtml(t.value) +
+              '"' +
+              (checked ? ' checked' : '') +
+              ' />' +
+              '<span>' +
+              escapeHtml(t.label) +
+              '</span>' +
+              '<span class="skb-check-count">(' +
+              formatInt(t.formasi_count) +
+              ')</span>' +
+              '</label>'
+            );
+          })
+          .join('');
+      }
+      syncSkbChecklistUi();
     } catch (err) {
       showToast('Gagal memuat daftar filter CPNS 2026.', 'warn');
     }
@@ -647,6 +757,31 @@
     if ($('btn-clear-lokasi')) $('btn-clear-lokasi').classList.toggle('hidden', !state.lokasi);
   }
 
+  function syncSkbChecklistUi() {
+    const isEx = state.skb_tag_logic === 'exclude';
+    const hasBtn = $('btn-skb-logic-has');
+    const exBtn = $('btn-skb-logic-exclude');
+    if (hasBtn) {
+      hasBtn.classList.toggle('is-active', !isEx);
+      hasBtn.setAttribute('aria-pressed', String(!isEx));
+    }
+    if (exBtn) {
+      exBtn.classList.toggle('is-active', isEx);
+      exBtn.setAttribute('aria-pressed', String(isEx));
+    }
+    const wrap = $('filter-skb-tags-list');
+    if (wrap) {
+      wrap.querySelectorAll('label.skb-check-pill').forEach((lbl) => {
+        const cb = lbl.querySelector('input[type="checkbox"]');
+        if (!cb) return;
+        const checked = state.skb_tags.includes(cb.value);
+        cb.checked = checked;
+        lbl.classList.toggle('is-checked', checked);
+        lbl.classList.toggle('is-exclude', checked && isEx);
+      });
+    }
+  }
+
   function syncPresetHighlight() {
     document.querySelectorAll('.preset-chip').forEach((btn) => {
       const p = btn.getAttribute('data-preset');
@@ -654,7 +789,9 @@
       if (p === 'saved') {
         active = state.only_saved;
       } else if (!state.only_saved) {
-        if (p === 'all' && !state.instansi && !state.jenjang && !state.jenis_formasi && !state.min_kuota && !state.keketatan_2024 && !state.eselon1 && !state.jabatan && !state.jurusan && !state.q && !state.lokasi) {
+        if (p === 'all' && !state.instansi && !state.jenjang && !state.jenis_formasi && !state.min_kuota && !state.keketatan_2024 && !state.skb_mode && !state.skb_tags.length && !state.eselon1 && !state.jabatan && !state.jurusan && !state.q && !state.lokasi) {
+          active = true;
+        } else if (p === 'skb_cat_only' && state.skb_mode === 'cat_only' && !state.skb_tags.length) {
           active = true;
         } else if (p === 'sma' && state.jenjang === 'SMA/SMK') {
           active = true;
@@ -692,6 +829,21 @@
         chips.push({
           key: 'keketatan_2024',
           label: 'Keketatan 2024: ' + (state.keketatan_2024 === '__NONE__' ? 'Tanpa Pembanding' : state.keketatan_2024),
+        });
+      }
+      if (state.skb_mode) {
+        chips.push({
+          key: 'skb_mode',
+          label: 'SKB: ' + (SKB_MODE_LABELS[state.skb_mode] || state.skb_mode),
+        });
+      }
+      if (Array.isArray(state.skb_tags) && state.skb_tags.length) {
+        const prefix = state.skb_tag_logic === 'exclude' ? 'Hindari SKB: ' : 'Ada SKB: ';
+        state.skb_tags.forEach((tag) => {
+          chips.push({
+            key: 'skb_tag:' + tag,
+            label: prefix + (SKB_TAG_LABELS[tag] || tag),
+          });
         });
       }
     }
@@ -932,6 +1084,7 @@
           escapeHtml(item.jenjang) +
           '</span>' +
           jalurHtml +
+          renderSkbBadge(item) +
           '<code class="uuid-code">' +
           escapeHtml(item.formasi_id) +
           '</code>' +
@@ -1009,6 +1162,7 @@
           escapeHtml(item.jenjang) +
           '</span>' +
           jalurBadge +
+          renderSkbBadge(item) +
           '<h3 class="jabatan-title" style="margin-top:6px;">' +
           escapeHtml(item.jabatan_nm) +
           '</h3>' +
@@ -2422,6 +2576,9 @@
     state.jenis_formasi = '';
     state.min_kuota = '';
     state.keketatan_2024 = '';
+    state.skb_mode = '';
+    state.skb_tag_logic = 'has';
+    state.skb_tags = [];
     state.sort_by = 'no_urut';
 
     $('filter-q').value = '';
@@ -2434,6 +2591,8 @@
     if ($('filter-jenis-formasi')) $('filter-jenis-formasi').value = '';
     $('filter-min-kuota').value = '';
     if ($('filter-keketatan-2024')) $('filter-keketatan-2024').value = '';
+    if ($('filter-skb-mode')) $('filter-skb-mode').value = '';
+    syncSkbChecklistUi();
     $('filter-sort').value = 'no_urut';
     if (!skipLoad) {
       loadFormasiTable();
@@ -2613,6 +2772,51 @@
         loadFormasiTable();
       });
     }
+    if ($('filter-skb-mode')) {
+      $('filter-skb-mode').addEventListener('change', (e) => {
+        state.skb_mode = e.target.value;
+        if (state.skb_mode === 'cat_only') {
+          state.skb_tags = [];
+          syncSkbChecklistUi();
+        }
+        state.only_saved = false;
+        state.page = 1;
+        loadFormasiTable();
+      });
+    }
+    document.querySelectorAll('[data-skb-logic]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const nextLogic = btn.getAttribute('data-skb-logic') === 'exclude' ? 'exclude' : 'has';
+        if (state.skb_tag_logic === nextLogic) return;
+        state.skb_tag_logic = nextLogic;
+        syncSkbChecklistUi();
+        if (state.skb_tags.length) {
+          state.only_saved = false;
+          state.page = 1;
+          loadFormasiTable();
+        }
+      });
+    });
+    if ($('filter-skb-tags-list')) {
+      $('filter-skb-tags-list').addEventListener('change', (e) => {
+        const cb = e.target.closest('input[type="checkbox"]');
+        if (!cb) return;
+        const val = cb.value;
+        if (cb.checked) {
+          if (!state.skb_tags.includes(val)) state.skb_tags.push(val);
+          if (state.skb_tag_logic === 'has' && state.skb_mode === 'cat_only') {
+            state.skb_mode = '';
+            if ($('filter-skb-mode')) $('filter-skb-mode').value = '';
+          }
+        } else {
+          state.skb_tags = state.skb_tags.filter((t) => t !== val);
+        }
+        syncSkbChecklistUi();
+        state.only_saved = false;
+        state.page = 1;
+        loadFormasiTable();
+      });
+    }
     $('filter-sort').addEventListener('change', (e) => {
       state.sort_by = e.target.value;
       state.page = 1;
@@ -2630,7 +2834,10 @@
         return;
       }
       resetAllFilters(true);
-      if (p === 'sma') {
+      if (p === 'skb_cat_only') {
+        state.skb_mode = 'cat_only';
+        if ($('filter-skb-mode')) $('filter-skb-mode').value = 'cat_only';
+      } else if (p === 'sma') {
         state.jenjang = 'SMA/SMK';
         $('filter-jenjang').value = 'SMA/SMK';
       } else if (p === 's1') {
@@ -2662,6 +2869,12 @@
       else if (key === 'jenis_formasi') { state.jenis_formasi = ''; if ($('filter-jenis-formasi')) $('filter-jenis-formasi').value = ''; }
       else if (key === 'min_kuota') { state.min_kuota = ''; $('filter-min-kuota').value = ''; }
       else if (key === 'keketatan_2024') { state.keketatan_2024 = ''; if ($('filter-keketatan-2024')) $('filter-keketatan-2024').value = ''; }
+      else if (key === 'skb_mode') { state.skb_mode = ''; if ($('filter-skb-mode')) $('filter-skb-mode').value = ''; }
+      else if (key && key.startsWith('skb_tag:')) {
+        const tag = key.slice('skb_tag:'.length);
+        state.skb_tags = state.skb_tags.filter((t) => t !== tag);
+        syncSkbChecklistUi();
+      }
       state.page = 1;
       loadFormasiTable();
     });

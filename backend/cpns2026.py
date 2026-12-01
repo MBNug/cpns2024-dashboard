@@ -70,8 +70,27 @@ _FORMASI_LIST_COLS = (
     "f.formasi_id, f.no_urut, f.instansi_id, f.unit_eselon1, f.jabatan_nm, f.lokasi_nm, "
     "f.jenis_formasi, f.jumlah_formasi, f.jumlah_pelamar, f.rasio_kompetisi, "
     "f.peluang_lolos_pct, f.status_keketatan, f.gaji_min, f.gaji_max, "
-    "f.usia_min, f.usia_max, f.pendidikan_nm, f.jenjang, f.sumber_dokumen"
+    "f.usia_min, f.usia_max, f.skb_mode, f.skb_tags, f.pendidikan_nm, f.jenjang, f.sumber_dokumen"
 )
+
+_SKB_MODE_ORDER = [
+    ("cat_only", "SKB 100% CAT BKN"),
+    ("cat_plus", "CAT BKN + Tes Tambahan"),
+    ("non_cat", "Non-CAT Khusus (BIN)"),
+]
+
+_SKB_TAG_ORDER = [
+    ("wawancara", "Wawancara"),
+    ("psikotes", "Psikotes / Potensi"),
+    ("kesehatan", "Kesehatan / Fisik"),
+    ("kesamaptaan", "Kesamaptaan / Lari"),
+    ("praktik", "Praktik / Portofolio"),
+    ("bahasa", "Bahasa Asing"),
+    ("mental", "Mental / Litpers"),
+    ("sertifikat", "Sertifikat / Afirmasi"),
+]
+_VALID_SKB_MODES = {k for k, _ in _SKB_MODE_ORDER}
+_VALID_SKB_TAGS = {k for k, _ in _SKB_TAG_ORDER}
 
 
 def _file_sig(path: Path) -> Optional[tuple[int, int]]:
@@ -212,13 +231,15 @@ def warm_2026_caches() -> None:
         list_formasi_2026(
             Response(), q="", instansi="", eselon1="", kategori="", jenjang="",
             jurusan="", jabatan="", lokasi="", jenis_formasi="", keketatan="",
-            keketatan_2024="", min_kuota=None, only_zero_pelamar=False,
+            keketatan_2024="", skb_mode="", skb_has="", skb_exclude="",
+            min_kuota=None, only_zero_pelamar=False,
             sort_by="no_urut", page=1, limit=20,
         )
         get_top_analytics_2026(
             Response(), q="", instansi="", eselon1="", kategori="", jenjang="",
             jurusan="", jabatan="", lokasi="", jenis_formasi="", keketatan="",
-            keketatan_2024="", min_kuota=None, only_zero_pelamar=False,
+            keketatan_2024="", skb_mode="", skb_has="", skb_exclude="",
+            min_kuota=None, only_zero_pelamar=False,
         )
 
 
@@ -252,6 +273,9 @@ def _build_filter_clause(
     jenis_formasi: str = "",
     keketatan: str = "",
     keketatan_2024: str = "",
+    skb_mode: str = "",
+    skb_has: str = "",
+    skb_exclude: str = "",
     min_kuota: Optional[int] = None,
     only_zero_pelamar: bool = False,
 ) -> tuple[str, list[Any]]:
@@ -308,6 +332,21 @@ def _build_filter_clause(
         else:
             clauses.append("b.status_keketatan_2024 = ?")
             params.append(k24)
+
+    sm = (skb_mode or "").strip().lower()
+    if sm in _VALID_SKB_MODES:
+        clauses.append("f.skb_mode = ?")
+        params.append(sm)
+
+    if (skb_has or "").strip():
+        for tag in sorted({t.strip().lower() for t in skb_has.split(",") if t.strip().lower() in _VALID_SKB_TAGS}):
+            clauses.append("f.skb_tags LIKE ?")
+            params.append(f"%|{tag}|%")
+
+    if (skb_exclude or "").strip():
+        for tag in sorted({t.strip().lower() for t in skb_exclude.split(",") if t.strip().lower() in _VALID_SKB_TAGS}):
+            clauses.append("f.skb_tags NOT LIKE ?")
+            params.append(f"%|{tag}|%")
 
     if min_kuota is not None and min_kuota > 0:
         clauses.append("f.jumlah_formasi >= ?")
@@ -687,6 +726,42 @@ def get_filters_2026(response: Response) -> dict[str, Any]:
             """
         ).fetchone()
 
+        raw_skb_modes = {
+            r["skb_mode"]: (r["formasi_count"], r["total_kuota"])
+            for r in cur.execute(
+                """
+                SELECT skb_mode, COUNT(*) AS formasi_count, COALESCE(SUM(jumlah_formasi), 0) AS total_kuota
+                FROM formasi
+                GROUP BY skb_mode
+                """
+            ).fetchall()
+        }
+        skb_modes = [
+            {
+                "value": k,
+                "label": lbl,
+                "formasi_count": raw_skb_modes.get(k, (0, 0))[0],
+                "total_kuota": raw_skb_modes.get(k, (0, 0))[1],
+            }
+            for k, lbl in _SKB_MODE_ORDER
+            if raw_skb_modes.get(k, (0, 0))[0] > 0
+        ]
+        skb_tags = []
+        for tag_k, tag_lbl in _SKB_TAG_ORDER:
+            tr = cur.execute(
+                "SELECT COUNT(*) AS cnt, COALESCE(SUM(jumlah_formasi), 0) AS q FROM formasi WHERE skb_tags LIKE ?",
+                (f"%|{tag_k}|%",),
+            ).fetchone()
+            if (tr["cnt"] or 0) > 0:
+                skb_tags.append(
+                    {
+                        "value": tag_k,
+                        "label": tag_lbl,
+                        "formasi_count": tr["cnt"],
+                        "total_kuota": tr["q"],
+                    }
+                )
+
         payload = {
             "kategori": kategori,
             "instansi": instansi,
@@ -699,6 +774,8 @@ def get_filters_2026(response: Response) -> dict[str, Any]:
             "status_keketatan_2024": status_keketatan_2024,
             "unmatched_2024_count": unmatched_2024_count,
             "unmatched_2024_kuota": unmatched_2024_kuota,
+            "skb_modes": skb_modes,
+            "skb_tags": skb_tags,
             "has_applicant_data": (flags["has_p"] or 0) > 0,
             "has_salary_data": (flags["has_g"] or 0) > 0,
             "has_jenis_formasi": (flags["has_j"] or 0) > 0,
@@ -850,6 +927,9 @@ def list_formasi_2026(
     jenis_formasi: str = Query(default=""),
     keketatan: str = Query(default=""),
     keketatan_2024: str = Query(default=""),
+    skb_mode: str = Query(default=""),
+    skb_has: str = Query(default=""),
+    skb_exclude: str = Query(default=""),
     min_kuota: Optional[int] = Query(default=None),
     only_zero_pelamar: bool = Query(default=False),
     sort_by: str = Query(default="no_urut"),
@@ -863,6 +943,7 @@ def list_formasi_2026(
         q.strip(), instansi.strip(), eselon1.strip(), kategori.strip(),
         jenjang.strip(), jurusan.strip(), jabatan.strip(), lokasi.strip(),
         jenis_formasi.strip(), keketatan.strip(), keketatan_2024.strip(),
+        skb_mode.strip().lower(), skb_has.strip().lower(), skb_exclude.strip().lower(),
         min_kuota, bool(only_zero_pelamar), sort_by, page, limit,
     )
     cached = _lru_get(_list_cache_2026, cache_key)
@@ -874,8 +955,9 @@ def list_formasi_2026(
     where_sql, params = _build_filter_clause(
         q=q, instansi=instansi, eselon1=eselon1, kategori=kategori, jenjang=jenjang,
         jurusan=jurusan, jabatan=jabatan, lokasi=lokasi, jenis_formasi=jenis_formasi,
-        keketatan=keketatan, keketatan_2024=keketatan_2024, min_kuota=min_kuota,
-        only_zero_pelamar=only_zero_pelamar,
+        keketatan=keketatan, keketatan_2024=keketatan_2024,
+        skb_mode=skb_mode, skb_has=skb_has, skb_exclude=skb_exclude,
+        min_kuota=min_kuota, only_zero_pelamar=only_zero_pelamar,
     )
 
     conn = _get_conn()
@@ -1049,6 +1131,9 @@ def get_top_analytics_2026(
     jenis_formasi: str = Query(default=""),
     keketatan: str = Query(default=""),
     keketatan_2024: str = Query(default=""),
+    skb_mode: str = Query(default=""),
+    skb_has: str = Query(default=""),
+    skb_exclude: str = Query(default=""),
     min_kuota: Optional[int] = Query(default=None),
     only_zero_pelamar: bool = Query(default=False),
 ) -> dict[str, Any]:
@@ -1059,6 +1144,7 @@ def get_top_analytics_2026(
         q.strip(), instansi.strip(), eselon1.strip(), kategori.strip(),
         jenjang.strip(), jurusan.strip(), jabatan.strip(), lokasi.strip(),
         jenis_formasi.strip(), keketatan.strip(), keketatan_2024.strip(),
+        skb_mode.strip().lower(), skb_has.strip().lower(), skb_exclude.strip().lower(),
         min_kuota, bool(only_zero_pelamar),
     )
     cached = _lru_get(_analytics_cache_2026, cache_key)
@@ -1067,8 +1153,9 @@ def get_top_analytics_2026(
     where_sql, params = _build_filter_clause(
         q=q, instansi=instansi, eselon1=eselon1, kategori=kategori, jenjang=jenjang,
         jurusan=jurusan, jabatan=jabatan, lokasi=lokasi, jenis_formasi=jenis_formasi,
-        keketatan=keketatan, keketatan_2024=keketatan_2024, min_kuota=min_kuota,
-        only_zero_pelamar=only_zero_pelamar,
+        keketatan=keketatan, keketatan_2024=keketatan_2024,
+        skb_mode=skb_mode, skb_has=skb_has, skb_exclude=skb_exclude,
+        min_kuota=min_kuota, only_zero_pelamar=only_zero_pelamar,
     )
     conn = _get_conn()
     try:

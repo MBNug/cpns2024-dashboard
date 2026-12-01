@@ -2987,6 +2987,113 @@ select.page-size-select::-ms-expand {
   color: var(--color-text-muted);
 }
 
+/* SKB Filter Bar & Checklist Pills */
+.skb-filter-bar {
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  background-color: var(--color-bg-surface);
+  border: 1px solid var(--color-border-subtle);
+  gap: 8px;
+}
+
+.skb-filter-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 14px;
+}
+
+.skb-filter-mode-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  flex: 1 1 260px;
+}
+
+.skb-mode-select {
+  width: auto;
+  min-width: 210px;
+  max-width: 100%;
+  flex: 1 1 210px;
+}
+
+.skb-logic-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.skb-logic-toggle .seg-btn {
+  padding: 4px 10px;
+  font-size: 0.75rem;
+}
+
+.skb-checklist-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.skb-check-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--color-border-subtle);
+  background-color: var(--color-bg-elevated);
+  color: var(--color-text-secondary);
+  font-size: 0.75rem;
+  font-weight: 500;
+  cursor: pointer;
+  user-select: none;
+  transition: border-color 140ms ease, background-color 140ms ease, color 140ms ease;
+}
+
+.skb-check-pill:hover {
+  border-color: var(--color-border-strong);
+  color: var(--color-text-primary);
+}
+
+.skb-check-pill input[type="checkbox"] {
+  margin: 0;
+  width: 14px;
+  height: 14px;
+  accent-color: var(--color-accent);
+  cursor: pointer;
+}
+
+.skb-check-pill.is-checked {
+  border-color: var(--color-accent-border, var(--color-border-strong));
+  background-color: var(--color-accent-soft, rgba(56, 189, 248, 0.14));
+  color: var(--color-accent-ink);
+  font-weight: 600;
+}
+
+.skb-check-pill.is-checked.is-exclude {
+  border-color: var(--color-tight-border);
+  background-color: var(--color-tight-bg);
+  color: var(--color-tight-ink);
+}
+
+.skb-check-pill.is-checked.is-exclude input[type="checkbox"] {
+  accent-color: var(--color-tight-ink);
+}
+
+.skb-check-count {
+  font-size: 0.7rem;
+  color: var(--color-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.skb-check-pill.is-checked .skb-check-count {
+  color: inherit;
+  opacity: 0.85;
+}
+
 .req-checklist-wrap {
   display: flex;
   flex-direction: column;

@@ -1610,6 +1610,79 @@ def get_kemendikdasmen_rows(extract_jenjang_fn, json_path) -> list[dict]:
     return rows
 
 
+def classify_skb_2026(instansi_id: str, jabatan_nm: str) -> tuple[str, str]:
+    """Return (skb_mode, skb_tags) grounded strictly in official 2026 agency announcements.
+
+    skb_mode:
+      - 'cat_only': SKB 100% CAT BKN tanpa SKB Non-CAT tambahan
+      - 'cat_plus': SKB CAT BKN + SKB Tambahan Non-CAT
+      - 'non_cat' : SKB Non-CAT khusus terpusat (BIN)
+    skb_tags: pipe-wrapped canonical sorted tokens (e.g. '|kesehatan|psikotes|wawancara|') or ''.
+    """
+    iid = (instansi_id or "").strip().upper()
+    jab = (jabatan_nm or "").strip().upper()
+
+    def _pack(mode: str, tags: list[str]) -> tuple[str, str]:
+        clean = sorted({t for t in tags if t})
+        return mode, ("|" + "|".join(clean) + "|") if clean else ""
+
+    if iid in ("KEMENKUM", "KEMENKOP", "BGN", "BKKBN", "BPS"):
+        return _pack("cat_only", [])
+    if iid == "KEMENKES":
+        if jab.startswith("DOKTER"):
+            return _pack("cat_plus", ["praktik", "wawancara"])
+        return _pack("cat_only", [])
+    if iid == "KEMENDIKDASMEN":
+        if jab.startswith("GURU "):
+            return _pack("cat_plus", ["bahasa", "praktik"])
+        return _pack("cat_only", [])
+    if iid == "KEMENHUT":
+        if "POLISI KEHUTANAN" in jab or "MANGGALA AGNI" in jab:
+            return _pack("cat_plus", ["kesehatan", "kesamaptaan", "sertifikat"])
+        if any(k in jab for k in ("PENGENDALI EKOSISTEM HUTAN", "PENYULUH KEHUTANAN", "PELATIH DAN PERAWAT SATWA")):
+            return _pack("cat_plus", ["sertifikat"])
+        return _pack("cat_only", [])
+    if iid == "KEMENIMIPAS":
+        if any(k in jab for k in ("PEMERIKSA KEIMIGRASIAN PEMULA", "PENGAMAN PEMASYARAKATAN PEMULA")):
+            return _pack("cat_plus", ["kesamaptaan", "kesehatan", "wawancara"])
+        if any(k in jab for k in ("PRANATA KOMPUTER", "WIDYAISWARA")):
+            return _pack("cat_plus", ["kesehatan", "praktik", "wawancara"])
+        return _pack("cat_plus", ["kesehatan", "wawancara"])
+    if iid == "KEMENLU":
+        if any(k in jab for k in ("DIPLOMAT", "PENATA KANSELERAI", "PRANATA INFORMASI DIPLOMATIK")):
+            return _pack("cat_plus", ["bahasa", "kesehatan", "praktik", "wawancara"])
+        return _pack("cat_plus", ["kesehatan", "praktik", "wawancara"])
+    if iid == "MA":
+        if "PENGAMANAN PERSIDANGAN" in jab:
+            return _pack("cat_plus", ["kesamaptaan", "psikotes", "wawancara"])
+        return _pack("cat_plus", ["psikotes", "wawancara"])
+    if iid == "KKP":
+        if any(k in jab for k in ("KELASI", "JURU MINYAK", "JURU MASAK", "JURU MUDI", "NAKHODA", "MUALIM", "MASINIS", "SERANG", "KAPAL")):
+            return _pack("cat_plus", ["kesamaptaan", "kesehatan", "psikotes"])
+        return _pack("cat_plus", ["psikotes"])
+    if iid == "BPK":
+        return _pack("cat_plus", ["kesehatan", "psikotes", "wawancara"])
+    if iid == "BPKP":
+        return _pack("cat_plus", ["psikotes", "wawancara"])
+    if iid == "BSSN":
+        return _pack("cat_plus", ["kesehatan", "mental", "psikotes"])
+    if iid == "KEJAGUNG":
+        return _pack("cat_plus", ["kesehatan", "praktik", "psikotes", "wawancara"])
+    if iid == "KEMENHAM":
+        return _pack("cat_plus", ["praktik", "wawancara"])
+    if iid == "POLRI":
+        return _pack("cat_plus", ["kesehatan", "mental", "psikotes"])
+    if iid == "KEMENKEU":
+        return _pack("cat_plus", ["kesehatan", "psikotes"])
+    if iid == "KEMENAG":
+        return _pack("cat_plus", ["praktik", "wawancara"])
+    if iid == "KEMENTAN":
+        return _pack("cat_plus", [])
+    if iid == "BIN":
+        return _pack("non_cat", ["kesamaptaan", "kesehatan", "mental", "psikotes"])
+    return _pack("cat_plus", [])
+
+
 def _classify_keketatan_2024(kursi: int, pelamar: int) -> tuple[float, float, str]:
     """Match cpns2024.db classification thresholds cleanly without rounding drift."""
     if not kursi or kursi <= 0:

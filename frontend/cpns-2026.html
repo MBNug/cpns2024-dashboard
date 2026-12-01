@@ -6,7 +6,7 @@
   <title>CPNS 2026 Explorer — Data Awal &amp; Live SSCASN (18 Instansi Terverifikasi)</title>
   <meta name="description" content="Eksplorasi formasi CPNS 2026 terverifikasi dari portal live SSCASN BKN (15 instansi termasuk Kemenhut, MA RI, KKP, BPKP, Kemenkeu, Kejaksaan Agung, BGN, Kemenkum, BKKBN, Kemenham, Kemenkop, BPK, Polri, Kemenlu, BSSN), Pengumuman Kemenimipas &amp; Kementan, serta acuan STR Kemenkes (7.547 baris, 103.274 kursi teralokasi)." />
   <link rel="icon" type="image/png" href="/static/favicon.png?v=20261127" />
-  <link rel="stylesheet" href="/static/css/app.css?v=20261201a" />
+  <link rel="stylesheet" href="/static/css/app.css?v=20261201b" />
   <script>
     (function () {
       try {
@@ -279,12 +279,35 @@
             <option value="">Semua Pembanding 2024</option>
           </select>
         </div>
+
+        <div class="field-group col-span-12 field-secondary skb-filter-bar" aria-label="Filter Tahapan Tes SKB">
+          <div class="skb-filter-head">
+            <div class="skb-filter-mode-group">
+              <label for="filter-skb-mode" class="field-label">Tahapan Tes SKB</label>
+              <select id="filter-skb-mode" class="control-select skb-mode-select">
+                <option value="">Semua Jenis SKB</option>
+                <option value="cat_only">SKB 100% CAT BKN (Tanpa Tambahan)</option>
+                <option value="cat_plus">CAT BKN + Tes Tambahan</option>
+                <option value="non_cat">Non-CAT Khusus (BIN)</option>
+              </select>
+            </div>
+            <div class="skb-logic-wrap" role="group" aria-label="Mode filter checklist tes SKB">
+              <span class="field-hint">Checklist tes tambahan:</span>
+              <div class="segmented-control skb-logic-toggle">
+                <button type="button" id="btn-skb-logic-has" class="seg-btn is-active" data-skb-logic="has" aria-pressed="true">Ada tes ini</button>
+                <button type="button" id="btn-skb-logic-exclude" class="seg-btn" data-skb-logic="exclude" aria-pressed="false">Hindari tes ini</button>
+              </div>
+            </div>
+          </div>
+          <div id="filter-skb-tags-list" class="skb-checklist-grid"></div>
+        </div>
       </div>
 
       <!-- Quick Presets + Bookmarks -->
       <div class="workbench-footer">
         <div class="quick-presets-cluster">
-          <button type="button" id="btn-preset-all" class="preset-chip is-active" data-preset="all">Semua (6.471)</button>
+          <button type="button" id="btn-preset-all" class="preset-chip is-active" data-preset="all">Semua</button>
+          <button type="button" class="preset-chip" data-preset="skb_cat_only">SKB CAT Saja</button>
           <button type="button" class="preset-chip" data-preset="sma">Lulusan SMA/SMK</button>
           <button type="button" class="preset-chip" data-preset="s1">Lulusan S-1 / D-IV</button>
           <button type="button" class="preset-chip mobile-secondary-presets" data-preset="d3">Lulusan D-III</button>
@@ -798,7 +821,7 @@
     <span id="toast-message"></span>
   </div>
 
-  <script src="/static/js/cpns2026.js?v=20261201a"></script>
-  <script src="/static/js/support-modal.js?v=20261201a"></script>
+  <script src="/static/js/cpns2026.js?v=20261201b"></script>
+  <script src="/static/js/support-modal.js?v=20261201b"></script>
 </body>
 </html>

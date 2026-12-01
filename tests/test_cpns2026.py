@@ -162,6 +162,30 @@ class Cpns2026DashboardTests(unittest.TestCase):
         self.assertEqual(k24_map["Tanpa Pelamar"]["formasi_count"], 38)
         self.assertEqual(fd["unmatched_2024_count"], 7752)
 
+        # SKB filter options & query filtering (mode, has, exclude)
+        skb_modes = fd.get("skb_modes") or []
+        skb_tags = fd.get("skb_tags") or []
+        self.assertEqual([m["value"] for m in skb_modes], ["cat_only", "cat_plus", "non_cat"])
+        self.assertEqual(sum(m["formasi_count"] for m in skb_modes), 21429)
+        self.assertEqual(len(skb_tags), 8)
+
+        r_cat_only = self.client.get("/api/2026/formasi", params={"skb_mode": "cat_only", "limit": 20}).json()
+        self.assertGreater(r_cat_only["total"], 3000)
+        self.assertTrue(all(it["skb_mode"] == "cat_only" for it in r_cat_only["items"]))
+
+        r_non_cat = self.client.get("/api/2026/formasi", params={"skb_mode": "non_cat", "limit": 20}).json()
+        self.assertEqual(r_non_cat["total"], 202)
+        self.assertEqual(r_non_cat["total_kuota_filtered"], 300)
+        self.assertTrue(all(it["instansi_id"] == "BIN" for it in r_non_cat["items"]))
+
+        r_has_samapta = self.client.get("/api/2026/formasi", params={"skb_has": "kesamaptaan", "limit": 20}).json()
+        self.assertGreater(r_has_samapta["total"], 1000)
+        self.assertTrue(all("|kesamaptaan|" in it["skb_tags"] for it in r_has_samapta["items"]))
+
+        r_excl = self.client.get("/api/2026/formasi", params={"skb_exclude": "kesamaptaan,wawancara", "limit": 20}).json()
+        self.assertGreater(r_excl["total"], 5000)
+        self.assertTrue(all("|kesamaptaan|" not in it["skb_tags"] and "|wawancara|" not in it["skb_tags"] for it in r_excl["items"]))
+
         r_k24_tight = self.client.get("/api/2026/formasi", params={"keketatan_2024": "Sangat Ketat"})
         self.assertEqual(r_k24_tight.status_code, 200)
         self.assertEqual(r_k24_tight.json()["total"], 567)
@@ -457,9 +481,12 @@ class Cpns2026DashboardTests(unittest.TestCase):
         self.assertIn("CPNS 2026 Explorer", r_root.text)
         self.assertIn("22 Instansi Resmi", r_root.text)
         self.assertNotIn("20 Instansi Resmi", r_root.text)
-        self.assertIn("?v=20261201a", r_root.text)
+        self.assertIn("?v=20261201b", r_root.text)
         self.assertIn("detail-stages-wrap", r_root.text)
         self.assertIn("Uraian Tugas Jabatan", r_root.text)
+        self.assertIn("filter-skb-mode", r_root.text)
+        self.assertIn("filter-skb-tags-list", r_root.text)
+        self.assertIn('data-preset="skb_cat_only"', r_root.text)
         self.assertIn("/static/js/support-modal.js", r_root.text)
         self.assertIn("Formasi Tersimpan (CPNS 2026)", r_root.text)
         self.assertIn("PDF Pengumuman", r_root.text)
@@ -495,7 +522,7 @@ class Cpns2026DashboardTests(unittest.TestCase):
         self.assertEqual(r_2024.status_code, 200)
         self.assertIn("Portal Data Formasi CPNS 2024", r_2024.text)
         self.assertIn('href="/"', r_2024.text)
-        self.assertIn("?v=20261201a", r_2024.text)
+        self.assertIn("?v=20261201b", r_2024.text)
         self.assertIn("/static/js/support-modal.js", r_2024.text)
         self.assertIn("s-maxage=300", r_2024.headers.get("cache-control", ""))
         self.assertNotIn("btn-export-csv", r_2024.text)
@@ -511,7 +538,7 @@ class Cpns2026DashboardTests(unittest.TestCase):
         self.assertEqual(r_sumber.status_code, 200)
         self.assertEqual(self.client.head("/sumber-data").status_code, 200)
         self.assertIn("/cpns-2024", r_sumber.text)
-        self.assertIn("?v=20261201a", r_sumber.text)
+        self.assertIn("?v=20261201b", r_sumber.text)
         self.assertIn("/static/js/support-modal.js", r_sumber.text)
         self.assertIn("s-maxage=300", r_sumber.headers.get("cache-control", ""))
         self.assertNotIn("/api/download/raw-csv", r_sumber.text)
