@@ -35,6 +35,7 @@ DB_PATH = DATA_DIR / "cpns2026.db"
 DB_GZ_PATH = DATA_DIR / "cpns2026.db.gz"
 RAW_CSV_PATH = DATA_DIR / "raw_cpns_2026.csv"
 AUDIT_JSON_PATH = DATA_DIR / "drive_audit_2026.json"
+BKN_PELAMAR_JSON_PATH = DATA_DIR / "bkn_pelamar_instansi_2026.json"
 
 # PP No. 5 Tahun 2024 MKG 0 Gaji Pokok (100%) mapped from education tier strictly for reference THP simulation
 GOLONGAN_STATUTORY: list[tuple[str, str, int, str]] = [
@@ -49,9 +50,10 @@ GOLONGAN_STATUTORY: list[tuple[str, str, int, str]] = [
 router = APIRouter(prefix="/api/2026", tags=["cpns2026"])
 _db_2026_lock = threading.Lock()
 _cache_2026_lock = threading.Lock()
-_cache_2026_sig: Optional[tuple[Optional[tuple[int, int]], Optional[tuple[int, int]]]] = None
+_cache_2026_sig: Optional[tuple[Optional[tuple[int, int]], Optional[tuple[int, int]], Optional[tuple[int, int]]]] = None
 _stats_cache_2026: Optional[dict[str, Any]] = None
 _filters_cache_2026: Optional[dict[str, Any]] = None
+_bkn_pelamar_cache_2026: Optional[dict[str, Any]] = None
 _list_cache_2026: "OrderedDict[tuple[Any, ...], dict[str, Any]]" = OrderedDict()
 _jurusan_cache_2026: "OrderedDict[tuple[Any, ...], list[dict[str, Any]]]" = OrderedDict()
 _instansi_cache_2026: "OrderedDict[tuple[Any, ...], list[dict[str, Any]]]" = OrderedDict()
@@ -102,9 +104,9 @@ def _file_sig(path: Path) -> Optional[tuple[int, int]]:
 
 
 def _sync_2026_cache_version() -> None:
-    """Clear read-only 2026 caches automatically whenever cpns2026.db or drive_audit changes on disk."""
-    global _cache_2026_sig, _stats_cache_2026, _filters_cache_2026
-    sig = (_file_sig(DB_PATH), _file_sig(AUDIT_JSON_PATH))
+    """Clear read-only 2026 caches automatically whenever cpns2026.db, drive_audit, or BKN pelamar JSON changes on disk."""
+    global _cache_2026_sig, _stats_cache_2026, _filters_cache_2026, _bkn_pelamar_cache_2026
+    sig = (_file_sig(DB_PATH), _file_sig(AUDIT_JSON_PATH), _file_sig(BKN_PELAMAR_JSON_PATH))
     if sig == _cache_2026_sig:
         return
     with _cache_2026_lock:
@@ -113,6 +115,7 @@ def _sync_2026_cache_version() -> None:
         _cache_2026_sig = sig
         _stats_cache_2026 = None
         _filters_cache_2026 = None
+        _bkn_pelamar_cache_2026 = None
         _list_cache_2026.clear()
         _jurusan_cache_2026.clear()
         _instansi_cache_2026.clear()
@@ -227,6 +230,7 @@ def warm_2026_caches() -> None:
     if DB_PATH.exists():
         get_stats_2026(Response())
         get_filters_2026(Response())
+        get_bkn_pelamar_instansi_2026(Response())
         search_jurusan_2026(Response(), q="", limit=25)
         list_formasi_2026(
             Response(), q="", instansi="", eselon1="", kategori="", jenjang="",
@@ -568,6 +572,7 @@ def get_stats_2026(response: Response) -> dict[str, Any]:
             if AUDIT_JSON_PATH.exists()
             else []
         )
+        bkn_pelamar_summary = _build_bkn_pelamar_summary()
 
         payload = {
             "total_formasi_rows": row["total_formasi_rows"],
@@ -586,6 +591,7 @@ def get_stats_2026(response: Response) -> dict[str, Any]:
             "has_salary_data": has_salary,
             "has_jenis_formasi": has_jenis,
             "instansi_summary": instansi_summary,
+            "bkn_pelamar_summary": bkn_pelamar_summary,
             "drive_audit": drive_audit,
             "sumber_dokumen": "SSCASN Live (Kemenhut, MA RI, KKP, BPKP, Kejaksaan Agung, BGN, Kemenkum, Kemenham, Kemenkop, BPK, Polri, BSSN) • KepmenPANRB 675 (Kemenkeu), 674 (Passing Grade) • SE Kemenkes HK.02.02",
         }
@@ -1373,4 +1379,153 @@ def get_top_analytics_2026(
         return payload
     finally:
         conn.close()
+
+
+def _load_bkn_pelamar_raw() -> Optional[dict[str, Any]]:
+    if not BKN_PELAMAR_JSON_PATH.exists():
+        return None
+    try:
+        return json.loads(BKN_PELAMAR_JSON_PATH.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return None
+
+
+def _build_bkn_pelamar_summary() -> Optional[dict[str, Any]]:
+    raw = _load_bkn_pelamar_raw()
+    if not raw:
+        return None
+    items = raw.get("items") or []
+    total_pelamar = int(raw.get("total_pelamar") or sum(int(x.get("pelamar") or 0) for x in items))
+    total_submit = int(raw.get("total_submit") or sum(int(x.get("submit") or 0) for x in items))
+    submit_pct = round((total_submit / total_pelamar) * 100.0, 1) if total_pelamar > 0 else 0.0
+    return {
+        "as_of": raw.get("as_of"),
+        "as_of_label": raw.get("as_of_label"),
+        "source": raw.get("source"),
+        "source_url": raw.get("source_url"),
+        "scope_note": raw.get("scope_note"),
+        "total_pelamar": total_pelamar,
+        "total_submit": total_submit,
+        "submit_pct": submit_pct,
+        "agency_count": len(items),
+    }
+
+
+def _classify_agency_crowd(rasio_pelamar: Optional[float]) -> str:
+    if rasio_pelamar is None:
+        return "Belum Ada"
+    if rasio_pelamar >= 20.0:
+        return "Sangat Ramai"
+    if rasio_pelamar >= 5.0:
+        return "Ramai"
+    if rasio_pelamar >= 1.0:
+        return "Moderat"
+    return "Masih Sepi"
+
+
+@router.get("/pelamar-instansi")
+def get_bkn_pelamar_instansi_2026(response: Response) -> dict[str, Any]:
+    """Official BKN agency-level applicant statistics (infographic release), joined with live 2026 agency quotas."""
+    global _bkn_pelamar_cache_2026
+    ensure_2026_database_ready()
+    _sync_2026_cache_version()
+    response.headers["Cache-Control"] = _CDN_CACHE_HEADER
+    if _bkn_pelamar_cache_2026 is not None:
+        return _bkn_pelamar_cache_2026
+
+    raw = _load_bkn_pelamar_raw()
+    if not raw:
+        return {
+            "available": False,
+            "as_of": None,
+            "as_of_label": None,
+            "source": None,
+            "source_url": None,
+            "scope_note": None,
+            "total_pelamar": 0,
+            "total_submit": 0,
+            "submit_pct": 0.0,
+            "total_kuota": 0,
+            "avg_rasio_pelamar": None,
+            "avg_rasio_submit": None,
+            "agency_count": 0,
+            "items": [],
+        }
+
+    conn = _get_conn()
+    try:
+        db_agencies = {
+            r["instansi_id"]: {
+                "instansi_nm": r["instansi_nm"],
+                "formasi_count": int(r["formasi_count"] or 0),
+                "total_kuota": int(r["total_kuota"] or 0),
+            }
+            for r in conn.execute(
+                """
+                SELECT
+                    i.instansi_id,
+                    i.instansi_nm,
+                    COUNT(f.formasi_id) AS formasi_count,
+                    COALESCE(SUM(f.jumlah_formasi), 0) AS total_kuota
+                FROM instansi i
+                LEFT JOIN formasi f ON f.instansi_id = i.instansi_id
+                GROUP BY i.instansi_id, i.instansi_nm
+                """
+            ).fetchall()
+        }
+    finally:
+        conn.close()
+
+    enriched: list[dict[str, Any]] = []
+    total_kuota_sum = 0
+    for entry in raw.get("items") or []:
+        iid = str(entry.get("instansi_id") or "").strip().upper()
+        db_info = db_agencies.get(iid) or {}
+        pelamar = int(entry.get("pelamar") or 0)
+        submit = int(entry.get("submit") or 0)
+        kuota = int(db_info.get("total_kuota") or 0)
+        total_kuota_sum += kuota
+        submit_pct = round((submit / pelamar) * 100.0, 1) if pelamar > 0 else 0.0
+        rasio_pelamar = round(pelamar / kuota, 2) if kuota > 0 else None
+        rasio_submit = round(submit / kuota, 2) if kuota > 0 else None
+        enriched.append(
+            {
+                "instansi_id": iid,
+                "instansi_nm": db_info.get("instansi_nm") or entry.get("instansi_nm") or iid,
+                "formasi_count": int(db_info.get("formasi_count") or 0),
+                "total_kuota": kuota,
+                "pelamar": pelamar,
+                "submit": submit,
+                "submit_pct": submit_pct,
+                "rasio_pelamar": rasio_pelamar,
+                "rasio_submit": rasio_submit,
+                "status_ramai": _classify_agency_crowd(rasio_pelamar),
+            }
+        )
+
+    enriched.sort(key=lambda x: (-x["pelamar"], -x["submit"], x["instansi_nm"]))
+    total_pelamar = int(raw.get("total_pelamar") or sum(x["pelamar"] for x in enriched))
+    total_submit = int(raw.get("total_submit") or sum(x["submit"] for x in enriched))
+    submit_pct_all = round((total_submit / total_pelamar) * 100.0, 1) if total_pelamar > 0 else 0.0
+
+    payload = {
+        "available": True,
+        "as_of": raw.get("as_of"),
+        "as_of_label": raw.get("as_of_label"),
+        "source": raw.get("source"),
+        "source_url": raw.get("source_url"),
+        "scope_note": raw.get("scope_note"),
+        "total_pelamar": total_pelamar,
+        "total_submit": total_submit,
+        "submit_pct": submit_pct_all,
+        "total_kuota": total_kuota_sum,
+        "avg_rasio_pelamar": round(total_pelamar / total_kuota_sum, 2) if total_kuota_sum > 0 else None,
+        "avg_rasio_submit": round(total_submit / total_kuota_sum, 2) if total_kuota_sum > 0 else None,
+        "agency_count": len(enriched),
+        "items": enriched,
+    }
+    with _cache_2026_lock:
+        _bkn_pelamar_cache_2026 = payload
+    return payload
+
 

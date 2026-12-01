@@ -6,7 +6,7 @@
   <title>CPNS 2026 Explorer — Data Awal &amp; Live SSCASN (18 Instansi Terverifikasi)</title>
   <meta name="description" content="Eksplorasi formasi CPNS 2026 terverifikasi dari portal live SSCASN BKN (15 instansi termasuk Kemenhut, MA RI, KKP, BPKP, Kemenkeu, Kejaksaan Agung, BGN, Kemenkum, BKKBN, Kemenham, Kemenkop, BPK, Polri, Kemenlu, BSSN), Pengumuman Kemenimipas &amp; Kementan, serta acuan STR Kemenkes (7.547 baris, 103.274 kursi teralokasi)." />
   <link rel="icon" type="image/png" href="/static/favicon.png?v=20261127" />
-  <link rel="stylesheet" href="/static/css/app.css?v=20261201b" />
+  <link rel="stylesheet" href="/static/css/app.css?v=20261201c" />
   <script>
     (function () {
       try {
@@ -100,8 +100,8 @@
         <span id="kpi-total-instansi" class="ticker-value">—</span>
       </div>
       <div class="ticker-divider" aria-hidden="true"></div>
-      <div class="ticker-metric ticker-metric-desktop" title="Belum ada pendaftar; menunggu pembukaan SSCASN 2026">
-        <span class="ticker-label">Pelamar</span>
+      <div class="ticker-metric ticker-metric-desktop" id="kpi-pelamar-wrap" title="Rekap pelamar resmi BKN tingkat instansi (pilih formasi). Klik untuk rincian 22 instansi.">
+        <span class="ticker-label">Pelamar BKN</span>
         <span id="kpi-total-pelamar" class="ticker-value">—</span>
       </div>
       <div class="ticker-divider" aria-hidden="true"></div>
@@ -110,13 +110,68 @@
         <span id="kpi-median-gaji" class="ticker-value">—</span>
       </div>
       <div class="ticker-divider" aria-hidden="true"></div>
-      <div class="ticker-metric ticker-metric-desktop" title="Rasio kompetisi belum tersedia sebelum pendaftaran dibuka">
-        <span class="ticker-label">Rasio</span>
+      <div class="ticker-metric ticker-metric-desktop" id="kpi-submit-wrap" title="Jumlah pelamar yang sudah menyelesaikan pendaftaran (submit) per rilis resmi BKN.">
+        <span class="ticker-label">Sudah Submit</span>
         <span id="kpi-avg-rasio" class="ticker-value">—</span>
       </div>
       <a href="#section-sumber-data" class="badge badge-accent" title="21 Instansi SSCASN Live + Kemendikdasmen (26289/B/MDM.A/KP.01.01/2026) — Klik untuk rincian sumber">
         <span id="kpi-source-badge">22 Instansi Resmi • 2026</span>
       </a>
+    </section>
+
+    <!-- 1b. Official BKN Agency-Level Applicant Statistics (Collapsible Leaderboard) -->
+    <section id="bkn-pelamar-section" class="bkn-pelamar-panel hidden" aria-label="Statistik Pelamar Resmi BKN Per Instansi">
+      <div class="bkn-pelamar-bar">
+        <div class="bkn-pelamar-bar-left">
+          <span class="badge badge-accent bkn-live-pill">BKN Resmi</span>
+          <strong class="bkn-bar-title">Statistik Pelamar Per Instansi</strong>
+          <span id="bkn-pelamar-asof" class="bkn-bar-asof">—</span>
+        </div>
+        <div class="bkn-pelamar-bar-metrics">
+          <span class="bkn-mini-stat">Pilih formasi: <strong id="bkn-pelamar-total">—</strong></span>
+          <span class="bkn-mini-stat">Submit: <strong id="bkn-pelamar-submit">—</strong></span>
+          <span class="bkn-mini-stat hide-xs">Rata-rata: <strong id="bkn-pelamar-avg-ratio">—</strong></span>
+          <button type="button" id="btn-toggle-bkn-pelamar" class="btn btn-secondary btn-sm" aria-expanded="false" aria-controls="bkn-pelamar-drawer">
+            <span id="bkn-toggle-label">Lihat 22 Instansi</span>
+            <svg class="icon-xs bkn-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="m6 9 6 6 6-6" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div id="bkn-pelamar-drawer" class="bkn-pelamar-drawer hidden">
+        <div class="bkn-drawer-toolbar">
+          <div class="bkn-sort-bar" role="group" aria-label="Urutkan statistik pelamar BKN">
+            <button type="button" class="bkn-sort-btn is-active" data-bkn-sort="pelamar_desc">Terbanyak</button>
+            <button type="button" class="bkn-sort-btn" data-bkn-sort="pelamar_asc">Tersepi</button>
+            <button type="button" class="bkn-sort-btn" data-bkn-sort="rasio_desc">Rasio Terketat</button>
+            <button type="button" class="bkn-sort-btn" data-bkn-sort="rasio_asc">Rasio Terlonggar</button>
+            <button type="button" class="bkn-sort-btn" data-bkn-sort="submit_desc">Submit Terbanyak</button>
+          </div>
+          <span class="bkn-drawer-hint">Klik nama instansi untuk langsung filter daftar formasi</span>
+        </div>
+        <div class="bkn-table-scroll">
+          <table class="bkn-pelamar-table">
+            <thead>
+              <tr>
+                <th style="width: 34px;">#</th>
+                <th>Instansi Pemerintah</th>
+                <th class="col-num">Pelamar (Pilih)</th>
+                <th class="col-num">Sudah Submit</th>
+                <th class="col-num">Kuota 2026</th>
+                <th class="col-num">Rasio Instansi</th>
+                <th class="col-center">Status</th>
+              </tr>
+            </thead>
+            <tbody id="bkn-pelamar-tbody"></tbody>
+          </table>
+        </div>
+        <div class="bkn-drawer-footer">
+          <span id="bkn-pelamar-note"></span>
+          <a id="bkn-pelamar-source-link" href="https://www.instagram.com/BKNgoidofficial" target="_blank" rel="noopener noreferrer" class="source-pdf-chip">Sumber @bkngoidofficial ↗</a>
+        </div>
+      </div>
     </section>
 
     <!-- 2. Search & Filter Workbench -->
@@ -134,6 +189,7 @@
             <span class="telemetry-item telemetry-desktop-only">
               Instansi aktif: <strong id="telemetry-active-instansi">Semua Instansi Pusat Terverifikasi</strong>
             </span>
+            <span id="telemetry-bkn-agency" class="telemetry-item telemetry-bkn-agency hidden"></span>
           </div>
         </div>
 
@@ -821,7 +877,7 @@
     <span id="toast-message"></span>
   </div>
 
-  <script src="/static/js/cpns2026.js?v=20261201b"></script>
-  <script src="/static/js/support-modal.js?v=20261201b"></script>
+  <script src="/static/js/cpns2026.js?v=20261201c"></script>
+  <script src="/static/js/support-modal.js?v=20261201c"></script>
 </body>
 </html>

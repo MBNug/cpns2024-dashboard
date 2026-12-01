@@ -3714,6 +3714,243 @@ select.page-size-select::-ms-expand {
   gap: 6px;
 }
 
+/* ==========================================================================
+   OFFICIAL BKN AGENCY-LEVEL APPLICANT STATISTICS PANEL (CPNS 2026)
+   ========================================================================== */
+.bkn-pelamar-panel {
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background-color: var(--color-bg-surface);
+  margin-bottom: 12px;
+  overflow: hidden;
+}
+
+.bkn-pelamar-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 14px;
+  padding: 10px 14px;
+}
+
+.bkn-pelamar-bar-left {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.bkn-live-pill {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+.bkn-bar-title {
+  font-size: 0.875rem;
+  color: var(--color-text-primary);
+}
+
+.bkn-bar-asof {
+  font-size: 0.75rem;
+  color: var(--color-text-muted);
+}
+
+.bkn-pelamar-bar-metrics {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+.bkn-mini-stat {
+  font-size: 0.8rem;
+  color: var(--color-text-secondary);
+  white-space: nowrap;
+}
+
+.bkn-mini-stat strong {
+  color: var(--color-text-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.bkn-chevron {
+  transition: transform 180ms ease;
+}
+
+.bkn-pelamar-panel.is-open .bkn-chevron {
+  transform: rotate(180deg);
+}
+
+.bkn-pelamar-drawer {
+  border-top: 1px solid var(--color-border-subtle);
+  background-color: var(--color-bg-recessed);
+  padding: 12px 14px;
+}
+
+.bkn-drawer-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  margin-bottom: 10px;
+}
+
+.bkn-sort-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.bkn-sort-btn {
+  border: 1px solid var(--color-border-subtle);
+  background-color: var(--color-bg-surface);
+  color: var(--color-text-secondary);
+  border-radius: var(--radius-sm);
+  padding: 5px 10px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 140ms ease, background-color 140ms ease, color 140ms ease;
+}
+
+.bkn-sort-btn:hover {
+  border-color: var(--color-border-strong);
+  color: var(--color-text-primary);
+}
+
+.bkn-sort-btn.is-active {
+  border-color: var(--color-accent-border);
+  background-color: var(--color-accent-tint);
+  color: var(--color-accent-ink);
+}
+
+.bkn-drawer-hint {
+  font-size: 0.75rem;
+  color: var(--color-text-muted);
+}
+
+.bkn-table-scroll {
+  overflow-x: auto;
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-sm);
+  background-color: var(--color-bg-surface);
+}
+
+.bkn-pelamar-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.8rem;
+}
+
+.bkn-pelamar-table thead th {
+  text-align: left;
+  padding: 8px 10px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--color-text-muted);
+  border-bottom: 1px solid var(--color-border-subtle);
+  background-color: var(--color-bg-recessed);
+  white-space: nowrap;
+}
+
+.bkn-pelamar-table tbody td {
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--color-border-subtle);
+  vertical-align: middle;
+  font-variant-numeric: tabular-nums;
+}
+
+.bkn-pelamar-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.bkn-pelamar-table tbody tr:hover {
+  background-color: var(--color-bg-recessed);
+}
+
+.bkn-pelamar-table tbody tr.is-active-agency {
+  background-color: var(--color-accent-tint);
+}
+
+.bkn-agency-btn {
+  background: none;
+  border: none;
+  padding: 0;
+  margin: 0;
+  font: inherit;
+  font-weight: 600;
+  color: var(--color-text-primary);
+  text-align: left;
+  cursor: pointer;
+}
+
+.bkn-agency-btn:hover {
+  color: var(--color-accent-ink);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.bkn-submit-track {
+  width: 100%;
+  min-width: 72px;
+  max-width: 120px;
+  height: 4px;
+  margin-top: 4px;
+  margin-left: auto;
+  border-radius: 999px;
+  background-color: var(--color-border-subtle);
+  overflow: hidden;
+}
+
+.bkn-submit-fill {
+  height: 100%;
+  border-radius: 999px;
+  background-color: var(--color-accent-ink);
+}
+
+.bkn-sub-meta {
+  display: block;
+  font-size: 0.71rem;
+  color: var(--color-text-muted);
+}
+
+.bkn-drawer-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  margin-top: 10px;
+  font-size: 0.74rem;
+  color: var(--color-text-muted);
+}
+
+.telemetry-bkn-agency {
+  color: var(--color-accent-ink);
+  font-weight: 500;
+}
+
+@media (max-width: 639px) {
+  .bkn-pelamar-bar {
+    padding: 10px 12px;
+  }
+  .bkn-pelamar-drawer {
+    padding: 10px 10px;
+  }
+  .bkn-pelamar-table thead th,
+  .bkn-pelamar-table tbody td {
+    padding: 7px 7px;
+    font-size: 0.75rem;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

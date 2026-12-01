@@ -34,6 +34,9 @@
     sort_by: 'no_urut',
     only_saved: false,
     analyticsOpen: false,
+    bknPelamarOpen: false,
+    bknPelamarSort: 'pelamar_desc',
+    bknPelamarData: null,
     viewMode: window.innerWidth < 768 ? 'cards' : 'table',
     hasApplicantData: false,
     hasSalaryData: false,
@@ -527,7 +530,14 @@
       $('kpi-total-rows').textContent = formatInt(d.total_formasi_rows);
       $('kpi-total-kuota').textContent = formatInt(d.total_kuota) + ' kursi';
       $('kpi-total-instansi').textContent = formatInt(d.distinct_instansi) + ' instansi';
-      $('kpi-total-pelamar').textContent = d.has_applicant_data ? formatInt(d.total_pelamar) : '—';
+      const bknSum = d.bkn_pelamar_summary || null;
+      if (d.has_applicant_data) {
+        $('kpi-total-pelamar').textContent = formatInt(d.total_pelamar);
+      } else if (bknSum && bknSum.total_pelamar > 0) {
+        $('kpi-total-pelamar').textContent = formatInt(bknSum.total_pelamar);
+      } else {
+        $('kpi-total-pelamar').textContent = '—';
+      }
       if ($('btn-preset-all')) {
         $('btn-preset-all').textContent = 'Semua (' + formatInt(d.total_formasi_rows) + ')';
       }
@@ -541,10 +551,162 @@
         d.has_salary_data && d.median_gaji_min
           ? formatRp(d.median_gaji_min)
           : '—';
-      $('kpi-avg-rasio').textContent =
-        d.has_applicant_data && d.avg_rasio !== null ? '1 : ' + d.avg_rasio : '—';
+      if (d.has_applicant_data && d.avg_rasio !== null) {
+        $('kpi-avg-rasio').textContent = '1 : ' + d.avg_rasio;
+      } else if (bknSum && bknSum.total_submit !== undefined && bknSum.total_submit !== null) {
+        $('kpi-avg-rasio').textContent = formatInt(bknSum.total_submit);
+      } else {
+        $('kpi-avg-rasio').textContent = '—';
+      }
     } catch (err) {
       showToast('Gagal memuat statistik ringkasan 2026.', 'warn');
+    }
+  }
+
+  function renderBknCrowdBadge(status) {
+    if (!status) return '';
+    const cls = status === 'Masih Sepi'
+      ? 'badge-loose'
+      : status === 'Sangat Ramai'
+      ? 'badge-tight'
+      : status === 'Ramai'
+      ? 'badge-mod'
+      : 'badge-neutral';
+    return '<span class="badge ' + cls + '">' + escapeHtml(status) + '</span>';
+  }
+
+  function updateAgencyBknTelemetry() {
+    const el = $('telemetry-bkn-agency');
+    if (!el) return;
+    const data = state.bknPelamarData;
+    if (!data || !data.available || !state.instansi || state.only_saved) {
+      el.classList.add('hidden');
+      el.textContent = '';
+      return;
+    }
+    const target = state.instansi.trim().toLowerCase();
+    const match = (data.items || []).find(
+      (it) => String(it.instansi_nm || '').trim().toLowerCase() === target
+    );
+    if (!match) {
+      el.classList.add('hidden');
+      el.textContent = '';
+      return;
+    }
+    const ratioStr = match.rasio_pelamar !== null && match.rasio_pelamar !== undefined
+      ? Number(match.rasio_pelamar).toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '× kuota'
+      : '—';
+    el.textContent =
+      'BKN (' +
+      (data.as_of_label || 'resmi') +
+      '): ' +
+      formatInt(match.pelamar) +
+      ' pelamar • ' +
+      formatInt(match.submit) +
+      ' submit (' +
+      ratioStr +
+      ')';
+    el.classList.remove('hidden');
+  }
+
+  function renderBknPelamarPanel() {
+    const sec = $('bkn-pelamar-section');
+    const data = state.bknPelamarData;
+    if (!sec || !data || !data.available || !Array.isArray(data.items) || !data.items.length) {
+      if (sec) sec.classList.add('hidden');
+      return;
+    }
+    sec.classList.remove('hidden');
+    sec.classList.toggle('is-open', state.bknPelamarOpen);
+
+    if ($('bkn-pelamar-asof')) $('bkn-pelamar-asof').textContent = 'Per ' + (data.as_of_label || '—');
+    if ($('bkn-pelamar-total')) $('bkn-pelamar-total').textContent = formatInt(data.total_pelamar);
+    if ($('bkn-pelamar-submit')) {
+      $('bkn-pelamar-submit').textContent =
+        formatInt(data.total_submit) +
+        ' (' +
+        Number(data.submit_pct || 0).toLocaleString('id-ID', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) +
+        '%)';
+    }
+    if ($('bkn-pelamar-avg-ratio')) {
+      $('bkn-pelamar-avg-ratio').textContent =
+        data.avg_rasio_pelamar !== null && data.avg_rasio_pelamar !== undefined
+          ? Number(data.avg_rasio_pelamar).toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '× kuota'
+          : '—';
+    }
+    if ($('bkn-toggle-label')) {
+      $('bkn-toggle-label').textContent = state.bknPelamarOpen
+        ? 'Tutup Rincian'
+        : 'Lihat ' + formatInt(data.agency_count || data.items.length) + ' Instansi';
+    }
+    if ($('btn-toggle-bkn-pelamar')) {
+      $('btn-toggle-bkn-pelamar').setAttribute('aria-expanded', String(state.bknPelamarOpen));
+    }
+    if ($('bkn-pelamar-drawer')) {
+      $('bkn-pelamar-drawer').classList.toggle('hidden', !state.bknPelamarOpen);
+    }
+    if ($('bkn-pelamar-note')) {
+      $('bkn-pelamar-note').textContent =
+        (data.scope_note || '') + ' (Update: ' + (data.as_of_label || '—') + ')';
+    }
+    if ($('bkn-pelamar-source-link') && data.source_url) {
+      $('bkn-pelamar-source-link').href = data.source_url;
+    }
+
+    document.querySelectorAll('[data-bkn-sort]').forEach((btn) => {
+      btn.classList.toggle('is-active', btn.getAttribute('data-bkn-sort') === state.bknPelamarSort);
+    });
+
+    const tbody = $('bkn-pelamar-tbody');
+    if (!tbody || !state.bknPelamarOpen) {
+      updateAgencyBknTelemetry();
+      return;
+    }
+
+    const sorted = data.items.slice();
+    const s = state.bknPelamarSort;
+    if (s === 'pelamar_asc') sorted.sort((a, b) => a.pelamar - b.pelamar || a.submit - b.submit);
+    else if (s === 'rasio_desc') sorted.sort((a, b) => (b.rasio_pelamar ?? -1) - (a.rasio_pelamar ?? -1));
+    else if (s === 'rasio_asc') sorted.sort((a, b) => (a.rasio_pelamar ?? 1e9) - (b.rasio_pelamar ?? 1e9));
+    else if (s === 'submit_desc') sorted.sort((a, b) => b.submit - a.submit || b.pelamar - a.pelamar);
+    else sorted.sort((a, b) => b.pelamar - a.pelamar || b.submit - a.submit);
+
+    const activeInstLower = String(state.instansi || '').trim().toLowerCase();
+    tbody.innerHTML = sorted
+      .map((it, idx) => {
+        const pct = Math.min(100, Math.max(0, Number(it.submit_pct || 0)));
+        const pctStr = pct.toLocaleString('id-ID', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + '%';
+        const ratioStr = it.rasio_pelamar !== null && it.rasio_pelamar !== undefined
+          ? Number(it.rasio_pelamar).toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '×'
+          : '—';
+        const isActive = activeInstLower && String(it.instansi_nm || '').trim().toLowerCase() === activeInstLower;
+        return (
+          '<tr class="' + (isActive ? 'is-active-agency' : '') + '">' +
+          '<td style="color:var(--color-text-muted);">' + (idx + 1) + '</td>' +
+          '<td><button type="button" class="bkn-agency-btn" data-bkn-pick-instansi="' + escapeHtml(it.instansi_nm) + '">' +
+          escapeHtml(it.instansi_nm) +
+          '</button><span class="bkn-sub-meta">' + formatInt(it.formasi_count) + ' baris formasi</span></td>' +
+          '<td class="col-num"><strong>' + formatInt(it.pelamar) + '</strong></td>' +
+          '<td class="col-num"><strong>' + formatInt(it.submit) + '</strong><span class="bkn-sub-meta">' + pctStr + '</span>' +
+          '<div class="bkn-submit-track" aria-hidden="true"><div class="bkn-submit-fill" style="width:' + pct.toFixed(1) + '%;"></div></div></td>' +
+          '<td class="col-num">' + formatInt(it.total_kuota) + '</td>' +
+          '<td class="col-num"><strong>' + escapeHtml(ratioStr) + '</strong><span class="bkn-sub-meta">pelamar/kursi</span></td>' +
+          '<td class="col-center">' + renderBknCrowdBadge(it.status_ramai) + '</td>' +
+          '</tr>'
+        );
+      })
+      .join('');
+
+    updateAgencyBknTelemetry();
+  }
+
+  async function loadBknPelamarInstansi() {
+    try {
+      const data = await apiGet('/pelamar-instansi');
+      state.bknPelamarData = data;
+      renderBknPelamarPanel();
+    } catch (err) {
+      // Non-fatal: keep panel hidden if unavailable
     }
   }
 
@@ -852,6 +1014,8 @@
         ? 'Mode Tersimpan (' + state.bookmarks.length + ')'
         : state.instansi || 'Semua Instansi (' + formatInt(state.distinctInstansi) + ' K/L)';
     }
+    updateAgencyBknTelemetry();
+    if (state.bknPelamarOpen) renderBknPelamarPanel();
 
     if (!chips.length) {
       bar.classList.add('hidden');
@@ -3141,6 +3305,50 @@
       });
     }
 
+    if ($('btn-toggle-bkn-pelamar')) {
+      $('btn-toggle-bkn-pelamar').addEventListener('click', () => {
+        state.bknPelamarOpen = !state.bknPelamarOpen;
+        renderBknPelamarPanel();
+      });
+    }
+
+    ['kpi-pelamar-wrap', 'kpi-submit-wrap'].forEach((id) => {
+      const el = $(id);
+      if (!el) return;
+      el.style.cursor = 'pointer';
+      el.addEventListener('click', () => {
+        if (!state.bknPelamarData || !state.bknPelamarData.available) return;
+        state.bknPelamarOpen = true;
+        renderBknPelamarPanel();
+        const sec = $('bkn-pelamar-section');
+        if (sec) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    });
+
+    if ($('bkn-pelamar-drawer')) {
+      $('bkn-pelamar-drawer').addEventListener('click', (e) => {
+        const sortBtn = e.target.closest('[data-bkn-sort]');
+        if (sortBtn) {
+          state.bknPelamarSort = sortBtn.getAttribute('data-bkn-sort') || 'pelamar_desc';
+          renderBknPelamarPanel();
+          return;
+        }
+        const pickBtn = e.target.closest('[data-bkn-pick-instansi]');
+        if (pickBtn) {
+          const nm = pickBtn.getAttribute('data-bkn-pick-instansi') || '';
+          state.instansi = nm;
+          state.only_saved = false;
+          state.page = 1;
+          if ($('filter-instansi')) $('filter-instansi').value = nm;
+          renderBknPelamarPanel();
+          loadFormasiTable();
+          showToast('Menampilkan formasi ' + nm, 'success');
+          const tbl = $('section-table');
+          if (tbl) tbl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      });
+    }
+
     $('btn-copy-nmid').addEventListener('click', async () => {
       const ok = await copyTextToClipboard('ID1025421073475');
       if (ok) {
@@ -3156,6 +3364,7 @@
     const initialDetailId = restoreStateFromUrl();
     bindEvents();
     loadStats();
+    loadBknPelamarInstansi();
     loadFilters();
     loadFormasiTable();
     if (initialDetailId) {
