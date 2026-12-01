@@ -1076,6 +1076,9 @@ button:disabled {
     grid-template-columns: repeat(12, minmax(0, 1fr));
     gap: 8px 10px;
   }
+  .col-span-12 {
+    grid-column: 1 / -1;
+  }
   .col-span-3 {
     grid-column: span 3;
   }
@@ -2989,6 +2992,7 @@ select.page-size-select::-ms-expand {
 
 /* SKB Filter Bar & Checklist Pills */
 .skb-filter-bar {
+  grid-column: 1 / -1;
   padding: 10px 12px;
   border-radius: var(--radius-md);
   background-color: var(--color-bg-surface);
@@ -3026,9 +3030,23 @@ select.page-size-select::-ms-expand {
   gap: 8px;
 }
 
-.skb-logic-toggle .seg-btn {
-  padding: 4px 10px;
+.skb-logic-toggle .segmented-btn {
+  padding: 5px 11px;
   font-size: 0.75rem;
+  font-weight: 600;
+  border: 1px solid transparent;
+}
+
+.skb-logic-toggle .segmented-btn[data-skb-logic="has"].is-active {
+  background-color: var(--color-accent-tint);
+  border-color: var(--color-accent-border);
+  color: var(--color-accent-ink);
+}
+
+.skb-logic-toggle .segmented-btn[data-skb-logic="exclude"].is-active {
+  background-color: var(--color-tight-bg);
+  border-color: var(--color-tight-border);
+  color: var(--color-tight-ink);
 }
 
 .skb-checklist-grid {

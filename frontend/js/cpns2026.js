@@ -2953,6 +2953,10 @@
         const nextLogic = btn.getAttribute('data-skb-logic') === 'exclude' ? 'exclude' : 'has';
         if (state.skb_tag_logic === nextLogic) return;
         state.skb_tag_logic = nextLogic;
+        if (nextLogic === 'has' && state.skb_tags.length && state.skb_mode === 'cat_only') {
+          state.skb_mode = '';
+          if ($('filter-skb-mode')) $('filter-skb-mode').value = '';
+        }
         syncSkbChecklistUi();
         if (state.skb_tags.length) {
           state.only_saved = false;
