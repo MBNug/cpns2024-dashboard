@@ -1673,7 +1673,7 @@ def classify_skb_2026(instansi_id: str, jabatan_nm: str) -> tuple[str, str]:
     if iid == "POLRI":
         return _pack("cat_plus", ["kesehatan", "mental", "psikotes"])
     if iid == "KEMENKEU":
-        return _pack("cat_plus", ["kesehatan", "psikotes"])
+        return _pack("cat_plus", ["kesamaptaan", "kesehatan", "psikotes"])
     if iid == "KEMENAG":
         return _pack("cat_plus", ["praktik", "wawancara"])
     if iid == "KEMENTAN":

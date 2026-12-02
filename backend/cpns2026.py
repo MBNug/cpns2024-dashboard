@@ -1,14 +1,13 @@
-"""FastAPI router and read-only SQLite layer for CPNS 2026 verified decrees & live SSCASN data.
+"""FastAPI router and read-only SQLite layer for CPNS 2026 SSCASN BKN Live data.
 
-Sources currently ingested (15 agencies):
-- SSCASN BKN Live (12 agencies): Kemenhut, MA RI, KKP, BPKP, Kejaksaan Agung, BGN, Kemenkum, Kemenham, Kemenkop, BPK, Polri, BSSN
-- Official PDF (2 agencies): Kementerian Keuangan (KepmenPANRB 675/2026), Kementerian Luar Negeri (PENGUMUMAN/00006/KP/11/2026/03)
-- Official SE STR (1 agency): Kementerian Kesehatan (SE HK.02.02/F/4023/2026, quota NULL)
+All 22 central agencies (21,429 rows / 132,498 seats) are ingested directly from
+official SSCASN BKN Live (Seleksi CASN Nasional 2026), supplemented with official
+2026 agency announcements, CPNS 2024 historical benchmarks, and official BKN
+agency-level applicant statistics.
 
-Strictly enforces the no-hallucination rule: fields absent from published 2026 decrees
-(jumlah_pelamar, rasio_kompetisi, peluang_lolos_pct, status_keketatan, gaji_min, gaji_max,
-and jenis_formasi on decrees without pathway breakdown) remain null/empty until official
-SSCASN 2026 data is available.
+Strictly enforces the no-hallucination rule: per-formation fields absent from
+published 2026 SSCASN payloads (jumlah_pelamar, rasio_kompetisi, peluang_lolos_pct,
+status_keketatan) remain null until officially released by BKN.
 """
 
 from __future__ import annotations
@@ -593,7 +592,7 @@ def get_stats_2026(response: Response) -> dict[str, Any]:
             "instansi_summary": instansi_summary,
             "bkn_pelamar_summary": bkn_pelamar_summary,
             "drive_audit": drive_audit,
-            "sumber_dokumen": "SSCASN Live (Kemenhut, MA RI, KKP, BPKP, Kejaksaan Agung, BGN, Kemenkum, Kemenham, Kemenkop, BPK, Polri, BSSN) • KepmenPANRB 675 (Kemenkeu), 674 (Passing Grade) • SE Kemenkes HK.02.02",
+            "sumber_dokumen": "100% SSCASN BKN Live (22 Instansi Pusat • 21.429 baris • 132.498 kursi) • Pengumuman Resmi 22 Instansi & KepmenPANRB 674/2026",
         }
         with _cache_2026_lock:
             _stats_cache_2026 = payload
@@ -1334,7 +1333,7 @@ def get_top_analytics_2026(
                     COALESCE(SUM(f.jumlah_formasi), 0) AS total_kuota
                 FROM formasi f
                 JOIN instansi i ON i.instansi_id = f.instansi_id
-                LEFT JOIN banding_2024 b ON b.formasi_id = f.formasi_id
+                {b_join_opt}
                 WHERE {where_sql}
                 GROUP BY i.kategori_instansi
                 ORDER BY total_kuota DESC
@@ -1353,7 +1352,7 @@ def get_top_analytics_2026(
                     COALESCE(SUM(f.jumlah_formasi), 0) AS total_kuota
                 FROM formasi f
                 JOIN instansi i ON i.instansi_id = f.instansi_id
-                LEFT JOIN banding_2024 b ON b.formasi_id = f.formasi_id
+                {b_join_opt}
                 WHERE {where_sql}
                 GROUP BY i.instansi_id, i.instansi_nm
                 ORDER BY total_kuota DESC, i.instansi_nm ASC

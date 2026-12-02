@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CPNS 2026 Explorer — Data Awal &amp; Live SSCASN (18 Instansi Terverifikasi)</title>
-  <meta name="description" content="Eksplorasi formasi CPNS 2026 terverifikasi dari portal live SSCASN BKN (15 instansi termasuk Kemenhut, MA RI, KKP, BPKP, Kemenkeu, Kejaksaan Agung, BGN, Kemenkum, BKKBN, Kemenham, Kemenkop, BPK, Polri, Kemenlu, BSSN), Pengumuman Kemenimipas &amp; Kementan, serta acuan STR Kemenkes (7.547 baris, 103.274 kursi teralokasi)." />
+  <title>CPNS 2026 Explorer — Portal Data Live SSCASN (22 Instansi Terverifikasi)</title>
+  <meta name="description" content="Eksplorasi formasi CPNS 2026 terverifikasi 100% dari portal live SSCASN BKN untuk 22 instansi pusat (21.429 baris, 132.498 kursi), lengkap dengan filter SKB, uraian tugas, persyaratan berkas, pembanding CPNS 2024, dan statistik pelamar resmi BKN." />
   <link rel="icon" type="image/png" href="/static/favicon.png?v=20261127" />
-  <link rel="stylesheet" href="/static/css/app.css?v=20261202a" />
+  <link rel="stylesheet" href="/static/css/app.css?v=20261202b" />
   <script>
     (function () {
       try {
@@ -258,7 +258,7 @@
         <div class="field-group col-span-3">
           <div class="field-label-row">
             <label for="filter-instansi" class="field-label">Instansi Pemerintah</label>
-            <span id="badge-instansi-count" class="field-hint">14 instansi</span>
+            <span id="badge-instansi-count" class="field-hint">22 instansi</span>
           </div>
           <select id="filter-instansi" class="control-select">
             <option value="">Semua Instansi</option>
@@ -268,7 +268,7 @@
         <div class="field-group col-span-3">
           <div class="field-label-row">
             <label for="filter-eselon1" class="field-label">Unit Eselon I / Satuan</label>
-            <span id="badge-eselon1-count" class="field-hint">506 unit</span>
+            <span id="badge-eselon1-count" class="field-hint">728 unit</span>
           </div>
           <select id="filter-eselon1" class="control-select">
             <option value="">Semua Unit Eselon I</option>
@@ -278,7 +278,7 @@
         <div class="field-group col-span-2 field-secondary">
           <div class="field-label-row">
             <label for="filter-jabatan" class="field-label">Nama Jabatan</label>
-            <span id="badge-jabatan-count" class="field-hint">154 jabatan</span>
+            <span id="badge-jabatan-count" class="field-hint">309 jabatan</span>
           </div>
           <select id="filter-jabatan" class="control-select">
             <option value="">Semua Jabatan</option>
@@ -374,7 +374,7 @@
         </div>
 
         <span class="field-hint">
-          Kolom <strong>Pelamar</strong> &amp; <strong>Keketatan 2026</strong> dikosongkan (<span class="inline-code">—</span>) hingga SSCASN 2026 dibuka; gunakan filter <strong>Keketatan (2024)</strong> untuk menyaring pembanding 2024.
+          Kolom <strong>Pelamar</strong> &amp; <strong>Keketatan per formasi</strong> dikosongkan (<span class="inline-code">—</span>) hingga API SSCASN 2026 merilisnya; lihat panel <strong>Pelamar BKN</strong> di atas (per instansi) atau filter <strong>Keketatan (2024)</strong>.
         </span>
       </div>
 
@@ -577,9 +577,9 @@
             Setiap sumber diaudit silang SHA-256 dan kunci natural; field yang belum ada pada sumber tetap dibiarkan <span class="inline-code">NULL</span> (<span class="inline-code">—</span>).
           </p>
           <ul class="spec-list">
-            <li><span><span class="inline-code">Kemenhut</span>, <span class="inline-code">Kemenkes</span>, <span class="inline-code">Kemenimipas</span>, <span class="inline-code">BPS</span>, <span class="inline-code">Kemenag</span>, <span class="inline-code">MA</span>, <span class="inline-code">Kementan</span>, <span class="inline-code">BPKP</span>, <span class="inline-code">Kemenkeu</span>, <span class="inline-code">Kemenkum</span>, <span class="inline-code">Kemenham</span>, <span class="inline-code">Kemenkop</span>, <span class="inline-code">BPK</span>, <span class="inline-code">Polri</span>, <span class="inline-code">Kemenlu</span>, <span class="inline-code">BSSN</span>, <span class="inline-code">Kejagung</span>, <span class="inline-code">BIN</span></span><strong>Data PDF/portal pra-rilis digantikan otomatis oleh SSCASN BKN Live — 0 baris ganda</strong></li>
+            <li><span><span class="inline-code">Seluruh 22 Instansi Pusat</span> (termasuk <span class="inline-code">Kemendikdasmen</span>, <span class="inline-code">Kemenhut</span>, <span class="inline-code">Kemenkes</span>, <span class="inline-code">Kemenimipas</span>, <span class="inline-code">BPS</span>, <span class="inline-code">Kemenag</span>, <span class="inline-code">MA</span>, <span class="inline-code">Kementan</span>, <span class="inline-code">KKP</span>, <span class="inline-code">BPKP</span>, <span class="inline-code">Kemenkeu</span>, <span class="inline-code">Kejagung</span>, <span class="inline-code">BGN</span>, <span class="inline-code">Kemenkum</span>, <span class="inline-code">BKKBN</span>, <span class="inline-code">Kemenham</span>, <span class="inline-code">Kemenkop</span>, <span class="inline-code">BPK</span>, <span class="inline-code">Polri</span>, <span class="inline-code">BIN</span>, <span class="inline-code">Kemenlu</span>, <span class="inline-code">BSSN</span>)</span><strong>Data PDF/portal pra-rilis digantikan otomatis oleh SSCASN BKN Live — 0 baris ganda</strong></li>
             <li><span><span class="inline-code">Mekanisme CPNS &amp; Passing Grade.pdf</span> (KepmenPANRB 674/2026) <span class="source-pdf-links"><a class="source-pdf-chip" href="https://drive.google.com/file/d/12UKUHbdOdftJU7YKYKnKN72o5XuMm6DV/view" target="_blank" rel="noopener noreferrer">PDF ↗</a></span></span><strong>Acuan Ambang Batas SKD 2026 (Umum 65/80/166; Cum Laude 311; Disabilitas 286)</strong></li>
-            <li><span>Gaji Resmi (<span class="inline-code">gaji_min/max</span>)</span><strong>Terisi pada 21.427 dari 21.429 baris (seluruh 21 instansi SSCASN Live + Kemendikdasmen Bab IV)</strong></li>
+            <li><span>Gaji Resmi (<span class="inline-code">gaji_min/max</span>)</span><strong>Terisi pada 21.427 dari 21.429 baris dari seluruh 22 instansi SSCASN Live (2 baris tanpa gaji dari API BKN: 1 KemenHAM &amp; 1 Polri)</strong></li>
             <li><span>Pelamar, Rasio &amp; Data Nilai Minimal/Median 2024</span><strong>Pelamar 2026 <span class="inline-code">NULL</span> (<span class="inline-code">—</span>); data nilai SKD–SKB 2024 bersumber dari pengumuman resmi instansi</strong></li>
           </ul>
         </div>
@@ -631,7 +631,7 @@
             <a href="https://tako.id/Eurekaaa" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">Buka Tako</a>
           </div>
           <p class="muted-note">
-            Halaman CPNS 2026 akan terus diperbarui secara bertahap seiring terbitnya KepmenPANRB instansi lain dan pembukaan portal resmi SSCASN BKN 2026.
+            Halaman CPNS 2026 akan terus diperbarui secara otomatis mengikuti pembaruan portal resmi SSCASN BKN dan rilis statistik pelamar resmi BKN.
           </p>
         </div>
       </div>
@@ -660,7 +660,7 @@
 
       <div class="modal-header">
         <div>
-          <span id="modal-detail-badge" class="badge badge-neutral">Menunggu data SSCASN</span>
+          <span id="modal-detail-badge" class="badge badge-neutral">Memuat status...</span>
           <h2 id="modal-detail-title" style="font-size: 1.05rem; font-weight: 700; margin-top: 6px;">—</h2>
           <p id="modal-detail-sub" style="margin: 3px 0 0; font-size: 0.8125rem; color: var(--color-text-muted);">—</p>
         </div>
@@ -677,7 +677,7 @@
           <div class="modal-kpi-cell">
             <span class="modal-kpi-lbl">Pelamar &amp; Rasio</span>
             <span id="detail-kpi-rasio" class="modal-kpi-val">—</span>
-            <span class="modal-kpi-sub">Belum rilis SSCASN</span>
+            <span id="detail-kpi-rasio-sub" class="modal-kpi-sub">Per formasi belum rilis API SSCASN</span>
           </div>
           <div class="modal-kpi-cell">
             <span class="modal-kpi-lbl">Gaji Resmi</span>
@@ -877,7 +877,7 @@
     <span id="toast-message"></span>
   </div>
 
-  <script src="/static/js/cpns2026.js?v=20261202a"></script>
-  <script src="/static/js/support-modal.js?v=20261202a"></script>
+  <script src="/static/js/cpns2026.js?v=20261202b"></script>
+  <script src="/static/js/support-modal.js?v=20261202b"></script>
 </body>
 </html>

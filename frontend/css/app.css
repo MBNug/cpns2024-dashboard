@@ -3044,7 +3044,7 @@ select.page-size-select::-ms-expand {
 }
 
 .skb-logic-toggle .segmented-btn[data-skb-logic="exclude"].is-active {
-  background-color: var(--color-tight-bg);
+  background-color: var(--color-tight-tint);
   border-color: var(--color-tight-border);
   color: var(--color-tight-ink);
 }
@@ -3080,20 +3080,20 @@ select.page-size-select::-ms-expand {
   margin: 0;
   width: 14px;
   height: 14px;
-  accent-color: var(--color-accent);
+  accent-color: var(--color-accent-ink);
   cursor: pointer;
 }
 
 .skb-check-pill.is-checked {
   border-color: var(--color-accent-border, var(--color-border-strong));
-  background-color: var(--color-accent-soft, rgba(56, 189, 248, 0.14));
+  background-color: var(--color-accent-tint);
   color: var(--color-accent-ink);
   font-weight: 600;
 }
 
 .skb-check-pill.is-checked.is-exclude {
   border-color: var(--color-tight-border);
-  background-color: var(--color-tight-bg);
+  background-color: var(--color-tight-tint);
   color: var(--color-tight-ink);
 }
 

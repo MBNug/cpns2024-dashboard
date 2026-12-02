@@ -40,7 +40,7 @@
     viewMode: window.innerWidth < 768 ? 'cards' : 'table',
     hasApplicantData: false,
     hasSalaryData: false,
-    distinctInstansi: 15,
+    distinctInstansi: 22,
     bookmarks: [],
     currentItems: [],
     compareItems: [],
@@ -286,11 +286,13 @@
       const labels = tags.map((t) => (SKB_TAG_LABELS[t] || t).split(' / ')[0]);
       const shortTxt =
         labels.length === 0
-          ? 'CAT + Non-CAT'
+          ? 'CAT + Non-CAT*'
           : labels.length <= 2
             ? 'CAT + ' + labels.join(', ')
             : 'CAT + ' + labels.slice(0, 2).join(', ') + ' +' + (labels.length - 2);
-      const fullTip = labels.length ? 'SKB CAT BKN + ' + tags.map((t) => SKB_TAG_LABELS[t] || t).join(', ') : 'SKB CAT BKN + Tes Tambahan';
+      const fullTip = labels.length
+        ? 'SKB CAT BKN + ' + tags.map((t) => SKB_TAG_LABELS[t] || t).join(', ')
+        : 'SKB CAT BKN + Tambahan Non-CAT (rincian subtes menyusul pengumuman lanjutan instansi)';
       return ' <span class="badge badge-mod" title="' + escapeHtml(fullTip) + '">SKB: ' + escapeHtml(shortTxt) + '</span>';
     }
     return '';
@@ -411,13 +413,18 @@
     let initialDetailId = '';
     try {
       const sp = new URLSearchParams(window.location.search);
-      const strKeys = ['q', 'instansi', 'jurusan', 'eselon1', 'jabatan', 'lokasi', 'jenjang', 'jenis_formasi', 'keketatan_2024', 'skb_mode'];
+      const strKeys = ['q', 'instansi', 'jurusan', 'eselon1', 'jabatan', 'lokasi', 'jenjang', 'jenis_formasi', 'keketatan_2024'];
       strKeys.forEach((k) => {
         const val = sp.get(k);
         if (val !== null && val.trim() !== '') {
           state[k] = val.trim();
         }
       });
+
+      const skbModeRaw = (sp.get('skb_mode') || '').trim().toLowerCase();
+      if (skbModeRaw && SKB_MODE_LABELS[skbModeRaw]) {
+        state.skb_mode = skbModeRaw;
+      }
 
       const skbHasRaw = (sp.get('skb_has') || '').trim();
       const skbExRaw = (sp.get('skb_exclude') || '').trim();
@@ -526,7 +533,7 @@
       const d = await apiGet('/stats');
       state.hasApplicantData = !!d.has_applicant_data;
       state.hasSalaryData = !!d.has_salary_data;
-      state.distinctInstansi = Number(d.distinct_instansi) || 14;
+      state.distinctInstansi = Number(d.distinct_instansi) || 22;
       $('kpi-total-rows').textContent = formatInt(d.total_formasi_rows);
       $('kpi-total-kuota').textContent = formatInt(d.total_kuota) + ' kursi';
       $('kpi-total-instansi').textContent = formatInt(d.distinct_instansi) + ' instansi';
@@ -649,8 +656,8 @@
       $('bkn-pelamar-note').textContent =
         (data.scope_note || '') + ' (Update: ' + (data.as_of_label || '—') + ')';
     }
-    if ($('bkn-pelamar-source-link') && data.source_url) {
-      $('bkn-pelamar-source-link').href = data.source_url;
+    if ($('bkn-pelamar-source-link') && data.source_url && isSafeHttpUrl(data.source_url)) {
+      $('bkn-pelamar-source-link').href = data.source_url.trim();
     }
 
     document.querySelectorAll('[data-bkn-sort]').forEach((btn) => {
@@ -1164,13 +1171,16 @@
 
   function renderKeketatanBadge(item) {
     if (item.status_keketatan) {
+      const st = String(item.status_keketatan);
       const cls =
-        item.status_keketatan === 'Longgar'
+        st.includes('Longgar')
           ? 'badge-loose'
-          : item.status_keketatan === 'Ketat'
+          : st.includes('Ketat')
           ? 'badge-tight'
+          : st === 'Tanpa Pelamar'
+          ? 'badge-neutral'
           : 'badge-mod';
-      return '<span class="badge ' + cls + '">' + escapeHtml(item.status_keketatan) + '</span>';
+      return '<span class="badge ' + cls + '">' + escapeHtml(st) + '</span>';
     }
     return '<span class="badge badge-neutral" title="Menunggu data pendaftar SSCASN 2026">—</span>';
   }
@@ -2283,11 +2293,16 @@
       $('modal-detail-sub').textContent = item.instansi_nm + ' • ' + item.unit_eselon1;
 
       $('detail-kpi-kuota').textContent = formatQuota(item.jumlah_formasi);
-      $('detail-kpi-rasio').textContent =
-        item.jumlah_pelamar !== null && item.jumlah_pelamar !== undefined
-          ? formatInt(item.jumlah_pelamar) +
-            (item.rasio_kompetisi !== null && item.rasio_kompetisi !== undefined ? ' (' + item.rasio_kompetisi + ')' : '')
-          : '—';
+      const hasPelamarDetail = item.jumlah_pelamar !== null && item.jumlah_pelamar !== undefined;
+      $('detail-kpi-rasio').textContent = hasPelamarDetail
+        ? formatInt(item.jumlah_pelamar) +
+          (item.rasio_kompetisi !== null && item.rasio_kompetisi !== undefined ? ' (' + item.rasio_kompetisi + ')' : '')
+        : '—';
+      if ($('detail-kpi-rasio-sub')) {
+        $('detail-kpi-rasio-sub').textContent = hasPelamarDetail
+          ? 'Resmi SSCASN 2026'
+          : 'Per formasi belum rilis API SSCASN';
+      }
       $('detail-kpi-gaji').textContent = formatSalaryRange(item.gaji_min, item.gaji_max);
       if ($('detail-kpi-gaji-sub')) {
         const isSscasnSalary = (item.sumber_dokumen || '').includes('SSCASN');
@@ -2386,16 +2401,25 @@
       }
 
       const cloud = $('detail-majors-cloud');
-      cloud.innerHTML = (item.jurusan_list || [])
-        .map(
-          (m) =>
-            '<button type="button" class="major-filter-btn" data-pick-jurusan="' +
-            escapeHtml(m) +
-            '">' +
-            escapeHtml(m) +
-            '</button>'
-        )
-        .join('');
+      const majorsList = Array.isArray(item.jurusan_list) ? item.jurusan_list : [];
+      if (majorsList.length) {
+        cloud.innerHTML = majorsList
+          .map(
+            (m) =>
+              '<button type="button" class="major-filter-btn" data-pick-jurusan="' +
+              escapeHtml(m) +
+              '">' +
+              escapeHtml(m) +
+              '</button>'
+          )
+          .join('');
+      } else {
+        const emptyNote =
+          item.instansi_id === 'KEMENDIKDASMEN' && String(item.jabatan_nm || '').startsWith('GURU ')
+            ? 'Field program studi dikosongkan pada API SSCASN untuk JF Guru. Acuan resmi Pengumuman Kemendikdasmen: S-1/D-IV linear + Sertifikat Pendidik (PPG) sesuai bidang studi.'
+            : 'Daftar program studi spesifik tidak dirinci pada API SSCASN untuk baris ini; cek pengumuman resmi instansi di bawah.';
+        cloud.innerHTML = '<span class="muted-note">' + escapeHtml(emptyNote) + '</span>';
+      }
 
       renderRequirementsPanel(item);
       updateDetailBookmarkBtn();
@@ -3344,7 +3368,6 @@
           state.only_saved = false;
           state.page = 1;
           if ($('filter-instansi')) $('filter-instansi').value = nm;
-          renderBknPelamarPanel();
           loadFormasiTable();
           showToast('Menampilkan formasi ' + nm, 'success');
           const tbl = $('section-table');

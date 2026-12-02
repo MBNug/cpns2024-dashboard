@@ -609,7 +609,7 @@ def get_median_salary(cur: sqlite3.Cursor, column: str) -> int:
     return int(rows[0][0]) if rows else 0
 
 
-@app.get("/health")
+@app.api_route("/health", methods=["GET", "HEAD"])
 def health_check():
     """Lightweight health check endpoint (never blocks on _db_lock or scans 255 MB cpns2024.db)."""
     try:

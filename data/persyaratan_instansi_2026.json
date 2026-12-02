@@ -1192,7 +1192,36 @@
     "nomor_pengumuman": "Pengumuman Sekjen Kemenag RI No. 1/SJ/KP.00.1/Peng/11/2026 (30 November 2026 • KepmenPANRB No. 642/2026)",
     "portal_resmi": "https://kemenag.go.id/",
     "jadwal_pendaftaran": "Mengikuti jadwal resmi SSCASN BKN (pendaftaran & cetak kartu melalui https://sscasn.bkn.go.id/)",
-    "jadwal_ringkas": [],
+    "jadwal_ringkas": [
+      {
+        "tahap": "Pendaftaran SSCASN",
+        "tanggal": "27 Nov – 21 Des 2026"
+      },
+      {
+        "tahap": "Pengumuman Administrasi",
+        "tanggal": "5 – 8 Jan 2027"
+      },
+      {
+        "tahap": "Pelaksanaan SKD CAT",
+        "tanggal": "2 – 21 Feb 2027"
+      },
+      {
+        "tahap": "Pengumuman Hasil SKD",
+        "tanggal": "1 – 7 Mar 2027"
+      },
+      {
+        "tahap": "Pelaksanaan SKB CAT",
+        "tanggal": "30 Mar – 6 Apr 2027"
+      },
+      {
+        "tahap": "Pelaksanaan SKB Non-CAT (Moderasi Beragama)",
+        "tanggal": "3 – 12 Apr 2027"
+      },
+      {
+        "tahap": "Pengumuman Hasil Akhir",
+        "tanggal": "15 – 20 Apr 2027"
+      }
+    ],
     "usia_ringkas": "Minimal 18 tahun dan maksimal 35 tahun untuk kualifikasi pendidikan S-2, atau maksimal 40 tahun untuk kualifikasi pendidikan S-3 pada saat melamar",
     "ipk_minimal": null,
     "akreditasi": "Perguruan tinggi dalam negeri dan/atau program studi terakreditasi pada BAN-PT dan/atau LAM pada saat kelulusan yang dibuktikan dengan tanggal kelulusan di ijazah (screen capture banpt.or.id / PDDikti / surat akreditasi Kemendiktisaintek / LAM). PTLN wajib memiliki surat penyetaraan ijazah Kemendiktisaintek dan/atau Kemenag.",
