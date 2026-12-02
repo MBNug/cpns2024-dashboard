@@ -1,7 +1,7 @@
 {
   "BPK": {
     "status_pengumuman": "lengkap",
-    "nomor_pengumuman": "Pengumuman BPK RI No. 01/B/S.Peng/SETJEN/KPG.02.01/11/2026",
+    "nomor_pengumuman": "Pengumuman BPK RI No. 01/B/S.Peng/SETJEN/KPG.02.01/11/2026 & Pengumuman Susulan No. 02/B/S.Peng/SETJEN/KPG.02.01/12/2026 (2 Des 2026)",
     "portal_resmi": "https://rekrutmen-asn.bpk.go.id/",
     "jadwal_pendaftaran": "27 November s.d. 21 Desember 2026",
     "jadwal_ringkas": [
@@ -51,11 +51,15 @@
       ]
     },
     "tahapan_skb": "SKB (60% nilai akhir): SKB CAT BKN + SKB Tambahan berupa Tes Psikologi (ambang batas 51), Tes Psikiatri/Kesehatan Jiwa (ambang batas 51), dan Wawancara User.",
-    "catatan_penting": "Seluruh unggahan wajib scan berwarna dari dokumen asli (bukan fotokopi/legalisir). SKD 2024 dapat digunakan kembali sesuai KepmenPANRB 674/2026.",
+    "catatan_penting": "Update 2 Des 2026 (Pengumuman 02/B/S.Peng/SETJEN/KPG.02.01/12/2026): BPK memperbolehkan kualifikasi pendidikan yang bersesuaian untuk 12 dari 14 jabatan (kecuali Perancang PUU & Asesor SDM), antara lain: Akuntansi mencakup S-1 Ilmu/Sains Akuntansi & D-IV Akuntansi/Akuntansi Perpajakan; Sistem Informasi/Teknik Komputer (Pemeriksa & Prakom) mencakup S-1 Ilmu Komputer, Teknik Informatika, Informatika, Teknologi Informasi, STI, & RPL; Hukum (Pemeriksa & Analis Hukum) mencakup S-1 Hukum Internasional; Ekonomi mencakup S-1 Ekonomi; Manajemen mencakup S-1 Ilmu/Sains Manajemen; Teknik Sipil/Lingkungan/Industri mencakup S-1 Rekayasa Sipil/Lingkungan/Industri/Infrastruktur & Lingkungan; serta padanan D-III Akuntansi Perpajakan, Teknologi Komputer, Administrasi Perpajakan/Perkantoran, Manajemen Aset/Keuangan/Pajak/SDM, dan Humas. Seluruh unggahan wajib scan berwarna dokumen asli (bukan legalisir). Helpdesk: Telegram 0823 1111 4008 / panitiacasn@bpk.go.id / X @CASNBPK.",
     "dokumen_pdf": [
       {
-        "label": "Pengumuman BPK 2026 (PDF)",
+        "label": "Pengumuman BPK 01/2026 (PDF)",
         "url": "https://drive.google.com/file/d/15oGg5Z8TrJN2XaF3eq5t89kJ06GKZ5TD/view"
+      },
+      {
+        "label": "Pengumuman 02 Padanan Prodi BPK (2 Des, PDF)",
+        "url": "https://drive.google.com/file/d/1j_YDav26CcI4G3TgfUq_f9V-F0HVZbgG/view"
       },
       {
         "label": "Folder Format Surat BPK",
