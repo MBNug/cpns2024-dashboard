@@ -160,7 +160,7 @@ class Cpns2026DashboardTests(unittest.TestCase):
         self.assertEqual(rf.status_code, 200)
         fd = rf.json()
         self.assertEqual(len(fd["instansi"]), 22)
-        self.assertEqual(len(fd["unit_eselon1"]), 728)
+        self.assertEqual(len(fd["unit_eselon1"]), 739)
         self.assertEqual(len({x["unit_eselon1"] for x in fd["unit_eselon1"]}), len(fd["unit_eselon1"]))
         self.assertEqual(len(fd["jabatan"]), 309)
         self.assertEqual(
