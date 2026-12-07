@@ -1,6 +1,6 @@
 """FastAPI router and read-only SQLite layer for CPNS 2026 SSCASN BKN Live data.
 
-All 22 central agencies (21,429 rows / 132,498 seats) are ingested directly from
+All 23 central agencies (28,683 rows / 142,954 seats) are ingested directly from
 official SSCASN BKN Live (Seleksi CASN Nasional 2026), supplemented with official
 2026 agency announcements, CPNS 2024 historical benchmarks, and official BKN
 agency-level applicant statistics.
@@ -592,7 +592,7 @@ def get_stats_2026(response: Response) -> dict[str, Any]:
             "instansi_summary": instansi_summary,
             "bkn_pelamar_summary": bkn_pelamar_summary,
             "drive_audit": drive_audit,
-            "sumber_dokumen": "100% SSCASN BKN Live (22 Instansi Pusat • 21.429 baris • 132.498 kursi) • Pengumuman Resmi 22 Instansi & KepmenPANRB 674/2026",
+            "sumber_dokumen": "100% SSCASN BKN Live (23 Instansi Pusat • 28.683 baris • 142.954 kursi) • Pengumuman Resmi 23 Instansi & KepmenPANRB 674/2026",
         }
         with _cache_2026_lock:
             _stats_cache_2026 = payload
@@ -901,6 +901,7 @@ _DEFAULT_ORDER_SQL = (
     "WHEN 'KEMENAG' THEN 20 "
     "WHEN 'BIN' THEN 21 "
     "WHEN 'KEMENDIKDASMEN' THEN 22 "
+    "WHEN 'KEMENDIKTISAINTEK' THEN 23 "
     "ELSE 99 END ASC, f.instansi_id ASC, f.no_urut ASC, f.formasi_id ASC"
 )
 

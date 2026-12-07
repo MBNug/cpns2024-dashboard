@@ -216,6 +216,15 @@
     "catatan": "Di-upgrade penuh dari PDF pra-rilis ke SSCASN Live (1.229 titik formasi / 3.187 kursi lengkap UUID SSCASN, gaji resmi BKN Rp 5,06–8,85 jt, deskripsi tugas, dan checklist berkas wajib per formasi)."
   },
   {
+    "file_name": "api-rekrutmen.bkn.go.id/portal/api/spf + KEMENDIKTISAINTEK.pdf (4471/DST/A3/KP.01.00/2026)",
+    "status": "ingested_sscasn_live",
+    "instansi": "Kementerian Pendidikan Tinggi, Sains, dan Teknologi",
+    "referensi": "SSCASN BKN Live (Seleksi CASN Nasional 2026) + Pengumuman Kemendiktisaintek No. 4471/DST/A3/KP.01.00/2026",
+    "rows_ingested": 7254,
+    "kuota_ingested": 10456,
+    "catatan": "Data resmi SSCASN BKN Live lengkap 7.254 baris / 10.456 kursi (8.291 Dosen, 1.618 Non-Dosen/Tendik, 113 Pelaksana, 225 Guru & 209 Non-Guru SMA Unggul Garuda Baru) pada 124 PTN, 26 Unit Utama, 13 LLDikti & 7 SMA Unggul Garuda lengkap Gaji Resmi BKN Rp 2,49–14,36 jt."
+  },
+  {
     "file_name": "CPNS_Kemenkeu.pdf",
     "status": "skipped_duplicate",
     "instansi": "Kementerian Keuangan",

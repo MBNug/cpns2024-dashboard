@@ -613,8 +613,8 @@ def main():
     assert len(bkkbn_rows) == 173 and sum(r["jumlah_formasi"] for r in bkkbn_rows) == 1049
     assert len(bps_rows) == 948 and sum(r["jumlah_formasi"] for r in bps_rows) == 7285
     assert len(kemendikdasmen_rows) == 1229 and sum(r["jumlah_formasi"] for r in kemendikdasmen_rows) == 3187
-    assert len(rows) == 21429, f"Expected 21429 combined verified rows, got {len(rows)}"
-    assert sum(r["jumlah_formasi"] or 0 for r in rows) == 132498, "Total combined alokasi must be 132498!"
+    assert len(rows) == 28683, f"Expected 28683 combined verified rows, got {len(rows)}"
+    assert sum(r["jumlah_formasi"] or 0 for r in rows) == 142954, "Total combined alokasi must be 142954!"
 
     # Enrich each 2026 row with verified CPNS 2024 historical benchmark & exam scores + official SKB taxonomy
     cmp_2024 = compute_2024_comparison_map(rows, DATA_DIR / "cpns2024.db")
@@ -623,7 +623,7 @@ def main():
         for k, v in cinfo.items():
             if k != "formasi_id":
                 r[k] = v
-        r["skb_mode"], r["skb_tags"] = classify_skb_2026(r["instansi_id"], r["jabatan_nm"])
+        r["skb_mode"], r["skb_tags"] = classify_skb_2026(r["instansi_id"], r["jabatan_nm"], r.get("lokasi_nm", ""))
 
     # Sanity audit prints
     uw = Counter(w.rstrip(",") for r in rows for w in r["lokasi_nm"].split() if w != "|")

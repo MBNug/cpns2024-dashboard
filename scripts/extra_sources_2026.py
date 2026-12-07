@@ -184,6 +184,14 @@ EXTRA_INSTANSI = [
         33240000,
         "Standar Tunjangan Kinerja K/L (Kemendikdasmen — Acuan Kemendikbudristek cpns2024.db)",
     ),
+    (
+        "KEMENDIKTISAINTEK",
+        "Kementerian Pendidikan Tinggi, Sains, dan Teknologi",
+        "Pusat",
+        2531250,
+        33240000,
+        "Standar Tunjangan Kinerja K/L (Kemendiktisaintek — Acuan Kemendikbudristek cpns2024.db)",
+    ),
 ]
 
 DRIVE_AUDIT_SUMMARY = [
@@ -402,6 +410,15 @@ DRIVE_AUDIT_SUMMARY = [
         "rows_ingested": 1229,
         "kuota_ingested": 3187,
         "catatan": "Di-upgrade penuh dari PDF pra-rilis ke SSCASN Live (1.229 titik formasi / 3.187 kursi lengkap UUID SSCASN, gaji resmi BKN Rp 5,06–8,85 jt, deskripsi tugas, dan checklist berkas wajib per formasi).",
+    },
+    {
+        "file_name": "api-rekrutmen.bkn.go.id/portal/api/spf + KEMENDIKTISAINTEK.pdf (4471/DST/A3/KP.01.00/2026)",
+        "status": "ingested_sscasn_live",
+        "instansi": "Kementerian Pendidikan Tinggi, Sains, dan Teknologi",
+        "referensi": "SSCASN BKN Live (Seleksi CASN Nasional 2026) + Pengumuman Kemendiktisaintek No. 4471/DST/A3/KP.01.00/2026",
+        "rows_ingested": 7254,
+        "kuota_ingested": 10456,
+        "catatan": "Data resmi SSCASN BKN Live lengkap 7.254 baris / 10.456 kursi (8.291 Dosen, 1.618 Non-Dosen/Tendik, 113 Pelaksana, 225 Guru & 209 Non-Guru SMA Unggul Garuda Baru) pada 124 PTN, 26 Unit Utama, 13 LLDikti & 7 SMA Unggul Garuda lengkap Gaji Resmi BKN Rp 2,49–14,36 jt.",
     },
     {
         "file_name": "CPNS_Kemenkeu.pdf",
@@ -723,6 +740,8 @@ _INSTANSI_CODE_MAP = {
     "Badan Intelijen Negara Republik Indonesia": "BIN",
     "Kementerian Pendidikan Dasar dan Menengah": "KEMENDIKDASMEN",
     "Kementerian Pendidikan Dasar dan Menengah Republik Indonesia": "KEMENDIKDASMEN",
+    "Kementerian Pendidikan Tinggi, Sains, dan Teknologi": "KEMENDIKTISAINTEK",
+    "Kementerian Pendidikan Tinggi, Sains, dan Teknologi Republik Indonesia": "KEMENDIKTISAINTEK",
 }
 
 _CANONICAL_INSTANSI_NM = {
@@ -753,6 +772,7 @@ _CANONICAL_INSTANSI_NM = {
     "Kementerian Agama Republik Indonesia": "Kementerian Agama",
     "Badan Intelijen Negara Republik Indonesia": "Badan Intelijen Negara",
     "Kementerian Pendidikan Dasar dan Menengah Republik Indonesia": "Kementerian Pendidikan Dasar dan Menengah",
+    "Kementerian Pendidikan Tinggi, Sains, dan Teknologi Republik Indonesia": "Kementerian Pendidikan Tinggi, Sains, dan Teknologi",
 }
 
 SUMBER_SSCASN = (
@@ -1610,7 +1630,7 @@ def get_kemendikdasmen_rows(extract_jenjang_fn, json_path) -> list[dict]:
     return rows
 
 
-def classify_skb_2026(instansi_id: str, jabatan_nm: str) -> tuple[str, str]:
+def classify_skb_2026(instansi_id: str, jabatan_nm: str, lokasi_nm: str = "") -> tuple[str, str]:
     """Return (skb_mode, skb_tags) grounded strictly in official 2026 agency announcements.
 
     skb_mode:
@@ -1621,6 +1641,7 @@ def classify_skb_2026(instansi_id: str, jabatan_nm: str) -> tuple[str, str]:
     """
     iid = (instansi_id or "").strip().upper()
     jab = (jabatan_nm or "").strip().upper()
+    lok = (lokasi_nm or "").strip().upper()
 
     def _pack(mode: str, tags: list[str]) -> tuple[str, str]:
         clean = sorted({t for t in tags if t})
@@ -1635,6 +1656,14 @@ def classify_skb_2026(instansi_id: str, jabatan_nm: str) -> tuple[str, str]:
     if iid == "KEMENDIKDASMEN":
         if jab.startswith("GURU "):
             return _pack("cat_plus", ["bahasa", "praktik"])
+        return _pack("cat_only", [])
+    if iid == "KEMENDIKTISAINTEK":
+        if "DOSEN" in jab:
+            return _pack("cat_plus", ["praktik", "wawancara"])
+        if jab.startswith("GURU "):
+            return _pack("cat_plus", ["praktik", "psikotes", "wawancara"])
+        if "GARUDA" in lok:
+            return _pack("cat_plus", ["psikotes", "wawancara"])
         return _pack("cat_only", [])
     if iid == "KEMENHUT":
         if "POLISI KEHUTANAN" in jab or "MANGGALA AGNI" in jab:
