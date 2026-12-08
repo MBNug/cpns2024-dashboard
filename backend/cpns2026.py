@@ -1028,7 +1028,7 @@ def get_formasi_batch_2026(
     ensure_2026_database_ready()
     _sync_2026_cache_version()
     response.headers["Cache-Control"] = _CDN_CACHE_HEADER
-    id_list = [x.strip() for x in ids.split(",") if x.strip()][:8]
+    id_list = list(dict.fromkeys(x.strip() for x in ids.split(",") if x.strip()))[:20]
     if not id_list:
         return []
     cache_key = (tuple(id_list), bool(include_persyaratan))

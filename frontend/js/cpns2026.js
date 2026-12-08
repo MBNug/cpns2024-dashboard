@@ -10,7 +10,7 @@
   const BOOKMARK_STORAGE_KEY = 'cpns2026_bookmarks_v1';
   const CHECKLIST_STORAGE_KEY = 'cpns2026_checklist_v1';
   const THEME_STORAGE_KEY = 'cpns2024_theme';
-  const MAX_BOOKMARKS = 4;
+  const MAX_BOOKMARKS = 10;
 
   const state = {
     page: 1,
@@ -202,12 +202,12 @@
       showToast('Dihapus dari daftar Tersimpan.', 'warn');
     } else {
       if (state.bookmarks.length >= MAX_BOOKMARKS) {
-        showToast('Maksimal 4 formasi dapat disimpan sekaligus.', 'warn');
+        showToast('Maksimal ' + MAX_BOOKMARKS + ' formasi dapat disimpan sekaligus.', 'warn');
         return;
       }
       state.bookmarks.push(formasiId);
       saveBookmarks();
-      showToast('Disimpan ke daftar Tersimpan (' + state.bookmarks.length + '/4).', 'success');
+      showToast('Disimpan ke daftar Tersimpan (' + state.bookmarks.length + '/' + MAX_BOOKMARKS + ').', 'success');
       window.dispatchEvent(new CustomEvent('sscasn:value-action', { detail: { type: 'bookmark_add' } }));
     }
     renderCurrentView();
@@ -2452,7 +2452,9 @@
     if ($('btn-clear-bookmarks')) $('btn-clear-bookmarks').disabled = !state.bookmarks.length;
     if (!state.compareItems.length) {
       body.innerHTML =
-        '<div class="empty-state" style="padding:28px;"><p class="empty-desc">Belum ada formasi yang disimpan. Klik ikon ★ di daftar tabel untuk menyimpan hingga 4 formasi.</p></div>';
+        '<div class="empty-state" style="padding:28px;"><p class="empty-desc">Belum ada formasi yang disimpan. Klik ikon ★ di daftar tabel untuk menyimpan hingga ' +
+        MAX_BOOKMARKS +
+        ' formasi.</p></div>';
       return;
     }
     if (window.innerWidth < 768) {

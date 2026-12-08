@@ -477,6 +477,18 @@ class Cpns2026DashboardTests(unittest.TestCase):
             ["80c4577a-8a8b-4a12-befa-8c028d7acd80", "c5f2e7f5-47b0-42e0-a175-00e144486667"],
         )
 
+        # Saved bookmarks support up to 10 items (batch endpoint supports up to 20 with dedup)
+        r_sample10 = self.client.get("/api/2026/formasi", params={"limit": 10})
+        self.assertEqual(r_sample10.status_code, 200)
+        ids_10 = [x["formasi_id"] for x in r_sample10.json()["items"]]
+        self.assertEqual(len(ids_10), 10)
+        r_batch10 = self.client.get(
+            "/api/2026/formasi-batch",
+            params={"ids": ",".join(ids_10 + [ids_10[0]])},
+        )
+        self.assertEqual(r_batch10.status_code, 200)
+        self.assertEqual([x["formasi_id"] for x in r_batch10.json()], ids_10)
+
         r_ana = self.client.get("/api/2026/analytics/top")
         self.assertEqual(r_ana.status_code, 200)
         ana = r_ana.json()
@@ -509,7 +521,8 @@ class Cpns2026DashboardTests(unittest.TestCase):
         self.assertIn("CPNS 2026 Explorer", r_root.text)
         self.assertIn("23 Instansi Resmi", r_root.text)
         self.assertNotIn("22 Instansi Resmi", r_root.text)
-        self.assertIn("?v=20261202b", r_root.text)
+        self.assertIn("?v=20261208a", r_root.text)
+        self.assertIn("hingga 10 formasi tersimpan", r_root.text)
         self.assertIn("bkn-pelamar-section", r_root.text)
         self.assertIn("bkn-pelamar-drawer", r_root.text)
         self.assertIn("btn-toggle-bkn-pelamar", r_root.text)
@@ -541,6 +554,7 @@ class Cpns2026DashboardTests(unittest.TestCase):
 
         r_js = self.client.get("/static/js/cpns2026.js")
         self.assertEqual(r_js.status_code, 200)
+        self.assertIn("const MAX_BOOKMARKS = 10;", r_js.text)
         self.assertIn("max-age=86400", r_js.headers.get("cache-control", ""))
 
         # Cloudflare CDN safety: cross-origin requests must return static ACAO: * (never reflect Origin or credentials)

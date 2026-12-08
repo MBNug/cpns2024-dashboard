@@ -3226,13 +3226,15 @@ select.page-size-select::-ms-expand {
 /* Compare Table */
 .compare-scroll {
   overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
   border: 1px solid var(--color-border-subtle);
   border-radius: var(--radius-md);
 }
 
 .compare-table {
   width: 100%;
-  border-collapse: collapse;
+  border-collapse: separate;
+  border-spacing: 0;
   font-size: 0.8125rem;
 }
 
@@ -3244,18 +3246,37 @@ select.page-size-select::-ms-expand {
   vertical-align: top;
 }
 
+.compare-table th:not(.compare-row-label),
+.compare-table td {
+  min-width: 250px;
+}
+
+.compare-table tbody tr:last-child th,
+.compare-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
 .compare-table th:last-child,
 .compare-table td:last-child {
   border-right: none;
 }
 
 .compare-row-label {
+  position: sticky;
+  left: 0;
+  z-index: 2;
   width: 170px;
+  min-width: 165px;
   background-color: var(--color-bg-recessed);
   color: var(--color-text-muted);
   font-size: 0.75rem;
   font-weight: 600;
   text-align: left;
+  box-shadow: 1px 0 0 var(--color-border-subtle);
+}
+
+.compare-table thead .compare-row-label {
+  z-index: 3;
 }
 
 .btn-pdf-link {
